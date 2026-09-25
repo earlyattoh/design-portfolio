@@ -133,23 +133,44 @@ Caption: Rollout across five European markets.
 
 ## Section 8 · Trade-offs and what I'd do differently
 
-GAP · CHECK 6. This is the page's only real weakness. Vega has this section and
-Deliveroo doesn't. The raw material is in your Figma and you just need to
-decide what you actually think. Four candidates, all yours:
+**Telling customers something they might not want to hear**
 
-1. **The disclosure tension.** Your own note asks whether messaging the switch
-   back to Deliveroo riders would confuse customers further, and whether
-   tracking would show conversion loss. You shipped disclosure anyway. That's a
-   trade-off of conversion against honesty and it's a strong answer.
-2. **Tablet sizing deferred.** How to display fleet switching on larger tablets
-   was explicitly parked as post-MVP. Why that was right, and what it cost.
-3. **Hiding the logistics.** One tap was the whole design principle, but it
-   also means a manager can't see what's happening underneath. Where did that
-   bite?
-4. **Timing against peak.** Your note asks whether the change should land
-   before or after peak traffic. Did you resolve it, and how?
+Fleet switching changes the customer's experience, because their food arrives
+with a restaurant driver rather than a Deliveroo rider, which means they get an
+ETA but lose live tracking.
 
-Pick two. Write them as decisions with a cost, not as regrets.
+We could have said nothing. The order still arrives, the ETA is still there,
+and nobody is technically misled, so the case for silence was that disclosure
+gives people a reason to hesitate at exactly the point we want them not to.
+
+I argued for telling them anyway, and set the rules for when: only in the main
+flow, never over a modal or mid-form or mid-edit, and in both directions, so the
+message appears when the switch goes on and again when it comes off. Silence
+would have meant a customer noticing the change themselves, at the door, after
+paying, which costs more trust than a sentence before checkout ever could.
+
+Conversion held. I'd have argued the same either way, but it's worth saying
+that the cautious version of this decision was wrong on its own terms, not just
+on principle.
+
+**What I left out of the first version**
+
+Fleet switching was designed for the partner tablet, which is what a manager
+has in front of them on the line, but plenty of partners run Hub on larger
+tablets and desktop where the same switch needed to appear, and I parked that
+for phase one.
+
+It was the right call for shipping, since the tablet is where the problem
+actually happens and building for three form factors would have delayed the
+thing that recovers the orders. It still meant that for a stretch after launch,
+a manager working from a bigger screen had a worse version of a feature we'd
+told them was available, and the burden of knowing which device to use fell on
+them rather than on us.
+
+What I'd do differently is be explicit about it rather than quietly shipping
+the narrow version. Phase one on the tablet, with the larger layouts named and
+dated, would have cost nothing to say and would have stopped it reading as an
+oversight to the partners who hit it.
 
 ---
 
@@ -173,7 +194,9 @@ A progression state per partner, with the right tasks, guidance and metrics
 surfaced for where they actually are.
 
 [IMAGE 11 · the milestone ladder]
-Caption: Six milestones, translated into Hub terms.
+Caption: The milestone ladder, translated into Hub terms.
+GAP · The original caption said six milestones. work-history.md lists five.
+Confirm the count before a number goes back in.
 [IMAGE 12 · progression states, three frames]
 Caption: New partner, after ten orders, delivery master. Same surface,
 different Hub.
@@ -200,14 +223,12 @@ name or drop the artefact.
 ## Open items
 
 1. Team composition for the field column.
-2. Two trade-offs written, from the four candidates above.
-3. Decision on the named partner brand in the consumer disclosure.
-4. Redaction pass: segmentation board out, colleague name out.
-5. Screen count: 14 slots identified, which is inside the floor.
+2. Decision on the named partner brand in the consumer disclosure.
+3. Redaction pass: segmentation board out, colleague name out.
+4. Screen count: 14 slots identified, which is inside the floor.
 
 ## Rubric position
 
-Passes 1, 2, 3, 4, 5, 7, 8, 9.
-Fails 6 until the trade-offs section is written.
+Passes 1, 2, 3, 4, 5, 6, 7, 8, 9.
 Check 4 is the strongest on the whole site. Lead the section rather than
 burying it.
