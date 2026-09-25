@@ -114,6 +114,10 @@ Metrics:
 - 76% weekly engagement.
 - 92% satisfaction.
 
+Process facts (not outcomes, used in the ID verification narrative):
+- Auto-decisioned ID checks returned in about 10 minutes.
+- Manual decisions took 24 to 48 hours.
+
 ---
 
 ## Sterling Bank
