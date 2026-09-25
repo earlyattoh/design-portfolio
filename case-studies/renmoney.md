@@ -1,5 +1,7 @@
 # Renmoney · Consumer banking, rebuilt
 
+Subtitle · When the words the regulator required were losing the borrowers
+
 Status: DRAFT. Assembled from the Figma audit and work-history.md. No deck
 source for this one, so the narrative here is new rather than ported.
 
@@ -41,9 +43,9 @@ inconsistency.
 
 ## Section 1 · The drop-off was in the language
 
-GAP · How did you establish that the compliance copy was the cause? Analytics,
-session recordings, user interviews? One sentence naming the method makes this
-section evidence rather than assertion. It's the only weak joint in the page.
+I found it with Fullstory session recordings, which showed exactly where
+applicants dropped, and interviews with people who had abandoned mid-flow. I
+then A/B tested the rewritten affordability section.
 
 [IMAGE 1 · the original loan flow, drop-off point marked]
 Caption: The 2020 loan application. Completion stalled at the compliance step.
@@ -58,8 +60,9 @@ quality before submitting, retake if it fails, capture a selfie, check that too,
 confirm, then a clear statement of what happens next and how long it takes.
 
 Quality checking before submission rather than after is the decision worth
-naming. A rejection that arrives ten minutes later loses the customer. A
-retake prompt that arrives in two seconds doesn't.
+naming. An automated rejection came back in about ten minutes and a manual one
+took 24 to 48 hours, and either one loses the customer, whereas a retake prompt
+arrives in two seconds.
 
 [IMAGE 2 · ID verification, eleven frames in sequence]
 Caption: ID verification end to end. Document type, capture, quality check,
@@ -78,8 +81,9 @@ public page is a different category of problem from a client logo.
 Home went through wireframes, a set of explorations and three numbered versions
 before it shipped.
 
-GAP · What changed between them and why? The frames prove iteration happened.
-Rubric check 5 wants the reason one version beat another. You were there.
+It was a redesign, not a refresh. The version that shipped was built for where
+the bank was going, a full-service digital bank, rather than a home built only
+around lending and savings products.
 
 [IMAGE 4 · annotation toggle. Wireframe under, shipped home over]
 Caption: Home, wireframe to shipped.
@@ -139,8 +143,10 @@ the one a design-led reviewer will spend longest on. Give it room.
 A modular system adopted by three product squads at over 90%. Two designers
 reporting to me, and the hiring, rituals and feedback that went with it.
 
-GAP · Do component or documentation screens exist? One artefact here turns a
-claim into evidence, and this is the section carrying the lead-level signal.
+[IMAGE 18 · component library screens]
+Caption: Components. The shared library used across all three squads.
+[IMAGE 19 · documentation screens]
+Caption: Documentation for the same library.
 
 ## Section 7 · Outcome
 
@@ -153,33 +159,58 @@ State the completion figure as 60% to 87%. Not 27%. See work-history.md.
 
 ## Section 8 · Trade-offs and what I'd do differently
 
-GAP · CHECK 6. Candidates, all from the artefacts. Pick two and write them as
-decisions with a cost.
+**Friction I chose to keep**
 
-1. **Friction bought trust.** Quality checking before submission adds steps to
-   a flow you were trying to shorten. Defend it.
-2. **Constraint before expression.** Eight fixed card requirements before any
-   visual decision. What did that cost the strongest of the twenty-five, and
-   would you fight harder now?
-3. **Compliance language.** You couldn't remove the regulator's requirements,
-   only reframe them. Where was the line between reframing and misleading?
-4. **Savings goals.** Goal-based saving assumes people save toward named
-   things. Did the data support that, and what would you check first now?
+Checking capture quality before submission adds two steps to a flow I was
+already trying to shorten, and it sits on a screen where people were dropping
+out.
+
+I kept it anyway, because the alternative failure is so much worse. A document
+that went to manual review came back in 24 hours on a fast day and 48 on a slow
+one, so you don't just lose the step,
+you lose the customer and usually pick up a support call as well, whereas a
+retake prompt arrives in two seconds and costs three taps.
+
+What it cost was a longer verification flow, and I never measured how many
+people dropped out at the quality check itself, which is the first thing I'd
+fix if I ran it again, because I made the right call on instinct and can't
+prove it with a number.
+
+I'd make the same trade again on a regulated product, though on an unregulated
+one I'm less sure it holds.
+
+**The arguments I lost**
+
+I couldn't remove the compliance language, since the regulator required it, so
+I worked on everything around it instead: where the terms sat in the sequence,
+what surrounded them, and what someone understood they were agreeing to at the
+moment they agreed.
+
+Where I pushed back on the rest, I mostly lost. The monthly repayment led, with
+the total cost below it in smaller grey type, the requested amount defaulted to
+the maximum approved, and affordability questions were skipped for returning
+customers.
+
+Every one of those converts better, which is why they win, but they also mean
+some people borrow more than they meant to, on terms they'd have read
+differently if the numbers had been the same size.
+
+What I'd do now is stop arguing it as a design principle, because I lost all
+three as taste and taste doesn't beat a conversion number. The way to win is to
+put a cost on the other side, and that argument lives in default rates and
+complaint rates by cohort, which I didn't have and didn't think to ask for.
 
 ---
 
 ## Open items
 
-1. Method behind the compliance-copy finding. One sentence.
-2. What changed between the home versions, and why.
-3. Real faces and identity documents replaced. Blocking.
-4. Design system artefact, if one exists.
-5. Two trade-offs written.
-6. Screen count: 17 slots identified, comfortably inside the floor.
+1. Faces: the face in the hero is mine and stays. Any other real face or real
+   identity document still gets replaced. Names in screens are dummy data.
+2. Export the component and documentation screens (images 18 and 19).
+3. Screen count: 19 slots identified, comfortably inside the floor.
 
 ## Rubric position
 
-Passes 1, 2, 3, 4, 5, 7, 8.
-Fails 6 until trade-offs are written.
+Passes 1, 2, 3, 4, 5, 6, 7, 8.
 Check 9 handled by the era note plus the card work, which carries the visual
 craft on its own.

@@ -1,5 +1,7 @@
 # Vega · Designing AltOS: Operations Workbench
 
+Subtitle · Six teams reviewing one subscription, linked by email and a spreadsheet
+
 Status: DRAFT. Narrative ported from the Chronicle deck, restructured to the
 page pattern in craft-direction.md. Gaps flagged, not filled.
 
@@ -10,8 +12,8 @@ page pattern in craft-direction.md. Gaps flagged, not filled.
 Company · Vega
 Date · Oct 2024 to present
 Role · Lead Product Designer
-Team · GAP. Name the engineering, product and compliance counterparts, and
-their number. Ariana's field column exposes this and the deck never says it.
+Team · Engineering, product and compliance counterparts.
+GAP · Headcount still unconfirmed. Add it here if you want the number shown.
 What I did · Product strategy, end-to-end design, regulatory discovery,
 permissions and approval logic defined with engineering.
 
@@ -112,8 +114,7 @@ Caption: Incomplete submission. Which team is blocked and on what.
 [IMAGE 11 · insufficient permissions]
 Caption: Permission denied. Tax attempting an action outside its role scope.
 
-Caption text above uses my names for these states, not yours. Replace with the
-Figma frame names so the page and the file agree.
+Caption names confirmed as final. More edge-case states may be added later.
 
 Sequence these as a flow rather than a grid. They're the strongest argument on
 the page that the whole system was designed, not just the screens that work.
@@ -149,12 +150,12 @@ provable rather than just felt.
 
 ## Open items
 
-1. Team composition for the field column.
-2. Figma frame names for the four edge-case screens, to replace my captions.
-3. Screen count, currently 11 of 20 to 25.
-4. Redaction pass on every Vega screen: investor names, fund entities, figures.
-5. Scope for the manual-ops 70%, per work-history.md.
-6. Confirm what can be said about Apollo as a named client beyond the Series A.
+1. Team headcount for the field column (functions confirmed: engineering,
+   product, compliance).
+2. Screen count, currently 11 of 20 to 25.
+3. Redaction pass on every Vega screen: investor names, fund entities, figures.
+4. Scope for the manual-ops 70%, per work-history.md.
+5. Confirm what can be said about Apollo as a named client beyond the Series A.
 
 ## Rubric position
 

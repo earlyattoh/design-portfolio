@@ -1,5 +1,7 @@
 # Deliveroo · Fleet Switching
 
+Subtitle · What a restaurant does when its driver doesn't show
+
 Status: DRAFT. Narrative from the Chronicle deck, evidence from the Figma
 audit. Structured to craft-direction.md. Gaps flagged, not filled.
 
