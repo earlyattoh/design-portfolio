@@ -33,7 +33,19 @@ No number appears anywhere that isn't in work-history.md.
 
 ## Sentences
 
-Plain and direct. Short sentences over clever ones.
+Plain and direct, but not clipped.
+
+Join sentences that cause each other. Where one fact leads to the next, use so,
+because, which, though, whereas. Save the full stop for where the thought
+actually turns.
+
+Three related facts stacked as three short sentences read as a list of
+declarations, not an argument. "It cost X. I never measured Y. I'd fix it
+next time." becomes "It cost X, and I never measured Y, which is the first
+thing I'd fix if I ran it again."
+
+Short sentences still land, but they land because the ones around them are
+longer.
 
 No em dashes.
 
