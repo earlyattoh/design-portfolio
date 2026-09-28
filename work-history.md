@@ -84,8 +84,10 @@ delivery. Trigger: partner-side driver no-shows at roughly 30% of peak times.
   25% better on-time delivery once a switch triggers.
 
 **Hub lifecycle personalisation.** Systemic redesign of the partner Hub around
-a milestone model (onboarded, launched, delivery master, operational wizard,
-customer champion).
+six partner milestones (onboarded, launched on Deliveroo, get the basics right,
+master your deliveries, refine your operations, customer champion), translated
+into four Hub stages (set up, delivery master, operational wizard, customer
+champion).
 - Metrics: 15% improvement in partner performance metrics, 40% reduction in
   feature delivery time for Hub product teams.
 
