@@ -3,7 +3,7 @@
 Settles three decisions: how a long-form case study page is laid out, how image
 sequences are presented, and what type holds up for reading at length.
 
-Built from a measured audit of ten reference sites, headless Chrome at 1440×900,
+Built from a measured audit of fourteen reference pages, headless Chrome at 1440×900,
 computed CSS rather than eyeballing.
 
 ---
@@ -29,6 +29,11 @@ is an outlier. Build it as one.
 Take layout, type and captioning from here. Take depth from nowhere on this
 list.
 
+The second audit round added four pages that are genuine long-form case
+studies. Across all fourteen there are zero trade-offs sections, and two of the
+four case studies have no outcome numbers at all. So these aren't just
+aesthetic references: nobody in this set does what the rubric asks.
+
 ---
 
 ## Decision 1 · Page structure
@@ -44,6 +49,13 @@ The pattern, assembled from Ariana, Daniel Sun and Bryn Taylor:
 5. **Named sections**, each heading stating a finding rather than labelling a
    stage. Only two of eight sites do this. My deck already does.
 6. **Outcome with scoped numbers.**
+7. **Scope sentence and credits.** The page closes by saying what fraction of
+   the work is shown, then credits grouped Role → Name, me first (Jon Howell).
+
+The field column gains a **Live at** line (Abhijit Rout's preface).
+
+One **oversized statement** per page, set large between two sections (Dropbox,
+72px). A finding, not a heading.
 
 Section headings must be visibly larger than body text. Nelson sets headings at
 15px, the same size as body, on a 12,500px page, and section breaks stop
@@ -73,6 +85,15 @@ dump, not evidence.
 Caption format, taken from Ali Mamedov: screen name in 14px black, then the
 change in grey on the same line. "Busy mode activation (cancellations −30%,
 on-time +25%)". Ties an outcome to an artefact without prose.
+
+Captions now come in two formats:
+
+- **Metric caption** (Ali Mamedov) for screens that carry an outcome.
+- **Annotation card** (Grocery deck) for screens that carry a decision: a tag
+  chip, a bold title of four words or fewer, and two to four sentences of
+  rationale. Tags: NEW, CHANGED, REMOVED, LOCALISATION, EDGE CASE.
+
+Every caption is also written into the image's alt text.
 
 ## Decision 3 · Type
 
@@ -111,6 +132,15 @@ beside the lead paragraph. Serves check 8.
 of scope and tools chips. A skimmer gets scope, a reader gets the argument, in
 the same screen.
 
+**5. Role statement sentence** (Grocery deck, slide 3).
+
+**6. Principles grid, named again in later sections** (Marketer deck, slide 9).
+
+**7. Scope sentence plus grouped credits** (Jon Howell).
+
+**8. External confirmation of a number,** such as a press article (Grocery
+deck).
+
 ## Avoid list
 
 - Uncaptioned image runs of any length.
@@ -121,6 +151,14 @@ the same screen.
 - Line lengths over 75 characters.
 - Untranslated or unproofed caption text. Ali's first caption still contains a
   Russian word, in the first image block on the page.
+- Headings that stop where artefacts get dense. Both Pitch decks go headless
+  for six slides exactly where the screens pile up.
+- A hypothesis stated and never returned to (Jon Howell).
+- A method named but not shown (Abhijit Rout's contrast plugin gets one
+  sentence and a video that doesn't show it).
+- Internal notes left in published copy (Grocery deck).
+- A heading that promises one thing and delivers another ("Compromises &
+  constraints" delivers a list of questions).
 
 ## Confidentiality note
 
