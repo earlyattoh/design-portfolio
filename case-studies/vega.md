@@ -170,8 +170,8 @@ GAP · Scope sentence: what fraction of the AltOS work this page shows.
 
 ## Credits
 
-GAP · Grouped Role → Name, me first. README bans real employee names on the
-site, so settle that rule before any names go in.
+GAP · Grouped Role → Name, me first.
+Names are allowed here; the README makes credits the one exception.
 
 ---
 

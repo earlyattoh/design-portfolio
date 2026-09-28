@@ -54,7 +54,9 @@ cost, time or risk, before any screen appears.
 
 **Confidentiality.** No client names attached to internal data, no real faces, no
 real customer or employee names, no internal commercial or segmentation material.
-Redact with realistic dummy data rather than removing the screen.
+Redact with realistic dummy data rather than removing the screen. The one
+exception is the credits block at the end of a case study: colleagues are named
+there by role, because crediting the team is how contribution gets resolved.
 
 **No em dashes.**
 

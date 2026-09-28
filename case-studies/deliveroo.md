@@ -234,7 +234,7 @@ GAP · Scope sentence: what fraction of the Deliveroo work this page shows.
 ## Credits
 
 GAP · Grouped Role → Name, me first, covering both Fleet Switching and Hub.
-README bans real employee names on the site, so settle that rule first.
+Names are allowed here; the README makes credits the one exception.
 
 ---
 

@@ -217,8 +217,8 @@ GAP · Scope sentence: what fraction of the Renmoney work this page shows.
 
 ## Credits
 
-GAP · Grouped Role → Name, me first. README bans real employee names on the
-site, so settle that rule first.
+GAP · Grouped Role → Name, me first.
+Names are allowed here; the README makes credits the one exception.
 
 ---
 
