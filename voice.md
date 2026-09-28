@@ -7,9 +7,12 @@ and anything drafted for me to send.
 
 First person, always. I decided, I got it wrong, I pushed back.
 
-"We" only where it was genuinely collective, and then say what my part was. The
-recurring note across interview processes has been that "we" hides me. If a
-sentence could describe any of six people in the room, rewrite it.
+"I" for decisions and discovery, "we" for delivery. The recurring note across
+interview processes has been that "we" hides me, so the line is concrete: what I
+found and what I chose is "I", what the team built and shipped is "we". Model
+sentence, from the Grocery deck: "I was the sole product designer assigned to a
+scrappy, small team of engineers, localisation, content design and product
+management."
 
 ## Structure
 
@@ -22,6 +25,8 @@ Show the version that failed next to the version that worked. The wrong model
 is more convincing evidence of judgement than the right one.
 
 Name the trade-off. What I gave up, and why that was the right call here.
+
+Anything stated as a hypothesis or open question gets closed on the same page.
 
 ## Numbers
 
