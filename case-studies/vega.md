@@ -3,7 +3,8 @@
 Subtitle · Six teams reviewing one subscription, linked by email and a spreadsheet
 
 Status: DRAFT. Narrative ported from the Chronicle deck, restructured to the
-page pattern in craft-direction.md. Gaps flagged, not filled.
+page pattern in craft-direction.md. Gaps flagged, not filled. Lines starting
+NOTE · are for me, not the page.
 
 ---
 
@@ -12,10 +13,12 @@ page pattern in craft-direction.md. Gaps flagged, not filled.
 Company · Vega
 Date · Oct 2024 to present
 Role · Lead Product Designer
-Team · Engineering, product and compliance counterparts.
-GAP · Headcount still unconfirmed. Add it here if you want the number shown.
+Team · I was the lead product designer, working with engineering, product and
+compliance counterparts.
 What I did · Product strategy, end-to-end design, regulatory discovery,
 permissions and approval logic defined with engineering.
+Live at · vega-alts.com. The product is behind login, and the screens shown
+here are redacted.
 
 ## Lead paragraph
 
@@ -29,16 +32,15 @@ to ten days, with the six teams linked only by email and a spreadsheet.
 
 ## Section 1 · One subscription, six teams, no shared view
 
-The teams weren't slow. They were uncoordinated. No consolidated view of a
-subscription's progress, each team needing a different view of the same data,
-and maker-checker on sensitive actions happening informally, if at all.
+The teams weren't slow, they were uncoordinated: there was no consolidated view
+of a subscription's progress, each team needed a different view of the same
+data, and maker-checker on sensitive actions happened informally, if at all.
 
-Treasury's real pain wasn't approving things. It was finding their next task.
+Treasury's real pain wasn't approving things so much as finding their next
+task.
 
 [IMAGE 1 · the six-teams-to-one-subscription diagram]
 Caption: Six review teams, one subscription, linked only by email and Excel.
-
-GAP · Rubric check 2 is strong here. Nothing to fix.
 
 ## Section 2 · I sat in on the actual approvals
 
@@ -58,36 +60,52 @@ named Apollo employee's face. Cut or replace before this page goes anywhere.
 Naming Apollo as anchor client is fine and is already public via the Series A.
 Naming individuals is not.
 
+## Statement
+
+Approval runs in parallel.
+
+## Principles
+
+1. **One subscription, a view per role.**
+2. **Risky actions need a second seat.**
+3. **A queue for focus, a drill-down for context.**
+
+NOTE · Drafted from the system rules already in §3. Check the wording is
+yours before it goes on the page.
+
 ## Section 3 · The wrong model, then the one that fit
 
 V1 was a Kanban board: In Review, Approved, Rejected. It failed, because one
 board forced six different roles through a single view.
 
-V2 split navigation in two. A Tasks view giving each department its own review
-queue, and a Funds view for drilling from fund to closing to subscription. The
-system rule underneath: the same subscription looks different to every team,
-and the riskiest actions get a second pair of eyes by design.
+V2 split navigation in two: a Tasks view giving each department its own review
+queue, and a Funds view for drilling from fund to closing to subscription. A
+queue for focus, a drill-down for context.
 
 [IMAGE 3 · annotation toggle. Kanban V1 under, dual-nav V2 over, toggle to
 switch] Caption: V1 Kanban, one board for six roles. Failed. V2 dual
 navigation, a queue for focus and a drill-down for context.
 
-This is the slot the Nelson annotation toggle was chosen for. Build it here
-first.
+NOTE · This is the slot the Nelson annotation toggle was chosen for.
 
 ## Section 4 · Same data, a view per role, a built-in check
 
-Role-based access: Tax sees only tax forms, Funds Counsel sees the whole
-submission, Compliance and Treasury sit between.
+One subscription, a view per role: Tax sees only tax forms, Funds Counsel sees
+the whole submission, and Compliance and Treasury sit between.
 
-Maker-checker on sensitive actions. A Treasury wire change is proposed, locks
-as pending, requires a different person to approve, then applies and logs for
+Risky actions need a second seat. A Treasury wire change is proposed, locks as
+pending, requires a different person to approve, then applies and logs for
 audit.
 
 [IMAGE 4 · the permissions matrix]
-Caption: Role-based access. Who can see what, by team and document type.
+Card · NEW · Role-based access
+Who can see what, by team and document type.
 [IMAGE 5 · the maker-checker sequence]
-Caption: Maker-checker. Sensitive actions lock until a second seat signs off.
+Card · NEW · Maker-checker
+Sensitive actions lock until a second seat signs off.
+
+NOTE · Annotation cards want two to four sentences of rationale each. These
+carry one. Add the reasoning behind each decision.
 
 ## Section 5 · What shipped
 
@@ -101,28 +119,30 @@ someone else's UI, carries real names, and is the weakest visual in the set.
 
 ## Section 5b · When it doesn't clear
 
-Confirmed present in Figma. This section is what takes the page from a happy
-path to a system, and it's the check most portfolios skip.
-
 [IMAGE 8 · rejection flow]
-Caption: Rejection. What the submitting team sees and what happens to the
-subscription's state.
+Card · EDGE CASE · Rejection
+What the submitting team sees and what happens to the subscription's state.
 [IMAGE 9 · expired deadline]
-Caption: Expired subscription deadline. The closing date passes mid-review.
+Card · EDGE CASE · Expired deadline
+The closing date passes mid-review.
 [IMAGE 10 · missing documents]
-Caption: Incomplete submission. Which team is blocked and on what.
+Card · EDGE CASE · Incomplete submission
+Which team is blocked and on what.
 [IMAGE 11 · insufficient permissions]
-Caption: Permission denied. Tax attempting an action outside its role scope.
+Card · EDGE CASE · Permission denied
+Tax attempting an action outside its role scope.
 
-Caption names confirmed as final. More edge-case states may be added later.
+NOTE · Card titles are the confirmed caption names. Each card still needs two
+to four sentences of rationale. More edge-case states may be added later.
 
-Sequence these as a flow rather than a grid. They're the strongest argument on
-the page that the whole system was designed, not just the screens that work.
+NOTE · Sequence these as a flow rather than a grid. They're the strongest
+argument on the page that the whole system was designed, not just the screens
+that work.
 
 ## Section 6 · Built with engineering, tracked after launch
 
 I defined the role-based permissions and the maker-checker logic jointly with
-engineering, then instrumented how teams actually moved through their work.
+engineering, then measured how teams actually moved through their work.
 
 - 60% less time finding and contextualising a review task, Treasury.
 - 80% fewer cross-department handoff errors, tracked in one place.
@@ -130,38 +150,46 @@ engineering, then instrumented how teams actually moved through their work.
 - 70% cut in external counsel hours per closing.
 - Contributed to a $20M Series A led by Apollo and Motive Partners.
 
-Every figure states its scope. No bare percentages on this page.
-
 ## Section 7 · What I would do differently
 
 **Test the model sooner.** The Kanban board failing was the most useful thing I
-learned on this project. I'd pressure-test the underlying model in week one,
+learned on this project, so I'd pressure-test the underlying model in week one,
 before building a polished version of the wrong thing.
 
 **Bring compliance into iteration, not just sign-off.** The maker-checker rule
-came from working with the review teams directly. The earlier they're in the
-room, the fewer dead ends.
+came from working with the review teams directly, and the earlier they're in
+the room, the fewer dead ends.
 
-**Instrument the handoffs from day one.** I added handoff tracking after
-launch. Building it in from the start would have made the coordination problem
+**Track the handoffs from day one.** I added handoff tracking after launch,
+whereas building it in from the start would have made the coordination problem
 provable rather than just felt.
+
+## Close
+
+GAP · Scope sentence: what fraction of the AltOS work this page shows.
+
+## Credits
+
+GAP · Grouped Role → Name, me first. README bans real employee names on the
+site, so settle that rule before any names go in.
 
 ---
 
 ## Open items
 
-1. Team headcount for the field column (functions confirmed: engineering,
-   product, compliance).
-2. Screen count, currently 11 of 20 to 25.
-3. Redaction pass on every Vega screen: investor names, fund entities, figures.
-4. Scope for the manual-ops 70%, per work-history.md.
-5. Confirm what can be said about Apollo as a named client beyond the Series A.
+1. Scope sentence and credits (see Close and Credits).
+2. Principles wording confirmed as mine.
+3. Rationale for the six annotation cards in §4 and §5b.
+4. Screen count: mostly single frames, so still under the floor even counting
+   frames.
+5. Redaction pass on every Vega screen: investor names, fund entities, figures.
+6. Scope for the manual-ops 70%, per work-history.md.
+7. Confirm what can be said about Apollo as a named client beyond the Series A.
 
 ## Rubric position
 
-Passes 2, 3, 4, 5, 6, 7, 8.
-Check 9 open on volume: eleven slots identified against a floor of twenty to
-twenty-five. The remaining ten or so come from expanding the Tasks and Funds
-views into full sequences rather than single frames.
-Check 1 needs the liveness sentence written: vega-alts.com is live, the product
-is behind login, the work here is redacted.
+Passes 1, 2, 3, 4, 5, 6, 7, 8.
+Check 1 closed by the Live at line.
+Check 9 open on volume: the floor counts frames, and most Vega slots are single
+frames. The remaining volume comes from expanding the Tasks and Funds views into
+full sequences.
