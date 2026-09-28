@@ -10,7 +10,8 @@ or lead product design process, not one company.
 
 **1. Shipped and live.** The product exists and can be verified. Where it can't
 be (enterprise, behind login, under NDA), say so plainly and show redacted work
-rather than withholding it. "Available on request" is a fail.
+rather than withholding it. "Available on request" is a fail. The field
+column's Live at line is where this gets answered.
 
 **2. Problem stated in real terms.** Cost, time, risk or volume. Not a
 sentiment. A reader should understand why this was worth anyone's money before
@@ -33,7 +34,9 @@ unqualified success story reads as a story.
 so they can't be misread.
 
 **8. Contribution unambiguous.** What I did, what the team did, what I decided
-versus what I executed. No sentence that could describe anyone.
+versus what I executed. No sentence that could describe anyone. A closing
+credits block, grouped Role → Name with me listed first, is the standard way to
+resolve it.
 
 **9. UI craft holds at full resolution.** Enough final screens, at high enough
 res, that visual quality can actually be judged. Type, spacing, hierarchy and
@@ -45,6 +48,8 @@ doesn't hold up, either don't show it or show it with the era named.
 Roughly 20 to 25 images per case study. Per case: one hero, one complete flow
 in sequence, one iteration pair, one edge-case cluster, one system or logic
 artefact, one impact view.
+
+The floor counts frames shown, not image slots. A four-frame sequence is four.
 
 ## Safety pass
 
