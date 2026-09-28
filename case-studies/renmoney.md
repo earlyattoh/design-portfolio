@@ -3,9 +3,10 @@
 Subtitle · When the words the regulator required were losing the borrowers
 
 Status: DRAFT. Assembled from the Figma audit and work-history.md. No deck
-source for this one, so the narrative here is new rather than ported.
+source for this one, so the narrative here is new rather than ported. Lines
+starting NOTE · are for me, not the page.
 
-This is the consumer mobile fintech case and the closest thing in the portfolio
+NOTE · This is the consumer mobile fintech case and the closest thing in the portfolio
 to the product the reader works on. It carries more weight than its age
 suggests.
 
@@ -16,10 +17,11 @@ suggests.
 Company · Renmoney
 Date · Jul 2020 to Nov 2021
 Role · Lead Product Designer
-Team · Two designers reporting to me, across three product squads. GAP: name
-the engineering and product counterparts.
+Team · I was the lead product designer, with two designers reporting to me
+across three product squads.
 What I did · End-to-end redesign of the consumer app, design system, team
 leadership, product strategy with exec leadership.
+Live at · The Renmoney app is live, but not in the version shown here.
 
 ## Lead paragraph
 
@@ -30,11 +32,10 @@ there, and the words in the middle were losing people.
 
 ## Era note
 
-Placed before the first image, not hidden at the bottom.
+This work shipped in 2020 and 2021, and it's shown here as it was rather than
+restyled.
 
-This work shipped in 2020 and 2021. It's shown as it was, not restyled.
-
-Rubric check 9 says either the UI holds up or the era is named. Naming it is
+NOTE · Placed before the first image, not hidden at the bottom. Rubric check 9 says either the UI holds up or the era is named. Naming it is
 the stronger move: it pre-empts the thought without arguing against your own
 work, and it makes the 2024 and 2026 work read as progression rather than
 inconsistency.
@@ -50,26 +51,30 @@ then A/B tested the rewritten affordability section.
 [IMAGE 1 · the original loan flow, drop-off point marked]
 Caption: The 2020 loan application. Completion stalled at the compliance step.
 
+## Statement
+
+The words in the middle were losing people.
+
 ## Section 2 · Proving identity without losing the person
 
-Identity verification is where a regulated lender loses people. It's also where
-the design either builds trust or destroys it.
+Identity verification is where a regulated lender loses people, and it's also
+where the design either builds trust or destroys it.
 
 The flow I built: choose an ID type, capture the document, check the capture
 quality before submitting, retake if it fails, capture a selfie, check that too,
 confirm, then a clear statement of what happens next and how long it takes.
 
 Quality checking before submission rather than after is the decision worth
-naming. An automated rejection came back in about ten minutes and a manual one
-took 24 to 48 hours, and either one loses the customer, whereas a retake prompt
-arrives in two seconds.
+naming, because an automated rejection came back in about ten minutes and lost
+the customer, whereas a retake prompt arrives in two seconds.
 
 [IMAGE 2 · ID verification, eleven frames in sequence]
-Caption: ID verification end to end. Document type, capture, quality check,
-retake, selfie, confirmation.
+Card · CHANGED · ID verification end to end
+Document type, capture, quality check, retake, selfie, confirmation.
 [IMAGE 3 · the quality check and retake states]
-Caption: Capture quality checked before submission. The retake happens in
-seconds, not after a rejection.
+Card · CHANGED · Check before submitting
+Capture quality is checked before submission, so the retake happens in seconds,
+not after a rejection.
 
 REDACTION · These screens use real faces and real-looking identity documents.
 Replace with generated or licensed stand-ins before anything is published. This
@@ -92,7 +97,7 @@ Caption: Three directions for the home screen. What each one prioritised.
 
 ## Section 4 · The rest of the system
 
-Sequenced as flows, not a grid.
+NOTE · Sequenced as flows, not a grid.
 
 [IMAGE 6 · sign up, five frames]
 Caption: Sign up. Number, OTP, verification, password with live validation.
@@ -128,14 +133,19 @@ I explored twenty-five directions inside those constraints, using contemporary
 Nigerian and African art as the visual system.
 
 [IMAGE 15 · the constraint list beside two card variants]
-Caption: The agreed constraints. Eight fixed requirements before any visual
-decision.
+Card · NEW · The agreed constraints
+Eight fixed requirements before any visual decision.
 [IMAGE 16 · the card exploration grid]
-Caption: Twenty-five directions inside the same eight constraints.
+Card · NEW · Twenty-five directions
+Twenty-five directions inside the same eight constraints.
 [IMAGE 17 · the shipped tiers]
-Caption: What shipped. Ren Standard and Ren Onyx, front and back.
+Card · NEW · What shipped
+Ren Standard and Ren Onyx, front and back.
 
-This is the section that proves visual craft rather than describing it, and it's
+NOTE · Card tags are my picks (CHANGED for the redesigned ID flow, NEW for the
+card work). Each card still needs two to four sentences of rationale.
+
+NOTE · This is the section that proves visual craft rather than describing it, and it's
 the one a design-led reviewer will spend longest on. Give it room.
 
 ## Section 6 · Design system across three squads
@@ -167,8 +177,7 @@ out.
 
 I kept it anyway, because the alternative failure is so much worse. A document
 that went to manual review came back in 24 hours on a fast day and 48 on a slow
-one, so you don't just lose the step,
-you lose the customer and usually pick up a support call as well, whereas a
+one, so you don't just lose the step, you lose the customer and usually pick up a support call as well, whereas a
 retake prompt arrives in two seconds and costs three taps.
 
 What it cost was a longer verification flow, and I never measured how many
@@ -202,12 +211,26 @@ complaint rates by cohort, which I didn't have and didn't think to ask for.
 
 ---
 
+## Close
+
+GAP · Scope sentence: what fraction of the Renmoney work this page shows.
+
+## Credits
+
+GAP · Grouped Role → Name, me first. README bans real employee names on the
+site, so settle that rule first.
+
+---
+
 ## Open items
 
 1. Faces: the face in the hero is mine and stays. Any other real face or real
    identity document still gets replaced. Names in screens are dummy data.
 2. Export the component and documentation screens (images 18 and 19).
-3. Screen count: 19 slots identified, comfortably inside the floor.
+3. Scope sentence and credits.
+4. Rationale for the five annotation cards in §2 and §5, and a check on my
+   tag picks.
+5. Screen count: the floor counts frames, and the multi-frame flows clear it.
 
 ## Rubric position
 
