@@ -107,13 +107,6 @@ rather than cleaned up.
 
 ## Section 6 · The consumer side
 
-Fleet switching changes what the customer gets. Their order is delivered by the
-restaurant rather than a Deliveroo rider, and they lose live rider tracking.
-
-I designed the disclosure and set the rules for it: only surface it when the
-customer is in the main flow, never mid-modal, mid-form or mid-edit, and
-message the change in both directions, restaurant to Deliveroo and back.
-
 [IMAGE 9 · consumer disclosure, banner and modal]
 Caption: Consumer disclosure. ETA given, rider tracking unavailable, stated
 before checkout.
