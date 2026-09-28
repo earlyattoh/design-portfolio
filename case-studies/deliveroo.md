@@ -3,7 +3,8 @@
 Subtitle · What a restaurant does when its driver doesn't show
 
 Status: DRAFT. Narrative from the Chronicle deck, evidence from the Figma
-audit. Structured to craft-direction.md. Gaps flagged, not filled.
+audit. Structured to craft-direction.md. Gaps flagged, not filled. Lines
+starting NOTE · are for me, not the page.
 
 One page, two sections. Fleet Switching is the deep case. Hub follows as a
 shorter second section, showing systemic range at the same employer without
@@ -16,10 +17,15 @@ splitting the depth across two pages.
 Company · Deliveroo
 Date · Nov 2021 to Jul 2023
 Role · Senior Product Designer
-Team · GAP. Fleet Switching had engineering, product, localisation and legal
-counterparts across five markets. Name them and their number.
+Team · I was the senior product designer on Fleet Switching, working with
+engineering, product, localisation and legal counterparts across five markets.
 What I did · Research in restaurant operations, end-to-end design across
 partner tablet and consumer app, localisation and copy system, rollout.
+Live at · Inside the Deliveroo partner tablet app. Still live under the same
+name: Deliveroo's Help Centre documents it at
+help.deliveroo.com/en/articles/11478165-how-to-use-fleet-switching (updated
+May 2025).
+NOTE · Confirm you're happy linking Deliveroo's help article from the page.
 
 ## Lead paragraph
 
@@ -35,15 +41,17 @@ phone, orders going cold.
 I spent three weeks shadowing restaurant operations during the dinner rush, on
 the line in real kitchens.
 
-A Birmingham manager: your app assumes I'm at a desk, I'm running between a
-burning stove and an angry customer.
-
 Partners had no backup when a driver fell through, and the tools assumed
 someone sitting down thinking about logistics. No one was.
 
 [IMAGE 1 · the tablet in situ, mid-service]
 Caption: The Deliveroo partner tablet during dinner rush. Orders expected, no
 rider assigned.
+
+## Statement
+
+"Your app assumes I'm at a desk. I'm running between a burning stove and an
+angry customer." A restaurant manager in Birmingham.
 
 ## Section 2 · One button that says Help
 
@@ -71,7 +79,8 @@ Caption: Five systems behind one toggle.
 
 ## Section 4 · Designing for the states nobody plans for
 
-This is the strongest evidence in the file and none of it is in the deck.
+NOTE · This is the strongest evidence in the file and none of it is in the
+deck.
 
 **Banner priority.** Not all banners stack, so they needed an override order:
 no internet, low battery, server down, server up, no banner. Confirmation
@@ -86,11 +95,17 @@ when it would return.
 with a message telling the manager how to fix it, not that it broke.
 
 [IMAGE 5 · banner priority logic]
-Caption: Banner override order. Four conditions, one slot.
+Card · EDGE CASE · Banner override order
+Four conditions, one slot.
 [IMAGE 6 · auto-off states, three frames in sequence]
-Caption: Auto-off. Past opening hours, past rider hours, severe weather.
+Card · EDGE CASE · Auto-off
+Past opening hours, past rider hours, severe weather.
 [IMAGE 7 · blocked request state]
-Caption: Riders unavailable outside opening hours, with the fix in the message.
+Card · EDGE CASE · Blocked request
+Riders unavailable outside opening hours, with the fix in the message.
+
+NOTE · Annotation cards want two to four sentences of rationale. The section
+body has the reasoning; move a sentence or two of it into each card.
 
 ## Section 5 · Five markets, one copy system
 
@@ -99,32 +114,23 @@ tracked as from-and-to pairs against the reason for the change, so five markets
 and their legal frameworks stayed in sync through rollout.
 
 [IMAGE 8 · annotated flow with localisation tags and developer notes]
-Caption: First-time use flow with localisation keys and engineering notes in
-place.
+Card · LOCALISATION · Keys and developer notes
+First-time use flow with localisation keys and engineering notes in place.
 
-This is the artefact that evidences the five-markets claim. Show it annotated
-rather than cleaned up.
+NOTE · This is the artefact that evidences the five-markets claim. Show it
+annotated rather than cleaned up.
 
-## Section 6 · The consumer side
-
-[IMAGE 9 · consumer disclosure, banner and modal]
-Caption: Consumer disclosure. ETA given, rider tracking unavailable, stated
-before checkout.
-
-REDACTION · This artefact names a real partner brand. Either keep it, since it
-is a design artefact rather than commercial data, or swap the brand for a
-neutral one. My read is keep, but it's your call and your NDA.
-
-## Section 7 · Held across five markets
+## Section 6 · Held across five markets
 
 - Around 30% fewer cancelled orders, roughly £2.5M in recovered revenue.
 - 25% better on-time delivery once a switch triggers.
 - Rolled out across five European markets.
 
 [IMAGE 10 · impact view]
-Caption: Rollout across five European markets.
+Caption: Impact view (cancelled orders around −30%, roughly £2.5M recovered,
+five European markets)
 
-## Section 8 · Trade-offs and what I'd do differently
+## Section 7 · Trade-offs and what I'd do differently
 
 **Telling customers something they might not want to hear**
 
@@ -141,6 +147,14 @@ flow, never over a modal or mid-form or mid-edit, and in both directions, so the
 message appears when the switch goes on and again when it comes off. Silence
 would have meant a customer noticing the change themselves, at the door, after
 paying, which costs more trust than a sentence before checkout ever could.
+
+[IMAGE 9 · consumer disclosure, banner and modal]
+Caption: Consumer disclosure. ETA given, rider tracking unavailable, stated
+before checkout.
+
+REDACTION · This artefact names a real partner brand. Either keep it, since it
+is a design artefact rather than commercial data, or swap the brand for a
+neutral one. My read is keep, but it's your call and your NDA.
 
 Conversion held. I'd have argued the same either way, but it's worth saying
 that the cautious version of this decision was wrong on its own terms, not just
@@ -169,13 +183,15 @@ oversight to the partners who hit it.
 
 # Deliveroo · Hub lifecycle
 
-Shorter second section. Roughly six to eight images, no more.
+NOTE · Shorter second section. Roughly six to eight images, no more.
 
 ## What it was
 
 The partner Hub treated every restaurant the same, whether they were on day one
-or five hundred orders in. I redesigned it around a milestone model: onboarded,
-launched, delivery master, operational wizard, customer champion.
+or five hundred orders in, so I redesigned it around six partner milestones,
+from onboarded through to customer champion, translated into four stages the
+Hub could actually act on: set up, delivery master, operational wizard and
+customer champion.
 
 Partner archetypes ran from a single owner-operator to an enterprise brand HQ
 with regional managers, franchises and site managers. The same Hub had to serve
@@ -187,9 +203,7 @@ A progression state per partner, with the right tasks, guidance and metrics
 surfaced for where they actually are.
 
 [IMAGE 11 · the milestone ladder]
-Caption: The milestone ladder, translated into Hub terms.
-GAP · The original caption said six milestones. work-history.md lists five.
-Confirm the count before a number goes back in.
+Caption: Six milestones, translated into four Hub stages.
 [IMAGE 12 · progression states, three frames]
 Caption: New partner, after ten orders, delivery master. Same surface,
 different Hub.
@@ -213,15 +227,32 @@ name or drop the artefact.
 
 ---
 
+## Close
+
+GAP · Scope sentence: what fraction of the Deliveroo work this page shows.
+
+## Credits
+
+GAP · Grouped Role → Name, me first, covering both Fleet Switching and Hub.
+README bans real employee names on the site, so settle that rule first.
+
+---
+
 ## Open items
 
-1. Team composition for the field column.
-2. Decision on the named partner brand in the consumer disclosure.
-3. Redaction pass: segmentation board out, colleague name out.
-4. Screen count: 14 slots identified, which is inside the floor.
+1. Scope sentence and credits.
+2. Rationale for the four annotation cards in §4 and §5.
+3. Numbers from the Figma not in work-history.md: the twenty-second banner
+   timeout, five hundred orders, after ten orders, four org shapes.
+4. Decision on the named partner brand in the consumer disclosure.
+5. Redaction pass: segmentation board out, colleague name out.
+6. Press check done 2026-09-28: no external source for the £2.5M found. The
+   Help Centre article confirms the feature is live, not the figure.
 
 ## Rubric position
 
-Passes 1, 2, 3, 4, 5, 6, 7, 8, 9.
+Passes 1, 2, 3, 4, 5, 6, 7, 8, 9. The floor counts frames, and the multi-frame
+sequences take it over.
+Check 1 closed by the Live at line and the Help Centre article.
 Check 4 is the strongest on the whole site. Lead the section rather than
 burying it.
