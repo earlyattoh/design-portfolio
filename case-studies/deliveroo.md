@@ -97,15 +97,27 @@ with a message telling the manager how to fix it, not that it broke.
 [IMAGE 5 · banner priority logic]
 Card · EDGE CASE · Banner override order
 Four conditions, one slot.
+EXAMPLE · The tablet has one slot for system messages, and several conditions
+can be true at once. I set an override order so the most urgent problem always
+wins: no internet, low battery, server down, server up. Confirmations clear
+after twenty seconds, so they never bury a real problem.
 [IMAGE 6 · auto-off states, three frames in sequence]
 Card · EDGE CASE · Auto-off
 Past opening hours, past rider hours, severe weather.
+EXAMPLE · Fleet switching shouldn't stay on when riders can't deliver, so it
+turns itself off past opening hours, past rider hours and in severe weather.
+Each case has its own message saying what changed and when it comes back, so a
+manager mid-service isn't left guessing why the toggle moved.
 [IMAGE 7 · blocked request state]
 Card · EDGE CASE · Blocked request
 Riders unavailable outside opening hours, with the fix in the message.
+EXAMPLE · Requesting riders outside opening hours can't work, but the error
+still has a job to do. The message tells the manager how to fix it rather than
+that something broke, because on a busy line the next action matters more than
+the reason.
 
-NOTE · Annotation cards want two to four sentences of rationale. The section
-body has the reasoning; move a sentence or two of it into each card.
+NOTE · The EXAMPLE lines are Claude's drafts from this section's body, for you
+to edit and paraphrase. Check each one is true to what shipped.
 
 ## Section 5 · Five markets, one copy system
 
@@ -116,6 +128,11 @@ and their legal frameworks stayed in sync through rollout.
 [IMAGE 8 · annotated flow with localisation tags and developer notes]
 Card · LOCALISATION · Keys and developer notes
 First-time use flow with localisation keys and engineering notes in place.
+EXAMPLE · Five markets meant five languages and legal frameworks moving through
+one rollout. Every string carried a localisation key and a developer note, and
+each copy change was logged as a from-and-to pair with its reason. Translation,
+legal and engineering all worked from the same source, so nothing drifted
+between markets.
 
 NOTE · This is the artefact that evidences the five-markets claim. Show it
 annotated rather than cleaned up.

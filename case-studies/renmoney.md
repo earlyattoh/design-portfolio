@@ -71,10 +71,18 @@ the customer, whereas a retake prompt arrives in two seconds.
 [IMAGE 2 · ID verification, eleven frames in sequence]
 Card · CHANGED · ID verification end to end
 Document type, capture, quality check, retake, selfie, confirmation.
+EXAMPLE · Identity verification is where a regulated lender loses people, so I
+designed it as one continuous sequence rather than a set of separate forms.
+Each step asks for one thing and says why, and the flow ends by telling the
+customer what happens next and how long it takes.
 [IMAGE 3 · the quality check and retake states]
 Card · CHANGED · Check before submitting
 Capture quality is checked before submission, so the retake happens in seconds,
 not after a rejection.
+EXAMPLE · A rejection that arrives ten minutes later loses the customer, and a
+retake prompt that arrives in two seconds doesn't. Moving the quality check
+onto the phone, before anything is submitted, added two steps to the flow and
+took away the wait that was losing people.
 
 REDACTION · These screens use real faces and real-looking identity documents.
 Replace with generated or licensed stand-ins before anything is published. This
@@ -135,15 +143,27 @@ Nigerian and African art as the visual system.
 [IMAGE 15 · the constraint list beside two card variants]
 Card · NEW · The agreed constraints
 Eight fixed requirements before any visual decision.
+EXAMPLE · Before any visual work, the client and I agreed eight fixed
+requirements, from the chip and contactless mark to the foil, strips and matte
+finish. Settling them up front meant every direction was buildable, and the
+creative conversation could be about the art rather than the spec.
 [IMAGE 16 · the card exploration grid]
 Card · NEW · Twenty-five directions
 Twenty-five directions inside the same eight constraints.
+EXAMPLE · I explored twenty-five directions inside the same constraints, using
+contemporary Nigerian and African art as the visual system. Going wide first
+let the client react to real options instead of describing a card in the
+abstract.
 [IMAGE 17 · the shipped tiers]
 Card · NEW · What shipped
 Ren Standard and Ren Onyx, front and back.
+EXAMPLE · Two tiers shipped, Ren Standard and Ren Onyx, front and back.
+[You add: why these two won out of the twenty-five, and what each tier signals
+to the customer who carries it.]
 
 NOTE · Card tags are my picks (CHANGED for the redesigned ID flow, NEW for the
-card work). Each card still needs two to four sentences of rationale.
+card work). The EXAMPLE lines are Claude's drafts from this file, for you to
+edit and paraphrase. Check each one is true to what happened.
 
 NOTE · This is the section that proves visual craft rather than describing it, and it's
 the one a design-led reviewer will spend longest on. Give it room.

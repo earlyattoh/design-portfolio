@@ -91,6 +91,12 @@ champion).
 - Metrics: 15% improvement in partner performance metrics, 40% reduction in
   feature delivery time for Hub product teams.
 
+**Design details from the Figma (used in the case study, not outcomes).**
+- Fleet Switching confirmation banners clear themselves after twenty seconds.
+- Hub progression states include a partner after ten orders; partners range
+  from day one to five hundred orders in.
+- Four partner org shapes, from a single site to an enterprise brand HQ.
+
 **Also.** UK calorie regulation compliance across native apps. Design system
 improvements for multi-journey partner UX, 90% adoption.
 
@@ -151,6 +157,8 @@ Press and appearances:
 
 Life:
 - Moved to the UK on 28 October 2021.
+- Lost my dad in October 2023. I couldn't be there; I heard it on the phone.
+- Married in January 2025. She made me laugh so hard I couldn't feel my hands, and she's my best friend too.
 
 ---
 

@@ -100,12 +100,22 @@ audit.
 [IMAGE 4 · the permissions matrix]
 Card · NEW · Role-based access
 Who can see what, by team and document type.
+EXAMPLE · Each team only needed its slice of a subscription, and seeing
+everything slowed them down and widened who could touch sensitive data. So
+access follows the job: Tax sees tax forms, Funds Counsel sees the whole
+submission. The matrix gave engineering and compliance one place to agree the
+rules, instead of them living in people's heads.
 [IMAGE 5 · the maker-checker sequence]
 Card · NEW · Maker-checker
 Sensitive actions lock until a second seat signs off.
+EXAMPLE · A second pair of eyes on a sensitive change used to happen
+informally, if at all. I made it structural: a wire change locks as pending
+until a different person approves, then applies and logs for audit. It costs
+Treasury one more step, and in exchange no single person can change payment
+details alone.
 
-NOTE · Annotation cards want two to four sentences of rationale each. These
-carry one. Add the reasoning behind each decision.
+NOTE · The EXAMPLE lines are Claude's drafts from the facts in this file, for
+you to edit and paraphrase. Check each one is true to what happened.
 
 ## Section 5 · What shipped
 
@@ -122,18 +132,33 @@ someone else's UI, carries real names, and is the weakest visual in the set.
 [IMAGE 8 · rejection flow]
 Card · EDGE CASE · Rejection
 What the submitting team sees and what happens to the subscription's state.
+EXAMPLE · A rejection used to mean another email thread. Here the submitting
+team sees what was rejected, by whom and why, and the subscription returns to a
+clear state instead of disappearing into a queue. The aim was that nobody has
+to ask what happens next.
 [IMAGE 9 · expired deadline]
 Card · EDGE CASE · Expired deadline
 The closing date passes mid-review.
+EXAMPLE · Closings run to fixed dates, and review doesn't always finish before
+them. When the date passes mid-review, the subscription says so plainly and
+shows who still needs to act, rather than sitting silently in a queue.
 [IMAGE 10 · missing documents]
 Card · EDGE CASE · Incomplete submission
 Which team is blocked and on what.
+EXAMPLE · With six teams working in parallel, one missing document can block
+one team while the others carry on. The state names the blocked team and the
+missing item, so the right person chases it and the rest of the review keeps
+moving.
 [IMAGE 11 · insufficient permissions]
 Card · EDGE CASE · Permission denied
 Tax attempting an action outside its role scope.
+EXAMPLE · Role-based access means some actions are out of scope for some
+teams. Instead of hiding the control or failing silently, the state tells Tax
+why they can't act and who can, so the rule reads as intentional rather than
+broken.
 
-NOTE · Card titles are the confirmed caption names. Each card still needs two
-to four sentences of rationale. More edge-case states may be added later.
+NOTE · Card titles are the confirmed caption names. The EXAMPLE rationale is a
+draft for you to edit. More edge-case states may be added later.
 
 NOTE · Sequence these as a flow rather than a grid. They're the strongest
 argument on the page that the whole system was designed, not just the screens
