@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ea mark prototypes</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #e4e2dc; color: #151515;
+    font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  }
+  header { padding: 24px 16px 8px; max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  header p { margin: 0; color: #5f5d58; }
+  header a { color: inherit; }
+  main { max-width: 1120px; margin: 0 auto; padding: 8px 16px 48px; display: grid; gap: 16px; }
+  .band { border-radius: 12px; padding: 20px; }
+  .light { background: #f4f2ec; color: #151515; }
+  .dark  { background: #121212; color: #ecebe4; }
+  .band h2 { font-size: 12px; font-weight: 600; margin: 0 0 12px; opacity: .6; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  figure { margin: 0; display: grid; justify-items: center; gap: 8px; }
+  figcaption { font-size: 12px; opacity: .6; }
+  iframe { border: 0; display: block; background: transparent; }
+  .big { width: min(420px, 100%); aspect-ratio: 1; height: auto; }
+  .nav {
+    display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 12px;
+    border-radius: 8px; border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .nav iframe { width: 40px; height: 40px; flex: none; }
+  .nav .links { margin-left: auto; display: flex; gap: 16px; opacity: .7; }
+  .nav .tag { font-size: 11px; opacity: .5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ea mark: 3D and dithered</h1>
+  <p>Large and nav size (40px), on light and dark. Open each on its own:
+    <a href="logo-3d.html">logo-3d.html</a> and <a href="logo-dither.html">logo-dither.html</a> (the dither page has controls).</p>
+</header>
+<main>
+  <section class="band light">
+    <h2>Light, large</h2>
+    <div class="pair">
+      <figure><iframe class="big" loading="lazy" title="3D logo, light" src="logo-3d.html?embed&theme=light"></iframe><figcaption>3D, drag to spin</figcaption></figure>
+      <figure><iframe class="big" loading="lazy" title="Dithered logo, light" src="logo-dither.html?embed&theme=light"></iframe><figcaption>Dither, Bayer 8×8, hover for ripple</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="band dark">
+    <h2>Dark, large</h2>
+    <div class="pair">
+      <figure><iframe class="big" loading="lazy" title="3D logo, dark" src="logo-3d.html?embed&theme=dark"></iframe><figcaption>3D</figcaption></figure>
+      <figure><iframe class="big" loading="lazy" title="Dithered logo, dark" src="logo-dither.html?embed&theme=dark"></iframe><figcaption>Dither, dark pair</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="band light">
+    <h2>Light, nav size</h2>
+    <div class="pair">
+      <div class="nav"><iframe title="3D logo, 40px" src="logo-3d.html?embed&theme=light"></iframe><span class="tag">3D</span><span class="links"><span>Work</span><span>About</span></span></div>
+      <div class="nav"><iframe title="Dithered logo, 40px" src="logo-dither.html?embed&theme=light"></iframe><span class="tag">Dither</span><span class="links"><span>Work</span><span>About</span></span></div>
+    </div>
+  </section>
+
+  <section class="band dark">
+    <h2>Dark, nav size</h2>
+    <div class="pair">
+      <div class="nav"><iframe title="3D logo, 40px, dark" src="logo-3d.html?embed&theme=dark"></iframe><span class="tag">3D</span><span class="links"><span>Work</span><span>About</span></span></div>
+      <div class="nav"><iframe title="Dithered logo, 40px, dark" src="logo-dither.html?embed&theme=dark"></iframe><span class="tag">Dither</span><span class="links"><span>Work</span><span>About</span></span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

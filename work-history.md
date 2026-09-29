@@ -77,7 +77,7 @@ four cross-functional product teams.
 **Fleet Switching.** Real-time delivery fallback for partners running their own
 delivery. Trigger: partner-side driver no-shows at roughly 30% of peak times.
 - Three weeks shadowing restaurant operations during dinner service.
-- Shipped as a single Help action with prep-time recalculation, rider matching,
+- Shipped as a single toggle (“Request riders on Deliveroo”) with prep-time recalculation, rider matching,
   ETA re-estimation, customer notification and error handling underneath.
 - Rolled out across five European markets.
 - Metrics: ~30% fewer cancelled orders, roughly £2.5M recovered revenue,

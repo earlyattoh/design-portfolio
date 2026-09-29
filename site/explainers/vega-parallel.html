@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval Runs Parallel</title>
+<meta name="description" content="A looping decision explainer for the Vega case study: approval was modelled as a line, it runs in parallel, and V2 gave each team a queue plus a maker-checker lock.">
+<!--
+  Vega decision explainer: "Approval runs in parallel."
+
+  How it works
+  - One clock (t, 0 to 29000 ms). stateAt(t) is a pure function that returns the
+    whole scene state for any moment, and apply() writes it to the DOM. Discrete
+    changes (a team lighting up, a card moving) animate with CSS transitions,
+    continuous ones (the subscription hopping, the time bar) are computed per frame.
+  - layout(scene, W, H, narrow) returns pixel rects for every element, so the same
+    timeline recomposes for the 840px column and for a 360px phone.
+  - Seeking is just "set t, apply instantly". Reduced motion renders a composed
+    frame per scene (SCENES[i].compose) and never autoplays.
+
+  Porting to a Framer code component
+  - React: keep TEAMS, SCENES, stateAt() and layout() as plain modules. Replace the
+    rAF loop with a useEffect that advances t in a ref and a useState/useReducer
+    for the scene index. Render the same markup as JSX; drive rects through style
+    props (or Framer Motion `animate` with the same cubic-bezier(.65,0,.35,1)
+    and 900ms), and keep the CSS custom properties as the theme tokens.
+  - Framer specifics: use useIsInView (or IntersectionObserver) for the off-screen
+    pause, useReducedMotion for the static path, and a ResizeObserver on the root
+    for the narrow layout. Expose MAX_LOOPS and the accent colour as property
+    controls. Fonts come from the site, so drop the Google Fonts link.
+  - Rive later: the four scenes map to one state machine with inputs
+    scene (number) and playing (bool). The DOM version stays as the reduced-motion
+    and no-JS fallback, since Rive text is harder to keep accessible.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inclusive+Sans&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --stage: #f7f7f6;
+    --card: #ffffff;
+    --ink: #111111;
+    --muted: #6b6b6b;
+    --faint: #a3a3a3;
+    --line: #e6e6e3;
+    --line-strong: #d4d4d0;
+    --accent: #007b63;
+    --accent-soft: rgba(0, 123, 99, 0.08);
+    --accent-line: rgba(0, 123, 99, 0.45);
+    --ease: cubic-bezier(.65, 0, .35, 1);
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --move: 900ms;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121212;
+      --stage: #171717;
+      --card: #1f1f1f;
+      --ink: #ffffff;
+      --muted: #a6a6a6;
+      --faint: #6e6e6e;
+      --line: #2a2a2a;
+      --line-strong: #3a3a3a;
+      --accent: #baffc5;
+      --accent-soft: rgba(186, 255, 197, 0.10);
+      --accent-line: rgba(186, 255, 197, 0.5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121212;
+    --stage: #171717;
+    --card: #1f1f1f;
+    --ink: #ffffff;
+    --muted: #a6a6a6;
+    --faint: #6e6e6e;
+    --line: #2a2a2a;
+    --line-strong: #3a3a3a;
+    --accent: #baffc5;
+    --accent-soft: rgba(186, 255, 197, 0.10);
+    --accent-line: rgba(186, 255, 197, 0.5);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 48px 16px;
+  }
+  .vx { max-width: 840px; margin: 0 auto; }
+
+  /* Stage */
+  .vx-stage {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    background: var(--stage);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.25;
+    contain: layout paint;
+  }
+  .vx-stage.narrow { aspect-ratio: 3 / 4; font-size: 12px; }
+  .vx-layer { position: absolute; inset: 0; transition: opacity 450ms var(--ease); }
+  .vx-stage.veil .vx-layer, .vx-stage.fading .vx-layer { opacity: 0; }
+  .vx-stage.fading .vx-layer { transition-duration: 220ms; }
+  .vx-stage.instant *, .vx-stage.instant *::after { transition: none !important; }
+  .vx-stage.paused *, .vx-stage.paused *::after { animation-play-state: paused !important; }
+
+  .pos {
+    position: absolute; left: 0; top: 0;
+    transition:
+      transform var(--move) var(--ease),
+      width var(--move) var(--ease),
+      height var(--move) var(--ease),
+      opacity 500ms var(--ease);
+    will-change: transform;
+  }
+
+  /* Wires */
+  .vx-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .vx-wires g { transition: opacity 500ms var(--ease); }
+  .vx-wires path {
+    fill: none; stroke: var(--line-strong); stroke-width: 1.25;
+    transition: stroke 400ms var(--ease), stroke-dashoffset 800ms var(--ease);
+  }
+  .vx-wires .gA path.lit { stroke: var(--muted); }
+  .vx-wires .gB path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .vx-wires .gB.drawn path { stroke-dashoffset: 0; }
+  .vx-wires .gB.live path { stroke: var(--accent-line); }
+  .vx-wires .mk { fill: none; stroke: var(--faint); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Status mark: ring, accent dot, or check */
+  .st {
+    position: relative; flex: none;
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1.5px solid var(--faint);
+    display: grid; place-items: center;
+    transition: background-color 400ms var(--ease), border-color 400ms var(--ease);
+  }
+  .st svg { width: 10px; height: 10px; opacity: 0; transition: opacity 300ms var(--ease); }
+  .st svg path { fill: none; stroke: var(--bg); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .st::after {
+    content: ""; position: absolute; inset: -5px; border-radius: 50%;
+    border: 1.5px solid var(--accent); opacity: 0;
+  }
+  .is-active > .st, .st.is-active { border-color: var(--accent); background: var(--accent); }
+  .is-active > .st::after, .st.is-active::after { animation: vxPulse 1.8s var(--ease-out) infinite; }
+  .is-done > .st, .st.is-done { border-color: var(--ink); background: var(--ink); }
+  .is-done > .st svg, .st.is-done svg { opacity: 1; }
+  @keyframes vxPulse {
+    0% { transform: scale(.55); opacity: .55; }
+    100% { transform: scale(1.35); opacity: 0; }
+  }
+
+  /* Teams */
+  .vx-team {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    transition-property: transform, width, height, opacity, border-color, background-color, box-shadow;
+    transition-duration: var(--move), var(--move), var(--move), 500ms, 400ms, 400ms, 400ms;
+    transition-timing-function: var(--ease);
+  }
+  .vx-team.lit { border-color: var(--accent-line); background: color-mix(in srgb, var(--card) 100%, transparent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .t-head {
+    display: flex; align-items: center; gap: 9px;
+    padding: 0 12px; height: 100%; flex: none;
+    font-weight: 500; letter-spacing: -0.005em;
+  }
+  .vx-team.card .t-head { height: 46px; border-bottom: 1px solid var(--line); }
+  .narrow .vx-team.card .t-head { height: 38px; }
+  .t-name { min-width: 0; }
+  .t-rows {
+    padding: 10px 8px 0; display: grid; gap: 8px;
+    opacity: 0; transform: translateY(6px);
+    transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+  }
+  .narrow .t-rows { padding: 8px 8px 0; gap: 6px; }
+  .vx-team.rows-on .t-rows { opacity: 1; transform: none; }
+  .r { display: flex; align-items: center; gap: 8px; border-radius: 6px; }
+  .r-sub {
+    padding: 5px 7px; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; border: 1px solid var(--line);
+    font-size: 11.5px; color: var(--ink);
+    transition: background-color 400ms var(--ease), border-color 400ms var(--ease);
+  }
+  .narrow .r-sub { padding: 4px 6px; font-size: 11px; }
+  .r-sub .st { width: 12px; height: 12px; }
+  .r-sub .st svg { width: 8px; height: 8px; }
+  .r-sub.is-active { background: var(--accent-soft); border-color: var(--accent-line); }
+  .r-sk { height: 12px; padding: 0 9px; }
+  .r-sk i { display: block; height: 5px; border-radius: 3px; background: var(--line); }
+  .r-sk:nth-child(n+5) { transition: opacity 400ms var(--ease); }
+  .narrow .r-sk:nth-child(n+4) { display: none; }
+
+  /* Subscription token */
+  .vx-token {
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 12px 0 10px;
+    font-weight: 500;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.05);
+    transition-property: transform, width, height, opacity, border-radius, padding;
+    transition-duration: var(--move), var(--move), var(--move), 500ms, var(--move), var(--move);
+    transition-timing-function: var(--ease);
+  }
+  .vx-token.follow { transition-property: width, height, opacity, border-radius, padding; }
+  .vx-token.icon-only { padding: 0; justify-content: center; }
+  .vx-token.icon-only .tk-txt { display: none; }
+  .vx-token.card { border-radius: 12px; padding: 0 16px; gap: 12px; }
+  .tk-ic { flex: none; width: 16px; height: 16px; color: var(--ink); }
+  .vx-token.card .tk-ic { width: 22px; height: 22px; }
+  .tk-ic svg { width: 100%; height: 100%; display: block; }
+  .tk-txt { display: grid; gap: 3px; min-width: 0; white-space: nowrap; }
+  .tk-sub { display: none; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .vx-token.card .tk-sub { display: block; }
+  .vx-token.card .tk-name { font-size: 14px; }
+  .tk-mail {
+    position: absolute; right: -9px; top: -11px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--card); border: 1px solid var(--line-strong);
+    display: grid; place-items: center; color: var(--muted);
+    opacity: 0; transform: scale(.7);
+    transition: opacity 250ms var(--ease), transform 250ms var(--ease);
+  }
+  .tk-mail svg { width: 12px; height: 12px; }
+  .vx-token.flying .tk-mail { opacity: 1; transform: none; }
+
+  /* Spreadsheet and time bar (scene 1 cues) */
+  .vx-sheet, .vx-track {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .vx-sheet { display: flex; flex-direction: column; gap: 7px; }
+  .cue-h { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11.5px; }
+  .cue-h svg { width: 13px; height: 13px; flex: none; }
+  .sh-g { flex: 1; display: grid; grid-template-rows: repeat(6, 1fr); border-top: 1px solid var(--line); }
+  .sh-r { display: grid; grid-template-columns: 1fr 22px; align-items: center; border-bottom: 1px solid var(--line); }
+  .sh-r i { display: block; height: 4px; border-radius: 2px; background: var(--line); width: 64%; }
+  .sh-r:nth-child(2n) i { width: 48%; }
+  .sh-r:nth-child(3n) i { width: 56%; }
+  .sh-r b { justify-self: center; width: 9px; height: 9px; color: var(--ink); opacity: 0; transition: opacity 300ms var(--ease); }
+  .sh-r b svg { display: block; width: 100%; height: 100%; }
+  .sh-r b path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sh-r.on b { opacity: 1; }
+  .vx-track { display: flex; flex-direction: column; justify-content: space-between; gap: 9px; }
+  .vx-stage:not(.narrow) .tr-top { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .vx-stage:not(.narrow) .tr-val { font-family: "Inclusive Sans", Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 400; font-size: 24px; letter-spacing: -0.01em; }
+  .narrow .vx-track { justify-content: center; gap: 10px; }
+  .narrow .tr-top { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .tr-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .tr-top .cue-h { font-size: 11.5px; }
+  .tr-val { font-weight: 500; color: var(--muted); transition: color 400ms var(--ease); white-space: nowrap; }
+  .vx-track.done .tr-val { color: var(--ink); }
+  .tr-bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .tr-bar i { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+
+  /* V2 chrome: tabs and breadcrumb */
+  .vx-tabs {
+    position: absolute; left: 24px; top: 18px;
+    display: flex; gap: 2px; padding: 3px;
+    border: 1px solid var(--line); border-radius: 9px; background: var(--card);
+    opacity: 0; transform: translateY(-6px);
+    transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+  }
+  .narrow .vx-tabs { left: 16px; top: 14px; }
+  .vx-tabs.on { opacity: 1; transform: none; }
+  .vx-tabs span {
+    padding: 5px 12px; border-radius: 6px; color: var(--muted); font-weight: 500;
+    transition: background-color 400ms var(--ease), color 400ms var(--ease);
+  }
+  .vx-tabs span.cur { background: var(--stage); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .vx-crumb {
+    position: absolute; left: 196px; top: 26px;
+    display: flex; align-items: center; gap: 6px; color: var(--muted); white-space: nowrap;
+    opacity: 0; transform: translateX(-6px);
+    transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+  }
+  .narrow .vx-crumb { left: 16px; top: 56px; font-size: 11.5px; }
+  .vx-crumb.on { opacity: 1; transform: none; }
+  .vx-crumb svg { width: 10px; height: 10px; color: var(--faint); }
+  .vx-crumb b { color: var(--ink); font-weight: 500; }
+
+  /* Maker-checker panel */
+  .vx-panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 1px 2px rgba(0,0,0,.03), 0 10px 30px rgba(0,0,0,.05);
+  }
+  .p-head {
+    display: flex; align-items: center; gap: 10px; flex: none;
+    height: 52px; padding: 0 16px; border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .narrow .p-head { height: 46px; padding: 0 12px; gap: 8px; }
+  .p-team { color: var(--muted); }
+  .p-sep { color: var(--faint); }
+  .p-title { font-weight: 500; }
+  .pill {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    border: 1px solid var(--line-strong); color: var(--muted);
+    opacity: 0; transition: opacity 400ms var(--ease), color 400ms var(--ease), border-color 400ms var(--ease), background-color 400ms var(--ease);
+  }
+  .pill svg { width: 11px; height: 11px; }
+  .pill.on { opacity: 1; }
+  .pill.pending { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+  .pill.applied { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+  .pill .ic-lock, .pill .ic-ok { display: none; }
+  .pill.pending .ic-lock, .pill.applied .ic-ok { display: block; }
+  .steps { list-style: none; margin: 0; padding: 8px 16px 12px; display: grid; flex: 1; align-content: start; }
+  .narrow .steps { padding: 6px 12px 10px; }
+  .steps li {
+    display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: center;
+    padding: 9px 0; position: relative;
+    opacity: .28; transition: opacity 500ms var(--ease);
+  }
+  .narrow .steps li { padding: 8px 0; gap: 10px; }
+  .steps li + li::before {
+    content: ""; position: absolute; left: 13.5px; top: -9px; height: 18px; width: 1px; background: var(--line-strong);
+  }
+  .steps li.on { opacity: 1; }
+  .steps b { display: block; font-weight: 500; font-size: 13.5px; }
+  .narrow .steps b { font-size: 13px; }
+  .steps small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .narrow .steps small { font-size: 12px; }
+  .badge {
+    width: 28px; height: 28px; border-radius: 50%; position: relative; z-index: 1;
+    display: grid; place-items: center; font-size: 11.5px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--line-strong); color: var(--ink);
+    transition: background-color 400ms var(--ease), border-color 400ms var(--ease), color 400ms var(--ease);
+  }
+  .badge svg { width: 13px; height: 13px; }
+  .badge svg path, .badge svg rect { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .steps li.cur .badge { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* Caption and controls */
+  .vx-bar {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 16px;
+    padding: 16px 2px 0;
+  }
+  .vx-cap { margin: 0; min-height: 3.2em; transition: opacity 260ms var(--ease); }
+  .vx-cap.swap { opacity: 0; }
+  .vx-cap .k { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; letter-spacing: .01em; }
+  .vx-cap .h { display: block; font-family: "Inclusive Sans", Inter, ui-sans-serif, system-ui, sans-serif; font-size: 18px; line-height: 1.3; color: var(--ink); }
+  .vx-cap .s { display: block; font-size: 14.5px; line-height: 1.5; color: var(--muted); margin-top: 4px; max-width: 58ch; }
+  .vx-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--line-strong); background: var(--card); color: var(--ink);
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+    transition: border-color 200ms var(--ease);
+  }
+  .vx-btn:hover { border-color: var(--muted); }
+  .vx-btn svg { width: 14px; height: 14px; }
+  .vx-btn .i-play, .vx-btn .i-replay { display: none; }
+  .vx-btn[data-mode="play"] .i-pause, .vx-btn[data-mode="replay"] .i-pause { display: none; }
+  .vx-btn[data-mode="play"] .i-play { display: block; }
+  .vx-btn[data-mode="replay"] .i-replay { display: block; }
+  .vx-dots { display: flex; align-items: center; gap: 2px; margin-top: 4px; }
+  .vx-dot {
+    width: 28px; height: 28px; border: 0; background: none; padding: 0; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .vx-dot span {
+    display: block; width: 7px; height: 7px; border-radius: 4px; overflow: hidden;
+    background: var(--line-strong); position: relative;
+    transition: width 400ms var(--ease), background-color 300ms var(--ease);
+  }
+  .vx-dot:hover span { background: var(--faint); }
+  .vx-dot[aria-current="step"] span { width: 22px; background: var(--line-strong); }
+  .vx-dot span i { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+  .vx-dot[aria-current="step"] span i { transform: scaleX(var(--p, 1)); }
+  .vx-btn:focus-visible, .vx-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 999px; }
+  .rm .vx-btn { display: none; }
+  .rm .vx-bar { grid-template-columns: 1fr auto; }
+
+  @media (max-width: 560px) {
+    .vx-bar { grid-template-columns: auto 1fr; row-gap: 10px; }
+    .vx-cap { grid-column: 1 / -1; grid-row: 1; min-height: 5.6em; }
+    .vx-btn { grid-row: 2; }
+    .vx-dots { grid-row: 2; justify-self: end; margin-top: 4px; }
+    .rm .vx-bar { grid-template-columns: 1fr; }
+    .rm .vx-dots { justify-self: start; }
+    .vx-cap .h { font-size: 17px; }
+    .vx-cap .s { font-size: 14px; }
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vx-stage *, .vx-stage *::after, .vx-cap, .vx-dot span { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<figure class="vx" id="vx" aria-labelledby="vx-title">
+  <h2 id="vx-title" class="sr-only">Approval runs in parallel: a four-step explainer</h2>
+
+  <div class="vx-stage" id="vx-stage" role="img" aria-label="Animation. A subscription moves team to team in a line over eight to ten days, then all six teams light up around it at once, then each team gets its own review queue and a Treasury wire change locks as pending until a second person approves. The full text is in the transcript that follows.">
+    <div class="vx-layer">
+      <svg class="vx-wires" id="vx-wires" aria-hidden="true">
+        <defs>
+          <marker id="vxArrow" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+            <path class="mk" d="M2 1.5 L6.5 4 L2 6.5"/>
+          </marker>
+        </defs>
+        <g class="gA"></g>
+        <g class="gB"></g>
+      </svg>
+
+      <div class="vx-tabs" id="vx-tabs" aria-hidden="true"><span data-tab="tasks">Tasks</span><span data-tab="funds">Funds</span></div>
+      <div class="vx-crumb" id="vx-crumb" aria-hidden="true">
+        Fund <svg viewBox="0 0 10 10"><path d="M3.5 2 L6.5 5 L3.5 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Closing <svg viewBox="0 0 10 10"><path d="M3.5 2 L6.5 5 L3.5 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b>Subscription</b>
+      </div>
+
+      <div class="vx-sheet pos" id="vx-sheet" aria-hidden="true">
+        <div class="cue-h">
+          <svg viewBox="0 0 14 14"><rect x="1.5" y="2" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 5.5 H12.5 M1.5 8.7 H12.5 M5.5 2 V12" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          Spreadsheet
+        </div>
+        <div class="sh-g" id="vx-sheet-rows"></div>
+      </div>
+
+      <div class="vx-track pos" id="vx-track" aria-hidden="true">
+        <div class="tr-top">
+          <span class="cue-h">
+            <svg viewBox="0 0 14 14"><rect x="1.5" y="3" width="11" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2 3.8 L7 7.6 L12 3.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+            Sign-off by email
+          </span>
+          <span class="tr-val">Eight to ten days</span>
+        </div>
+        <div class="tr-bar"><i id="vx-track-fill"></i></div>
+      </div>
+
+      <div id="vx-teams"></div>
+
+      <div class="vx-token pos follow" id="vx-token" aria-hidden="true">
+        <span class="tk-ic"><svg viewBox="0 0 22 22"><path d="M6 2.8h7.2l4.3 4.3v11a1.2 1.2 0 0 1-1.2 1.2H6a1.2 1.2 0 0 1-1.2-1.2V4A1.2 1.2 0 0 1 6 2.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M13 3v4.3h4.3 M8 11.5h6 M8 14.5h4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+        <span class="tk-txt"><span class="tk-name">Subscription</span><span class="tk-sub" id="vx-token-sub"></span></span>
+        <span class="tk-mail"><svg viewBox="0 0 14 14"><rect x="1.5" y="3" width="11" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 3.8 L7 7.6 L12 3.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+      </div>
+
+      <div class="vx-panel pos" id="vx-panel" aria-hidden="true">
+        <div class="p-head">
+          <span class="p-team">Treasury</span><span class="p-sep">/</span><span class="p-title">Wire change</span>
+          <span class="pill" id="vx-pill">
+            <svg class="ic-lock" viewBox="0 0 12 12"><rect x="2.5" y="5.5" width="7" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+            <svg class="ic-ok" viewBox="0 0 12 12"><path d="M2.5 6.2 L5 8.6 L9.6 3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="vx-pill-txt">Pending</span>
+          </span>
+        </div>
+        <ol class="steps" id="vx-steps">
+          <li><span class="badge">A</span><span><b>Proposed</b><small>First seat makes the change</small></span></li>
+          <li><span class="badge"><svg viewBox="0 0 14 14"><rect x="3" y="6.5" width="8" height="5.5" rx="1"/><path d="M4.8 6.5V4.8a2.2 2.2 0 0 1 4.4 0v1.7"/></svg></span><span><b>Locked as pending</b><small>Needs a different person to approve</small></span></li>
+          <li><span class="badge">B</span><span><b>Approved</b><small>Second seat signs off</small></span></li>
+          <li><span class="badge"><svg viewBox="0 0 14 14"><path d="M3 7.3 L5.8 10 L11 4.3"/></svg></span><span><b>Applied</b><small>Logged for audit</small></span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="vx-bar">
+    <button class="vx-btn" id="vx-play" type="button" data-mode="pause" aria-label="Pause animation">
+      <svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="3.2" y="2.5" width="2.4" height="9" rx=".8" fill="currentColor"/><rect x="8.4" y="2.5" width="2.4" height="9" rx=".8" fill="currentColor"/></svg>
+      <svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M4.2 2.6 L11.2 7 L4.2 11.4 Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg>
+      <svg class="i-replay" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7a4 4 0 1 0 1.3-2.95" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3.6 1.8 L3.9 4.4 L6.5 4.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="vx-cap" id="vx-cap"><span class="k"></span><span class="h"></span><span class="s"></span></p>
+    <div class="vx-dots" id="vx-dots" role="group" aria-label="Scenes"></div>
+  </div>
+
+  <div class="sr-only">
+    <p>Transcript</p>
+    <ol id="vx-transcript"></ol>
+  </div>
+</figure>
+
+<script>
+(function () {
+  'use strict';
+
+  // Copy. Every fact here traces to case-studies/vega.md or work-history.md.
+  var TEAMS = ['Tax', 'Treasury', 'Compliance', 'World Sky', 'Investor Services', 'Funds Counsel'];
+  var SCENES = [
+    { name: 'The assumption', start: 0, end: 9000, compose: 4200,
+      title: 'We had modelled approval as a linear pipeline.',
+      sub: 'Six teams linked only by email and a spreadsheet, and sign-off took eight to ten days.' },
+    { name: 'The reframe', start: 9000, end: 16000, compose: 11800,
+      title: 'Approval runs in parallel.',
+      sub: 'I sat in on the actual approvals. The teams weren’t slow, they were uncoordinated.' },
+    { name: 'A queue for focus', start: 16000, end: 22000, compose: 19700,
+      title: 'Each department gets its own review queue.',
+      sub: 'V2 split navigation in two: a Tasks view for focus, and a Funds view to drill from fund to closing to subscription.' },
+    { name: 'A second seat', start: 22000, end: 29000, compose: 28400,
+      title: 'Risky actions need a second seat.',
+      sub: 'A Treasury wire change locks as pending until a different person approves, then applies and logs for audit.' }
+  ];
+  var END = 29000;          // one loop, under 30 seconds
+  var HOLD = 28400;         // where it rests once the loops are done
+  var MAX_LOOPS = 2;        // then it stops on the final frame; the play button replays
+  var VEIL = 450;           // crossfade between loops
+
+  // Scene 1 timing: each team reviews in turn, then emails the next.
+  var A_RS = function (i) { return 600 + i * 1250; };
+  var A_DONE = function (i) { return A_RS(i) + 800; };
+  var HOP = 600;
+  // Scene 2: all six light up together; checks land in a scattered order.
+  var B_ACTIVE = 1400, B_DONE = 3500, B_ORDER = [2, 0, 4, 1, 5, 3];
+  // Scene 3: each queue clears on its own clock.
+  var C_ACTIVE = 900, C_DONE = 2500, C_ORDER = [3, 0, 5, 1, 4, 2];
+  // Scene 4: maker-checker steps.
+  var D_STEPS = [700, 1700, 3400, 4600];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var root = $('vx'), stage = $('vx-stage');
+  var CHECK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 6.2 L5 8.5 L9.5 3.7"/></svg>';
+
+  // Build teams, spreadsheet rows, wires, dots, transcript.
+  var teamsWrap = $('vx-teams'), teamEls = [];
+  TEAMS.forEach(function (name) {
+    var el = document.createElement('div');
+    el.className = 'vx-team pos';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML =
+      '<div class="t-head"><span class="st">' + CHECK + '</span><span class="t-name">' + name + '</span></div>' +
+      '<div class="t-rows">' +
+        '<div class="r r-sub"><span class="st">' + CHECK + '</span><span>Subscription</span></div>' +
+        '<div class="r r-sk"><i style="width:74%"></i></div>' +
+        '<div class="r r-sk"><i style="width:52%"></i></div>' +
+        '<div class="r r-sk"><i style="width:63%"></i></div>' +
+        '<div class="r r-sk"><i style="width:46%"></i></div>' +
+        '<div class="r r-sk"><i style="width:58%"></i></div>' +
+      '</div>';
+    teamsWrap.appendChild(el);
+    teamEls.push({ el: el, head: el.querySelector('.t-head'), sub: el.querySelector('.r-sub') });
+  });
+  var sheetRows = $('vx-sheet-rows'), sheetRowEls = [];
+  for (var r = 0; r < 6; r++) {
+    var row = document.createElement('div');
+    row.className = 'sh-r';
+    row.innerHTML = '<i></i><b><svg viewBox="0 0 10 10"><path d="M1.8 5.2 L4 7.3 L8.2 2.8"/></svg></b>';
+    sheetRows.appendChild(row);
+    sheetRowEls.push(row);
+  }
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var wires = $('vx-wires'), gA = wires.querySelector('.gA'), gB = wires.querySelector('.gB');
+  var segA = [], spokes = [];
+  for (var a = 0; a < 5; a++) {
+    var p = document.createElementNS(SVGNS, 'path');
+    p.setAttribute('marker-end', 'url(#vxArrow)');
+    gA.appendChild(p); segA.push(p);
+  }
+  for (var b = 0; b < 6; b++) {
+    var q = document.createElementNS(SVGNS, 'path');
+    q.setAttribute('pathLength', '1');
+    gB.appendChild(q); spokes.push(q);
+  }
+  var dotsWrap = $('vx-dots'), dotEls = [], transcript = $('vx-transcript');
+  SCENES.forEach(function (s, i) {
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'vx-dot';
+    d.setAttribute('aria-label', 'Scene ' + (i + 1) + ' of ' + SCENES.length + ': ' + s.name);
+    d.innerHTML = '<span><i></i></span>';
+    d.addEventListener('click', function () { goTo(i); });
+    dotsWrap.appendChild(d); dotEls.push(d);
+    var li = document.createElement('li');
+    li.textContent = s.name + '. ' + s.title + ' ' + s.sub;
+    transcript.appendChild(li);
+  });
+
+  // Helpers
+  function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+  function ease(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function sceneAt(t) { for (var i = SCENES.length - 1; i >= 0; i--) if (t >= SCENES[i].start) return i; return 0; }
+  function rect(x, y, w, h) { return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) }; }
+
+  // Layout: pixel rects for every element, per scene, for the current stage size.
+  function layout(s, W, H, nar) {
+    var P = nar ? 16 : 24, L = { teams: [], rest: [] }, i, cw, ch;
+    if (s === 0) {
+      if (!nar) {
+        cw = Math.min(122, (W - 2 * P - 5 * 14) / 6); ch = 48;
+        var gap = (W - 2 * P - 6 * cw) / 5, cy = H * 0.39;
+        for (i = 0; i < 6; i++) {
+          var x = P + i * (cw + gap);
+          L.teams.push(rect(x, cy - ch / 2, cw, ch));
+          L.rest.push(rect(x + cw / 2 - 64, cy - ch / 2 - 30 - 16, 128, 30));
+        }
+        var sy = H * 0.62, sh = Math.min(118, H - sy - P);
+        L.sheet = rect(P, sy, 196, sh);
+        L.track = rect(P + 196 + 16, sy, W - 2 * P - 212, sh);
+      } else {
+        cw = Math.min(196, W - 2 * P - 50); ch = 36;
+        var top = P, bottom = H * 0.70, step = (bottom - top - ch) / 5;
+        for (i = 0; i < 6; i++) {
+          var y = top + i * step;
+          L.teams.push(rect(P, y, cw, ch));
+          L.rest.push(rect(P + cw + 12, y + 3, 30, 30));
+        }
+        var sy2 = H * 0.745, sh2 = H - sy2 - P;
+        L.sheet = rect(P, sy2, 112, sh2);
+        L.track = rect(P + 112 + 10, sy2, W - 2 * P - 122, sh2);
+      }
+      L.token = L.rest[0];
+    } else if (s === 1) {
+      if (!nar) {
+        cw = 184; ch = 48;
+        for (i = 0; i < 6; i++) {
+          var colX = i < 3 ? W * 0.2 : W * 0.8, rowY = H * [0.22, 0.5, 0.78][i % 3];
+          L.teams.push(rect(colX - cw / 2, rowY - ch / 2, cw, ch));
+        }
+        L.token = rect(W / 2 - 110, H / 2 - 46, 220, 92);
+      } else {
+        cw = (W - 2 * P - 40) / 2; ch = 50;
+        L.token = rect(W / 2 - 92, P + 8, 184, 76);
+        var r0 = P + 8 + 76 + 34, rstep = (H - P - 8 - ch - r0) / 2;
+        for (i = 0; i < 6; i++) {
+          L.teams.push(rect(i < 3 ? P : W - P - cw, r0 + (i % 3) * rstep, cw, ch));
+        }
+      }
+    } else {
+      var t0 = nar ? 62 : 72;
+      if (!nar) {
+        cw = (W - 2 * P - 5 * 12) / 6; ch = Math.min(232, H - t0 - P);
+        var cy0 = t0 + (H - t0 - P - ch) / 2;
+        for (i = 0; i < 6; i++) L.teams.push(rect(P + i * (cw + 12), cy0, cw, ch));
+        var pw = Math.min(460, W - 2 * P), ph = Math.min(300, H - t0 - P);
+        L.panel = rect((W - pw) / 2, t0 + (H - t0 - P - ph) / 2, pw, ph);
+      } else {
+        cw = (W - 2 * P - 10) / 2; ch = (H - t0 - P - 20) / 3;
+        for (i = 0; i < 6; i++) L.teams.push(rect(P + (i % 2) * (cw + 10), t0 + Math.floor(i / 2) * (ch + 10), cw, ch));
+        var t1 = 86;
+        var ph2 = Math.min(292, H - t1 - P);
+        L.panel = rect(P, t1 + (H - t1 - P - ph2) / 2, W - 2 * P, ph2);
+      }
+      L.token = rect(W / 2 - 24, H / 2 - 24, 48, 48);
+    }
+    return L;
+  }
+
+  // State: everything the stage shows at time t.
+  function stateAt(t) {
+    var s = sceneAt(t), S = { t: t, scene: s, team: [], row: [], i: 0 }, i, u = t - SCENES[s].start;
+    S.veil = t >= END - VEIL || t < 160;
+    if (s === 0) {
+      var k = 0, pr = 0, fly = false;
+      for (i = 0; i < 6; i++) S.team.push(t < A_RS(i) ? 'idle' : t < A_DONE(i) ? 'active' : 'done');
+      for (i = 0; i < 5; i++) {
+        if (t >= A_DONE(i)) {
+          var qq = (t - A_DONE(i)) / HOP;
+          if (qq < 1) { k = i; pr = ease(qq); fly = true; } else { k = i + 1; pr = 0; fly = false; }
+        }
+      }
+      S.hop = { k: k, p: pr, fly: fly };
+      S.sheet = 0; for (i = 0; i < 6; i++) if (t >= A_DONE(i) + 250) S.sheet++;
+      S.track = clamp((t - 600) / (A_DONE(5) - 600), 0, 1);
+      S.trackDone = t >= A_DONE(5);
+      S.lit = []; for (i = 0; i < 5; i++) S.lit.push(t >= A_DONE(i));
+    } else if (s === 1) {
+      var n = 0;
+      for (i = 0; i < 6; i++) {
+        var st = u < B_ACTIVE ? 'idle' : u < B_DONE + B_ORDER[i] * 110 ? 'active' : 'done';
+        if (st === 'done') n++;
+        S.team.push(st);
+      }
+      S.done = n;
+      S.drawn = u >= 250;
+      S.live = u >= B_ACTIVE && n < 6;
+      S.tokenSub = u < B_ACTIVE ? 'Waiting on six teams' : n < 6 ? 'Six teams reviewing at once' : 'Signed off by all six';
+    } else if (s === 2) {
+      for (i = 0; i < 6; i++) {
+        S.team.push('idle');
+        S.row.push(u < C_ACTIVE ? 'idle' : u < C_DONE + C_ORDER[i] * 380 ? 'active' : 'done');
+      }
+      S.rowsOn = u >= 350;
+      S.tab = 'tasks';
+    } else {
+      for (i = 0; i < 6; i++) { S.team.push('idle'); S.row.push('done'); }
+      S.rowsOn = true;
+      S.tab = 'funds';
+      S.step = 0; for (i = 0; i < 4; i++) if (u >= D_STEPS[i]) S.step = i + 1;
+    }
+    return S;
+  }
+
+  // DOM writes, cached so a frame only touches what changed.
+  var cache = new WeakMap();
+  function setBox(el, R, opacity) {
+    var tf = 'translate(' + R.x + 'px,' + R.y + 'px)', c = cache.get(el) || {};
+    if (c.tf !== tf) { el.style.transform = tf; c.tf = tf; }
+    if (c.w !== R.w) { el.style.width = R.w + 'px'; c.w = R.w; }
+    if (c.h !== R.h) { el.style.height = R.h + 'px'; c.h = R.h; }
+    if (c.o !== opacity) { el.style.opacity = opacity; c.o = opacity; }
+    cache.set(el, c);
+  }
+  function setAttr(el, name, val) { if (el.getAttribute(name) !== val) el.setAttribute(name, val); }
+  function cls(el, name, on) { if (el.classList.contains(name) !== !!on) el.classList.toggle(name, !!on); }
+  function stateCls(el, st) { cls(el, 'is-active', st === 'active'); cls(el, 'is-done', st === 'done'); }
+
+  var W = 0, H = 0, nar = false;
+  function measure() {
+    nar = stage.clientWidth < 560;
+    cls(stage, 'narrow', nar);
+    W = stage.clientWidth; H = stage.clientHeight;
+    wires.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  }
+
+  function wirePaths() {
+    var LA = layout(0, W, H, nar), LB = layout(1, W, H, nar), i, a, c, d;
+    for (i = 0; i < 5; i++) {
+      a = LA.teams[i]; c = LA.teams[i + 1];
+      if (!nar) d = 'M' + (a.x + a.w + 5) + ' ' + (a.y + a.h / 2) + ' H' + (c.x - 5);
+      else d = 'M' + (a.x + 19) + ' ' + (a.y + a.h + 3) + ' V' + (c.y - 3);
+      setAttr(segA[i], 'd', d);
+    }
+    var tk = LB.token, cx = tk.x + tk.w / 2, cy = tk.y + tk.h / 2;
+    for (i = 0; i < 6; i++) {
+      a = LB.teams[i];
+      var sx, sy, ex, ey;
+      if (!nar) {
+        sx = i < 3 ? tk.x : tk.x + tk.w; sy = cy + (i % 3 - 1) * 22;
+        ex = i < 3 ? a.x + a.w : a.x; ey = a.y + a.h / 2;
+        var mx = (sx + ex) / 2;
+        d = 'M' + sx + ' ' + sy + ' C' + mx + ' ' + sy + ' ' + mx + ' ' + ey + ' ' + ex + ' ' + ey;
+      } else {
+        var side = i < 3 ? -1 : 1, rr = 12;
+        sx = cx + side * (4 + 4 * (i % 3)); sy = tk.y + tk.h;
+        ex = i < 3 ? a.x + a.w : a.x; ey = a.y + a.h / 2;
+        d = 'M' + sx + ' ' + sy + ' V' + (ey - rr) + ' Q' + sx + ' ' + ey + ' ' + (sx + side * rr) + ' ' + ey + ' H' + ex;
+      }
+      setAttr(spokes[i], 'd', d);
+    }
+  }
+
+  var tokenEl = $('vx-token'), tokenSub = $('vx-token-sub'), sheetEl = $('vx-sheet'), trackEl = $('vx-track'),
+      trackFill = $('vx-track-fill'), tabsEl = $('vx-tabs'), crumbEl = $('vx-crumb'), panelEl = $('vx-panel'),
+      pillEl = $('vx-pill'), pillTxt = $('vx-pill-txt'), stepEls = $('vx-steps').children;
+  var tabEls = tabsEl.children;
+  var lastScene = -1;
+
+  function apply(S) {
+    var s = S.scene, Ls = layout(s, W, H, nar), LC = layout(2, W, H, nar), LA = layout(0, W, H, nar), i;
+    cls(stage, 'veil', S.veil);
+
+    // Teams
+    for (i = 0; i < 6; i++) {
+      var T = teamEls[i];
+      setBox(T.el, Ls.teams[i], s === 3 ? '0' : '1');
+      stateCls(T.head, S.team[i]);
+      cls(T.el, 'lit', S.team[i] === 'active');
+      cls(T.el, 'card', s >= 2);
+      cls(T.el, 'rows-on', s >= 2 && S.rowsOn);
+      stateCls(T.sub, S.row[i] || 'idle');
+    }
+
+    // Subscription token
+    var follow = s === 0;
+    cls(tokenEl, 'follow', follow);
+    cls(tokenEl, 'card', s === 1);
+    cls(tokenEl, 'icon-only', s === 0 && nar);
+    if (s === 0) {
+      var from = LA.rest[S.hop.k], to = LA.rest[Math.min(5, S.hop.k + 1)], p = S.hop.p;
+      var lift = S.hop.fly ? Math.sin(p * Math.PI) * (nar ? 0 : 10) : 0;
+      var off = S.hop.fly && nar ? Math.sin(p * Math.PI) * 10 : 0;
+      setBox(tokenEl, rect(from.x + (to.x - from.x) * p + off, from.y + (to.y - from.y) * p - lift, from.w, from.h), '1');
+      cls(tokenEl, 'flying', S.hop.fly);
+    } else {
+      setBox(tokenEl, Ls.token, s === 1 ? '1' : '0');
+      cls(tokenEl, 'flying', false);
+    }
+    if (s === 1 && tokenSub.textContent !== S.tokenSub) tokenSub.textContent = S.tokenSub;
+
+    // Scene 1 cues
+    var off0 = s === 0 ? '1' : '0';
+    setBox(sheetEl, s === 0 ? LA.sheet : rect(LA.sheet.x, LA.sheet.y + 12, LA.sheet.w, LA.sheet.h), off0);
+    setBox(trackEl, s === 0 ? LA.track : rect(LA.track.x, LA.track.y + 12, LA.track.w, LA.track.h), off0);
+    for (i = 0; i < 6; i++) cls(sheetRowEls[i], 'on', s === 0 && i < S.sheet);
+    var fill = 'scaleX(' + (s === 0 ? S.track.toFixed(4) : '1') + ')';
+    if (trackFill.style.transform !== fill) trackFill.style.transform = fill;
+    cls(trackEl, 'done', s === 0 && S.trackDone);
+
+    // Wires
+    gA.style.opacity = s === 0 ? '1' : '0';
+    gB.style.opacity = s === 1 ? '1' : '0';
+    for (i = 0; i < 5; i++) cls(segA[i], 'lit', s === 0 && S.lit[i]);
+    cls(gB, 'drawn', s === 1 && S.drawn);
+    cls(gB, 'live', s === 1 && S.live);
+
+    // V2 chrome
+    cls(tabsEl, 'on', s >= 2);
+    cls(tabEls[0], 'cur', s !== 3);
+    cls(tabEls[1], 'cur', s === 3);
+    cls(crumbEl, 'on', s === 3);
+
+    // Maker-checker panel: grows out of the Treasury queue.
+    setBox(panelEl, s === 3 ? Ls.panel : LC.teams[1], s === 3 ? '1' : '0');
+    var step = s === 3 ? S.step : 0;
+    for (i = 0; i < 4; i++) { cls(stepEls[i], 'on', i < step); cls(stepEls[i], 'cur', i === step - 1); }
+    cls(pillEl, 'on', step >= 2);
+    cls(pillEl, 'pending', step >= 2 && step < 4);
+    cls(pillEl, 'applied', step >= 4);
+    var pt = step >= 4 ? 'Applied' : 'Pending';
+    if (pillTxt.textContent !== pt) pillTxt.textContent = pt;
+
+    // Caption and dots
+    if (s !== lastScene) setCaption(s, lastScene === -1 || stage.classList.contains('instant'));
+    lastScene = s;
+    for (i = 0; i < dotEls.length; i++) {
+      var cur = i === s;
+      if (cur) dotEls[i].setAttribute('aria-current', 'step'); else dotEls[i].removeAttribute('aria-current');
+      dotEls[i].tabIndex = cur ? 0 : -1;
+    }
+    var prog = clamp((S.t - SCENES[s].start) / (SCENES[s].end - SCENES[s].start), 0, 1);
+    dotEls[s].style.setProperty('--p', rm.matches ? 1 : prog.toFixed(3));
+  }
+
+  var cap = $('vx-cap'), capK = cap.querySelector('.k'), capH = cap.querySelector('.h'), capS = cap.querySelector('.s'), capTimer = 0;
+  function setCaption(s, now) {
+    var fill = function () {
+      capK.textContent = (s + 1) + ' of ' + SCENES.length + ' · ' + SCENES[s].name;
+      capH.textContent = SCENES[s].title;
+      capS.textContent = SCENES[s].sub;
+    };
+    clearTimeout(capTimer);
+    if (now || rm.matches) { fill(); cap.classList.remove('swap'); return; }
+    cap.classList.add('swap');
+    capTimer = setTimeout(function () { fill(); cap.classList.remove('swap'); }, 260);
+  }
+
+  // Clock and playback
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var t = 0, playing = false, last = 0, raf = 0, loops = 0, finished = false, userPaused = false,
+      inView = false, atCompose = false, fadeTimer = 0;
+
+  function render(instant) {
+    if (instant) stage.classList.add('instant');
+    apply(stateAt(t));
+    if (instant) { void stage.offsetWidth; stage.classList.remove('instant'); }
+  }
+
+  function tick(now) {
+    if (!playing) return;
+    var dt = Math.min(64, now - last); last = now;
+    t += dt;
+    if (loops === MAX_LOOPS - 1 && t >= HOLD) {
+      t = HOLD; finished = true; render(false); sync(); return;
+    }
+    if (t >= END) { t -= END; loops++; render(true); }
+    else render(false);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function canRun() { return !rm.matches && !userPaused && !finished && inView && !document.hidden; }
+  function sync() {
+    var run = canRun();
+    if (run && !playing) {
+      if (atCompose) { t = SCENES[sceneAt(t)].start; atCompose = false; render(true); }
+      playing = true; last = performance.now(); raf = requestAnimationFrame(tick);
+    } else if (!run && playing) {
+      playing = false; cancelAnimationFrame(raf);
+    }
+    cls(stage, 'paused', !playing);
+    var btn = $('vx-play');
+    var mode = finished ? 'replay' : userPaused ? 'play' : 'pause';
+    btn.dataset.mode = mode;
+    btn.setAttribute('aria-label', mode === 'replay' ? 'Replay animation' : mode === 'play' ? 'Play animation' : 'Pause animation');
+    cap.setAttribute('aria-live', playing ? 'off' : 'polite');
+  }
+
+  function goTo(i) {
+    var target = (playing && !rm.matches) ? SCENES[i].start : SCENES[i].compose;
+    atCompose = !(playing && !rm.matches);
+    if (finished) { finished = false; loops = MAX_LOOPS - 1; }
+    if (rm.matches) { t = target; render(true); return; }
+    clearTimeout(fadeTimer);
+    stage.classList.add('fading');
+    fadeTimer = setTimeout(function () {
+      t = target; render(true);
+      stage.classList.remove('fading');
+      sync();
+    }, 220);
+  }
+
+  $('vx-play').addEventListener('click', function () {
+    if (finished) { finished = false; loops = 0; userPaused = false; atCompose = false; t = 0; render(true); }
+    else userPaused = !userPaused;
+    sync();
+  });
+
+  dotsWrap.addEventListener('keydown', function (e) {
+    var cur = dotEls.indexOf(document.activeElement);
+    if (cur < 0) return;
+    var next = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (cur + 1) % dotEls.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (cur - 1 + dotEls.length) % dotEls.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = dotEls.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    dotEls[next].focus();
+    goTo(next);
+  });
+
+  function setMotionMode() {
+    cls(root, 'rm', rm.matches);
+    if (rm.matches) {
+      if (playing) { playing = false; cancelAnimationFrame(raf); }
+      t = SCENES[sceneAt(t)].compose; atCompose = true;
+      render(true);
+    }
+    sync();
+  }
+  if (rm.addEventListener) rm.addEventListener('change', setMotionMode); else rm.addListener(setMotionMode);
+
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      inView = entries[entries.length - 1].isIntersecting; sync();
+    }, { threshold: 0.35 }).observe(stage);
+  } else { inView = true; }
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () { measure(); wirePaths(); render(true); }).observe(stage);
+  } else {
+    window.addEventListener('resize', function () { measure(); wirePaths(); render(true); });
+  }
+
+  // Test hook: ?t=12000 renders a fixed frame, ?scene=2 a composed frame, both paused.
+  var qs = new URLSearchParams(location.search);
+  if (qs.get('theme') === 'light' || qs.get('theme') === 'dark') document.documentElement.setAttribute('data-theme', qs.get('theme'));
+  measure(); wirePaths();
+  if (qs.has('t') || qs.has('scene')) {
+    userPaused = true;
+    t = qs.has('t') ? clamp(+qs.get('t') || 0, 0, END - 1) : SCENES[clamp(+qs.get('scene') - 1 || 0, 0, 3)].compose;
+    atCompose = !qs.has('t');
+  } else if (rm.matches) {
+    t = SCENES[0].compose; atCompose = true;
+  }
+  cls(root, 'rm', rm.matches);
+  render(true);
+  sync();
+})();
+</script>
+</body>
+</html>

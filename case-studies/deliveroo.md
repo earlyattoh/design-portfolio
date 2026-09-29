@@ -53,13 +53,13 @@ rider assigned.
 "Your app assumes I'm at a desk. I'm running between a burning stove and an
 angry customer." A restaurant manager in Birmingham.
 
-## Section 2 · One button that says Help
+## Section 2 · One tap
 
 Early iterations failed because they read like a spacecraft manual. A manager
 mid-rush will not read a settings screen.
 
-What shipped was one tap, with prep-time intelligence, rider matching, tracking
-and error handling underneath it.
+What shipped was one tap: a single toggle, “Request riders on Deliveroo”, with prep-time
+intelligence, rider matching, tracking and error handling underneath it.
 
 [IMAGE 2 · annotation toggle. Failed dense iteration under, shipped one-tap
 over] Caption: Early iterations exposed the logistics. Failed. The shipped

@@ -1,0 +1,827 @@
+<!doctype html>
+<!--
+  Deliveroo · Fleet Switching · decision explainer
+  "One tap, five systems underneath"
+
+  A 29 second loop in four scenes, built to sit in the 840px image column of
+  the Deliveroo case study. Every caption and label comes from
+  case-studies/deliveroo.md or work-history.md.
+
+  Porting to a Framer code component
+  ----------------------------------
+  1. Make one file, DecisionExplainer.tsx, exporting a React component with
+     the @framerSupportedLayoutWidth any / @framerSupportedLayoutHeight auto
+     annotations so it fills the column and grows to its content.
+  2. Move the markup below into JSX as it is. The CSS moves into a <style>
+     tag inside the component (or a CSS module), scoped under .dx so it can't
+     leak into the page. The colour tokens stay as CSS variables; map them to
+     the site's Framer colour styles if they diverge.
+  3. The script is already written as a pure render(scene, t) function plus a
+     clock. In React: keep T in a useRef, run the requestAnimationFrame loop in
+     a useEffect, and have render() write styles to refs rather than query
+     selectors, so nothing re-renders at 60fps.
+  4. Keep the IntersectionObserver, visibilitychange and prefers-reduced-motion
+     listeners in the same useEffect and clean them up on unmount. Framer's
+     useIsStaticRenderer() should force the reduced-motion still frame, so the
+     canvas and static exports show a composed scene rather than an empty one.
+  5. Expose property controls for autoplay (boolean) and the starting scene.
+     Keep captions in code, not controls, so the copy stays in one place and
+     can be checked against the case study.
+  6. Drop the ?scene / ?t / ?theme query params at the bottom of the script.
+     They only exist to render still frames for review.
+
+  Fonts load from cdn.jsdelivr.net (Fontsource). On the live site the page
+  already loads Inter and Inclusive Sans, so the <link> tags can go.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One tap explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inclusive+Sans&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ffffff;
+    --ink: #111111;
+    --muted: #6b6b6b;
+    --faint: #a3a3a3;
+    --line: #e4e4e4;
+    --surface: #f5f5f4;
+    --device: #ffffff;
+    --skeleton: #e8e8e6;
+    --accent: #00ccbc;
+    --accent-ink: #00786f;
+    --accent-soft: #e0f7f5;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #121212;
+      --ink: #ffffff;
+      --muted: #a0a0a0;
+      --faint: #6a6a6a;
+      --line: #2c2c2c;
+      --surface: #1a1a1a;
+      --device: #1c1c1c;
+      --skeleton: #2e2e2e;
+      --accent: #00ccbc;
+      --accent-ink: #00ccbc;
+      --accent-soft: #0e2f2c;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #121212;
+    --ink: #ffffff;
+    --muted: #a0a0a0;
+    --faint: #6a6a6a;
+    --line: #2c2c2c;
+    --surface: #1a1a1a;
+    --device: #1c1c1c;
+    --skeleton: #2e2e2e;
+    --accent: #00ccbc;
+    --accent-ink: #00ccbc;
+    --accent-soft: #0e2f2c;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 32px 16px;
+  }
+
+  /* ---------- Explainer shell ---------- */
+  .dx {
+    max-width: 840px;
+    margin: 0 auto;
+    container-type: inline-size;
+  }
+  .dx-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 58fr 38fr;
+    column-gap: 4%;
+    align-items: center;
+    padding: 36px 32px;
+    background: var(--surface);
+    border-radius: 14px;
+    overflow: hidden;
+    font-size: 14px;
+  }
+
+  /* ---------- Tablet ---------- */
+  .dx-tablet {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--device);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 10px;
+    display: flex;
+  }
+  .dx-screen {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    background: var(--paper);
+  }
+  .dx-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 500;
+    font-size: 13px;
+  }
+  .dx-bar i {
+    display: block; width: 44px; height: 6px; border-radius: 3px;
+    background: var(--skeleton);
+  }
+  .dx-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    overflow: hidden;
+  }
+  .dx-order {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .dx-thumb {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: var(--skeleton); flex: none;
+  }
+  .dx-lines { flex: 1; display: grid; gap: 5px; }
+  .dx-lines i { display: block; height: 6px; border-radius: 3px; background: var(--skeleton); }
+  .dx-lines i:first-child { width: 70%; }
+  .dx-lines i:last-child { width: 42%; }
+  .dx-chip {
+    position: relative;
+    flex: none;
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+    display: grid;
+  }
+  .dx-chip > span {
+    grid-area: 1 / 1;
+    padding: 5px 8px;
+    border-radius: 999px;
+    text-align: center;
+  }
+  .dx-chip .off { color: var(--muted); border: 1px dashed var(--faint); }
+  .dx-chip .own { color: var(--ink); border: 1px solid var(--line); background: var(--surface); }
+  .dx-chip .on  { color: var(--accent-ink); background: var(--accent-soft); border: 1px solid transparent; opacity: 0; }
+
+  .dx-drawer {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    background: var(--paper);
+    padding: 8px 12px 10px;
+    border-top: 1px solid var(--line);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .dx-help {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .dx-note {
+    min-height: 14px;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0;
+  }
+  .dx-switch {
+    position: relative;
+    width: 40px; height: 24px; border-radius: 12px;
+    background: var(--skeleton);
+    flex: none;
+  }
+  .dx-switch .fill {
+    position: absolute; inset: 0; border-radius: inherit;
+    background: var(--accent); opacity: 0;
+  }
+  .dx-switch .knob {
+    position: absolute; top: 3px; left: 3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.25);
+  }
+  .dx-tap {
+    position: absolute;
+    width: 44px; height: 44px;
+    margin: -22px 0 0 -22px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---------- Side slot: one cell, three layers ---------- */
+  .dx-side { display: grid; align-items: center; }
+  .dx-side > * { grid-area: 1 / 1; opacity: 0; will-change: opacity, transform; }
+
+  .dx-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .dx-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 8px 0;
+  }
+  .dx-row + .dx-row { border-top: 1px solid var(--line); }
+  .dx-label { color: var(--muted); font-size: 13px; }
+  .dx-value { font-weight: 500; font-size: 14px; color: var(--ink); opacity: 0; }
+  .dx-person {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1.5px dashed var(--faint);
+    display: grid; place-items: center; margin-bottom: 6px;
+  }
+  .dx-person svg { width: 18px; height: 18px; stroke: var(--faint); fill: none; stroke-width: 1.5; }
+
+  .dx-root {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 500; font-size: 14px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .dx-root .mini {
+    width: 22px; height: 14px; border-radius: 7px; position: relative;
+    background: var(--skeleton);
+  }
+  .dx-root .mini::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 10px; height: 10px; border-radius: 50%; background: #fff;
+    transition: none;
+  }
+  .dx-root.is-on .mini { background: var(--accent); }
+  .dx-root.is-on .mini::after { left: 10px; }
+  .dx-tree {
+    list-style: none;
+    margin: 0 0 0 18px;
+    padding: 6px 0 0 0;
+    border-left: 1.5px solid var(--line);
+  }
+  .dx-tree li {
+    position: relative;
+    display: flex; align-items: center; gap: 10px;
+    margin: 6px 0 6px 16px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--faint);
+    font-size: 14px;
+  }
+  .dx-tree li::before {
+    content: ""; position: absolute; left: -17px; top: 50%;
+    width: 16px; border-top: 1.5px solid var(--line);
+  }
+  .dx-tree li .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    border: 1.5px solid var(--faint); flex: none;
+  }
+  .dx-tree li .lit {
+    position: absolute; inset: -1px; border-radius: inherit;
+    border: 1px solid var(--accent); opacity: 0; pointer-events: none;
+  }
+  .dx-tree li.is-lit { color: var(--ink); }
+  .dx-tree li.is-lit .dot { background: var(--accent); border-color: var(--accent); }
+
+  .dx-reasons .dx-tree li.is-lit .dot { background: var(--ink); border-color: var(--ink); }
+  .dx-reasons .dx-tree li .lit { border-color: var(--ink); }
+
+  /* ---------- The failed version ---------- */
+  .dx-manual {
+    position: absolute;
+    inset: 20px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    opacity: 0;
+    overflow: hidden;
+    will-change: opacity, transform;
+  }
+  .dx-manual-head { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .dx-manual-head i { display: block; height: 8px; border-radius: 4px; background: var(--skeleton); }
+  .dx-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px 14px;
+  }
+  .dx-cell { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .dx-cell b { display: block; height: 5px; border-radius: 3px; background: var(--skeleton); flex: 1; }
+  .dx-ctl-t { width: 18px; height: 10px; border-radius: 5px; background: var(--skeleton); flex: none; position: relative; }
+  .dx-ctl-t.on { background: var(--faint); }
+  .dx-ctl-s { width: 34px; height: 2px; background: var(--skeleton); flex: none; position: relative; }
+  .dx-ctl-s::after { content: ""; position: absolute; top: -3px; left: var(--k, 40%); width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .dx-ctl-d { width: 30px; height: 12px; border-radius: 3px; border: 1px solid var(--skeleton); flex: none; }
+  .dx-ctl-n { width: 22px; height: 12px; border-radius: 3px; border: 1px solid var(--skeleton); flex: none; }
+  .dx-strike {
+    position: absolute; left: 0; top: 0;
+    height: 2.5px; margin-top: -1.25px;
+    border-radius: 2px;
+    background: var(--ink);
+    transform-origin: 0 50%;
+    pointer-events: none;
+  }
+  .dx-failed {
+    position: absolute; right: 16px; top: 12px;
+    font-size: 12px; font-weight: 500;
+    padding: 5px 10px; border-radius: 999px;
+    background: var(--ink); color: var(--paper);
+    opacity: 0;
+  }
+
+  /* ---------- Caption and controls ---------- */
+  .dx-cap {
+    margin: 16px 0 0;
+    min-height: 3.4em;
+  }
+  .dx-kicker {
+    margin: 0 0 4px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .dx-caption {
+    margin: 0;
+    font-family: "Inclusive Sans", Inter, system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.45;
+    max-width: 640px;
+  }
+  .dx-controls {
+    display: flex; align-items: center; gap: 14px;
+    margin-top: 14px;
+  }
+  .dx-btn {
+    appearance: none;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--paper); color: var(--ink);
+    display: grid; place-items: center; cursor: pointer;
+    padding: 0;
+  }
+  .dx-btn svg { width: 14px; height: 14px; fill: currentColor; }
+  .dx-btn .i-play { display: none; }
+  .dx-btn[data-state="paused"] .i-play { display: block; }
+  .dx-btn[data-state="paused"] .i-pause { display: none; }
+  .dx-dots { display: flex; align-items: center; gap: 4px; }
+  .dx-dot {
+    appearance: none; border: 0; background: none; padding: 0;
+    width: 32px; height: 36px; display: grid; place-items: center; cursor: pointer;
+  }
+  .dx-dot span {
+    position: relative; display: block;
+    width: 8px; height: 8px; border-radius: 4px;
+    background: var(--line); overflow: hidden;
+    transition: width .3s ease;
+  }
+  .dx-dot[aria-current="step"] span { width: 28px; }
+  .dx-dot span i {
+    position: absolute; inset: 0; background: var(--ink);
+    transform-origin: left center; transform: scaleX(0);
+  }
+  .dx-dot:not([aria-current="step"]) span i { transform: scaleX(0) !important; }
+  .dx-hint { font-size: 13px; color: var(--muted); margin-left: auto; display: none; }
+  .dx.is-reduced .dx-hint { display: block; }
+  .dx.is-reduced .dx-btn { display: none; }
+  .dx-btn:focus-visible, .dx-dot:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 18px;
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---------- Narrow: tablet on top, side slot beneath ---------- */
+  @container (max-width: 560px) {
+    .dx-stage {
+      grid-template-columns: 1fr;
+      row-gap: 20px;
+      padding: 20px 16px;
+    }
+    .dx-tablet { aspect-ratio: 4 / 3.1; padding: 7px; border-radius: 14px; }
+    .dx-order:nth-child(n+5) { display: none; }
+    .dx-list { gap: 6px; padding: 8px 10px; }
+    .dx-order { padding: 7px 8px; }
+    .dx-side { min-height: 228px; align-items: start; }
+    .dx-manual { inset: 12px; }
+    .dx-grid { grid-template-columns: repeat(2, 1fr); gap: 7px 12px; }
+    .dx-caption { font-size: 17px; }
+  }
+  @container (max-width: 380px) {
+    .dx-bar { padding: 8px 10px; }
+    .dx-thumb { width: 20px; height: 20px; }
+    .dx-tree li { padding: 7px 10px; font-size: 13px; margin: 5px 0 5px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<figure class="dx" id="dx" aria-roledescription="animated explainer" aria-label="One tap, five systems underneath">
+  <div class="dx-stage" role="img" id="dx-stage" aria-label="">
+    <div class="dx-tablet">
+      <div class="dx-screen">
+        <div class="dx-bar"><span>Orders</span><i></i></div>
+        <div class="dx-list" id="dx-list"></div>
+        <div class="dx-drawer" id="dx-drawer">
+          <div class="dx-help">
+            <span>Request riders on Deliveroo</span>
+            <span class="dx-switch" id="dx-switch"><span class="fill"></span><span class="knob"></span></span>
+          </div>
+          <div class="dx-note" id="dx-note"></div>
+          <span class="dx-tap" id="dx-tap"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dx-side">
+      <!-- (a) the problem -->
+      <div class="dx-card dx-driver" id="dx-driver">
+        <div class="dx-person"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17.5c1-3.5 3.6-5 6.5-5s5.5 1.5 6.5 5"/></svg></div>
+        <div class="dx-row"><span class="dx-label">Own driver</span><span class="dx-value" id="dx-v1">Stuck in traffic</span></div>
+        <div class="dx-row"><span class="dx-label">Backup driver</span><span class="dx-value" id="dx-v2">Off sick</span></div>
+      </div>
+      <!-- (c) five systems -->
+      <div class="dx-systems" id="dx-systems">
+        <div class="dx-root" id="dx-root"><span class="mini"></span>Request riders on Deliveroo</div>
+        <ol class="dx-tree" id="dx-tree"></ol>
+      </div>
+      <!-- (d) auto-off -->
+      <div class="dx-reasons" id="dx-reasons">
+        <div class="dx-root"><span class="mini"></span>Turns itself off</div>
+        <ol class="dx-tree" id="dx-why"></ol>
+      </div>
+    </div>
+
+    <!-- (b) the failed version -->
+    <div class="dx-manual" id="dx-manual" aria-hidden="true">
+      <div class="dx-manual-head"><i style="width:120px"></i><i style="width:60px"></i></div>
+      <div class="dx-grid" id="dx-grid"></div>
+      <span class="dx-strike" id="dx-s1"></span>
+      <span class="dx-strike" id="dx-s2"></span>
+      <span class="dx-failed" id="dx-failed">Failed</span>
+    </div>
+  </div>
+
+  <figcaption class="dx-cap">
+    <p class="dx-kicker" id="dx-kicker"></p>
+    <p class="dx-caption" id="dx-caption"></p>
+  </figcaption>
+
+  <div class="dx-controls">
+    <button class="dx-btn" id="dx-play" type="button" aria-label="Pause explainer" data-state="playing">
+      <svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="1.5" width="3" height="11" rx="1"/><rect x="8.5" y="1.5" width="3" height="11" rx="1"/></svg>
+      <svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L4.4 1.3a.6.6 0 0 0-.9.5z"/></svg>
+    </button>
+    <div class="dx-dots" id="dx-dots" role="group" aria-label="Scenes"></div>
+    <span class="dx-hint">Motion is reduced. Use the dots to step through.</span>
+  </div>
+  <p class="sr-only" id="dx-live" aria-live="polite"></p>
+</figure>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Content. Every line traces to deliveroo.md or work-history.md ----------
+  var SCENES = [
+    {
+      name: "The problem", dur: 6, still: 5.2,
+      caps: [[0, "A partner's own driver no-shows at around 30% of peak times, and orders pile up with no backup."]],
+      alt: "Partner tablet with orders stacking up. Two have the restaurant's own driver assigned, the rest have no driver. Beside it, own driver: stuck in traffic, backup driver: off sick."
+    },
+    {
+      name: "The version that failed", dur: 6, still: 4.6,
+      caps: [[0, "Early iterations failed because they read like a spacecraft manual."]],
+      alt: "A dense settings panel of toggles, sliders and dropdowns, crossed out and marked failed."
+    },
+    {
+      name: "What shipped", dur: 12, still: 9.6,
+      caps: [
+        [0, "What shipped was one tap: a single toggle, “Request riders on Deliveroo”."],
+        [2.4, "Five systems behind one toggle, then live orders switch to Deliveroo riders."]
+      ],
+      alt: "The Request riders on Deliveroo toggle switched on. Beneath it, five systems light up: recalculate prep time, reassign orders, re-estimate ETAs, match riders, notify customers. Orders without a driver change to rider assigned."
+    },
+    {
+      name: "The states nobody plans for", dur: 5, still: 4.2,
+      caps: [[0, "It turns itself off past opening hours, past rider hours and in severe weather."]],
+      alt: "The Request riders on Deliveroo toggle switches itself off. Three conditions listed: past opening hours, past rider hours, severe weather."
+    }
+  ];
+  var SYSTEMS = ["Recalculate prep time", "Reassign orders", "Re-estimate ETAs", "Match riders", "Notify customers"];
+  var REASONS = ["Past opening hours", "Past rider hours", "Severe weather"];
+
+  var starts = [], TOTAL = 0;
+  SCENES.forEach(function (s) { starts.push(TOTAL); TOTAL += s.dur; });
+
+  // ---------- Build repeated DOM ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var root = $("dx"), list = $("dx-list"), tree = $("dx-tree"), why = $("dx-why"), grid = $("dx-grid"), dotsEl = $("dx-dots");
+
+  var OWN = [0, 2];   // orders the restaurant's own driver already has
+  var orders = [];
+  for (var i = 0; i < 5; i++) {
+    var o = document.createElement("div");
+    o.className = "dx-order";
+    o.innerHTML = '<span class="dx-thumb"></span><span class="dx-lines"><i></i><i></i></span>' +
+      (OWN.indexOf(i) >= 0
+        ? '<span class="dx-chip"><span class="own">Own driver</span></span>'
+        : '<span class="dx-chip"><span class="off">No driver</span><span class="on">Rider assigned</span></span>');
+    list.appendChild(o);
+    orders.push({ el: o, own: OWN.indexOf(i) >= 0, on: o.querySelector(".on"), off: o.querySelector(".off") });
+  }
+  function buildTree(ol, labels) {
+    return labels.map(function (l) {
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="dot"></span>' + l + '<span class="lit"></span>';
+      ol.appendChild(li);
+      return { el: li, lit: li.querySelector(".lit") };
+    });
+  }
+  var sysRows = buildTree(tree, SYSTEMS);
+  var whyRows = buildTree(why, REASONS);
+
+  // Dense "spacecraft manual" grid: deterministic, so every frame matches.
+  var kinds = ["t", "s", "d", "n", "t", "s", "t", "d"];
+  for (var c = 0; c < 64; c++) {
+    var cell = document.createElement("div");
+    cell.className = "dx-cell";
+    var k = kinds[(c * 5 + 3) % kinds.length];
+    var ctl = '<span class="dx-ctl-' + k + (k === "t" && c % 3 === 0 ? " on" : "") + '"' +
+      (k === "s" ? ' style="--k:' + ((c * 37) % 80) + '%"' : "") + '></span>';
+    cell.innerHTML = '<b style="max-width:' + (40 + (c * 29) % 55) + '%"></b>' + ctl;
+    grid.appendChild(cell);
+  }
+
+  var dots = SCENES.map(function (s, n) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "dx-dot";
+    b.setAttribute("aria-label", "Scene " + (n + 1) + " of " + SCENES.length + ": " + s.name);
+    b.innerHTML = "<span><i></i></span>";
+    b.addEventListener("click", function () { jump(n, true); });
+    dotsEl.appendChild(b);
+    return { el: b, fill: b.querySelector("i") };
+  });
+
+  // ---------- Easing helpers ----------
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function ease(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  function seg(t, a, b) { return ease(clamp((t - a) / (b - a))); }
+  function vis(t, a, b, dur, out) { return seg(t, a, b) * (1 - seg(t, dur - (out || .5), dur)); }
+  function set(el, op, tf) { el.style.opacity = op; el.style.transform = tf || "none"; }
+
+  var drawer = $("dx-drawer"), sw = $("dx-switch"), swFill = sw.querySelector(".fill"), knob = sw.querySelector(".knob");
+  var tap = $("dx-tap"), note = $("dx-note");
+  var driver = $("dx-driver"), v1 = $("dx-v1"), v2 = $("dx-v2");
+  var systems = $("dx-systems"), sysRoot = $("dx-root"), reasons = $("dx-reasons");
+  var manual = $("dx-manual"), s1 = $("dx-s1"), s2 = $("dx-s2"), failed = $("dx-failed");
+  var stage = $("dx-stage"), kicker = $("dx-kicker"), caption = $("dx-caption");
+
+  function setSwitch(p) {
+    swFill.style.opacity = p;
+    knob.style.transform = "translateX(" + (16 * p) + "px)";
+  }
+
+  // A line drawn across the manual from (x1,y1) to (x2,y2), in fractions of its box.
+  function strike(el, x1, y1, x2, y2, p) {
+    var w = manual.clientWidth, h = manual.clientHeight;
+    var dx = (x2 - x1) * w, dy = (y2 - y1) * h;
+    el.style.left = (x1 * w) + "px";
+    el.style.top = (y1 * h) + "px";
+    el.style.width = Math.sqrt(dx * dx + dy * dy) + "px";
+    el.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad) scaleX(" + p + ")";
+    el.style.opacity = p > 0 ? 1 : 0;
+  }
+
+  // ---------- The whole picture as a function of (scene, local time) ----------
+  function render(n, t) {
+    var s = SCENES[n], dur = s.dur, i, p;
+
+    // Orders
+    for (i = 0; i < orders.length; i++) {
+      var o = orders[i];
+      if (n === 0) {
+        p = seg(t, .4 + i * .75, 1.0 + i * .75);
+        set(o.el, p, "translateY(" + (-10 * (1 - p)) + "px)");
+        if (!o.own) { o.on.style.opacity = 0; o.off.style.opacity = 1; }
+      } else if (n === 1) {
+        set(o.el, 1); if (!o.own) { o.on.style.opacity = 0; o.off.style.opacity = 1; }
+      } else if (n === 2) {
+        var a = seg(t, 7.6 + i * .45, 7.95 + i * .45);
+        var d = seg(t, 9.9 + i * .4, 10.5 + i * .4);
+        if (!o.own) { o.on.style.opacity = a; o.off.style.opacity = 1 - a; }
+        set(o.el, 1 - d, "translateX(" + (28 * d) + "px)");
+      } else {
+        set(o.el, 0);
+      }
+    }
+
+    // Help drawer, switch, tap ring, note
+    var drawerOn = n === 2 ? seg(t, .2, .9) : n === 3 ? 1 - seg(t, 4.4, 4.9) : 0;
+    set(drawer, drawerOn, "translateY(" + (12 * (1 - drawerOn)) + "px)");
+    setSwitch(n === 2 ? seg(t, 1.5, 1.85) : n === 3 ? 1 - seg(t, 1.0, 1.35) : 0);
+    var tp = n === 2 ? clamp((t - 1.25) / .9) : 0;
+    tap.style.left = (sw.offsetLeft + sw.offsetWidth / 2) + "px";
+    tap.style.top = (sw.offsetTop + sw.offsetHeight / 2) + "px";
+    set(tap, tp > 0 && tp < 1 ? .55 * (1 - tp) : 0, "scale(" + (.6 + .7 * tp) + ")");
+    if (n === 3) {
+      var r = t < 2.2 ? 0 : t < 3.4 ? 1 : 2;
+      note.textContent = "Off · " + REASONS[r];
+      note.style.opacity = seg(t, 1.1, 1.5);
+    } else {
+      note.style.opacity = 0;
+    }
+
+    // (a) driver card
+    p = n === 0 ? vis(t, .2, .8, dur) : 0;
+    set(driver, p, "translateY(" + (8 * (1 - seg(t, .2, .8))) + "px)");
+    v1.style.opacity = n === 0 ? seg(t, 1.2, 1.6) : 0;
+    v2.style.opacity = n === 0 ? seg(t, 2.2, 2.6) : 0;
+
+    // (b) spacecraft manual
+    p = n === 1 ? vis(t, .2, .8, dur, .6) : 0;
+    set(manual, p, "translateY(" + (10 * (1 - (n === 1 ? seg(t, .2, .8) : 0))) + "px)");
+    strike(s1, .06, .08, .94, .92, n === 1 ? seg(t, 2.6, 3.2) : 0);
+    strike(s2, .94, .08, .06, .92, n === 1 ? seg(t, 3.2, 3.8) : 0);
+    failed.style.opacity = n === 1 ? seg(t, 3.7, 4.1) : 0;
+
+    // (c) five systems
+    p = n === 2 ? vis(t, 1.6, 2.2, dur, .6) : 0;
+    set(systems, p, "translateY(" + (8 * (1 - (n === 2 ? seg(t, 1.6, 2.2) : 0))) + "px)");
+    sysRoot.classList.toggle("is-on", n === 2 && t >= 1.7);
+    for (i = 0; i < sysRows.length; i++) {
+      var l = n === 2 ? seg(t, 2.6 + i * .95, 3.0 + i * .95) : 0;
+      sysRows[i].lit.style.opacity = l;
+      sysRows[i].el.classList.toggle("is-lit", l > .5);
+    }
+
+    // (d) auto-off
+    p = n === 3 ? vis(t, .2, .7, dur) : 0;
+    set(reasons, p, "translateY(" + (8 * (1 - (n === 3 ? seg(t, .2, .7) : 0))) + "px)");
+    for (i = 0; i < whyRows.length; i++) {
+      var m = n === 3 ? seg(t, 1.0 + i * 1.2, 1.3 + i * 1.2) : 0;
+      var cur = n === 3 && t >= 1.0 + i * 1.2 && (i === whyRows.length - 1 || t < 2.2 + i * 1.2);
+      whyRows[i].el.classList.toggle("is-lit", m > .5);
+      whyRows[i].lit.style.opacity = cur ? m : 0;
+    }
+
+    // Caption
+    var txt = s.caps[0][1];
+    for (i = 0; i < s.caps.length; i++) if (t >= s.caps[i][0]) txt = s.caps[i][1];
+    if (caption.textContent !== txt) caption.textContent = txt;
+    var k = (n + 1) + " · " + s.name;
+    if (kicker.textContent !== k) kicker.textContent = k;
+    if (stage.getAttribute("aria-label") !== s.alt) stage.setAttribute("aria-label", s.alt);
+
+    // Dots
+    for (i = 0; i < dots.length; i++) {
+      if (i === n) dots[i].el.setAttribute("aria-current", "step");
+      else dots[i].el.removeAttribute("aria-current");
+    }
+    dots[n].fill.style.transform = "scaleX(" + (reduced ? 1 : clamp(t / dur)) + ")";
+  }
+
+  // ---------- Clock ----------
+  var T = 0, playing = true, inView = true, reduced = false, raf = 0, last = 0;
+  var MAX_LOOPS = 2, loops = 0, finished = false;   // plays twice, then rests on the final frame
+  var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var btn = $("dx-play"), live = $("dx-live");
+
+  function sceneAt(time) {
+    for (var n = SCENES.length - 1; n >= 0; n--) if (time >= starts[n]) return n;
+    return 0;
+  }
+  function draw() { var n = sceneAt(T); render(n, T - starts[n]); }
+  function running() { return playing && inView && !document.hidden && !reduced; }
+
+  function tick(now) {
+    raf = 0;
+    if (!running()) return;
+    var dt = last ? Math.min((now - last) / 1000, .1) : 0;
+    last = now;
+    T += dt;
+    if (T >= TOTAL) {
+      loops++;
+      if (loops >= MAX_LOOPS) {
+        var ln = SCENES.length - 1;
+        T = starts[ln] + SCENES[ln].still; finished = true; playing = false;
+        draw(); sync(); return;
+      }
+      T -= TOTAL;
+    }
+    draw();
+    raf = requestAnimationFrame(tick);
+  }
+  function sync() {
+    if (running()) { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
+    else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    btn.dataset.state = playing ? "playing" : "paused";
+    btn.setAttribute("aria-label", playing ? "Pause explainer" : finished ? "Replay explainer" : "Play explainer");
+  }
+
+  // Playing: jump to the start of a scene. Paused or reduced: show its composed frame.
+  function jump(n, announce) {
+    T = starts[n] + ((playing && !reduced) ? 0 : SCENES[n].still);
+    draw();
+    if (announce) live.textContent = "Scene " + (n + 1) + ": " + SCENES[n].name + ". " + caption.textContent;
+  }
+
+  btn.addEventListener("click", function () {
+    if (finished) { finished = false; loops = 0; T = 0; playing = true; draw(); sync(); return; }
+    playing = !playing;
+    if (!playing) {
+      // Hold on a composed frame for this scene rather than mid-transition.
+      var n = sceneAt(T); T = starts[n] + SCENES[n].still; draw();
+    }
+    sync();
+  });
+  dotsEl.addEventListener("keydown", function (e) {
+    var n = sceneAt(T), to = -1;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") to = (n + 1) % SCENES.length;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") to = (n - 1 + SCENES.length) % SCENES.length;
+    else if (e.key === "Home") to = 0;
+    else if (e.key === "End") to = SCENES.length - 1;
+    if (to < 0) return;
+    e.preventDefault();
+    jump(to, true);
+    dots[to].el.focus();
+  });
+
+  function applyReduced() {
+    reduced = mq.matches;
+    root.classList.toggle("is-reduced", reduced);
+    if (reduced) { var n = sceneAt(T); T = starts[n] + SCENES[n].still; draw(); }
+    sync();
+  }
+  if (mq.addEventListener) mq.addEventListener("change", applyReduced);
+  else if (mq.addListener) mq.addListener(applyReduced);
+
+  document.addEventListener("visibilitychange", sync);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      inView = entries[entries.length - 1].isIntersecting;
+      sync();
+    }, { threshold: .25 }).observe(root);
+  }
+  window.addEventListener("resize", draw);
+
+  // ---------- Review-only params: ?scene=3&t=9.6&theme=dark renders one still ----------
+  var q = new URLSearchParams(location.search);
+  if (q.get("theme")) document.documentElement.setAttribute("data-theme", q.get("theme"));
+
+  reduced = mq.matches;
+  root.classList.toggle("is-reduced", reduced);
+  if (q.has("scene")) {
+    var sn = Math.max(1, Math.min(SCENES.length, parseInt(q.get("scene"), 10) || 1)) - 1;
+    playing = false;
+    T = starts[sn] + (q.has("t") ? parseFloat(q.get("t")) : SCENES[sn].still);
+    draw();
+  } else if (reduced) {
+    T = SCENES[0].still;
+    draw();
+  } else {
+    draw();
+  }
+  sync();
+})();
+</script>
+</body>
+</html>

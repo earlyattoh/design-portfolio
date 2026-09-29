@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ea mark, 3D</title>
+<style>
+  :root { --bg: #efede6; --ink: #151515; --muted: #6b6a66; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 16px;
+    background: var(--bg); color: var(--ink);
+    font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  }
+  body.dark { --bg: #121212; --ink: #ecebe6; --muted: #8d8b86; }
+  #logo { width: min(80vmin, 560px); aspect-ratio: 1; position: relative; }
+  #logo canvas {
+    display: block; width: 100%; height: 100%;
+    touch-action: pan-y;          /* horizontal drag spins, vertical swipe still scrolls */
+    cursor: grab; -webkit-tap-highlight-color: transparent;
+  }
+  #logo canvas:active { cursor: grabbing; }
+  .note { color: var(--muted); text-align: center; margin: 0; padding: 0 16px; }
+
+  /* Embedded (index.html iframes): fill the frame, no chrome, transparent. */
+  body.embed { display: block; min-height: 0; background: transparent; }
+  body.embed #logo { width: 100vw; height: 100vh; aspect-ratio: auto; }
+  body.embed .note { display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="logo" role="img" aria-label="ea logo, holographic coin. Drag sideways to spin."></div>
+<p class="note">Drag sideways to spin. Reduced motion shows a still three-quarter view.</p>
+
+<script type="module">
+import * as THREE from 'three';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// Mark outlines from ea-mark.svg. SVG units: disc r=40 centred at (40,40); these
+// paths sit inside a translate(9.142857) group.
+const MARK = {
+  ring: "M30.8571429,0 C47.8990723,0 61.7142857,13.8152134 61.7142857,30.8571429 C61.7142857,47.8990723 47.8990723,61.7142857 30.8571429,61.7142857 C13.8152134,61.7142857 0,47.8990723 0,30.8571429 C0,13.8152134 13.8152134,0 30.8571429,0 Z M30.8571429,3.08571429 C15.5194064,3.08571429 3.08571429,15.5194064 3.08571429,30.8571429 C3.08571429,46.1948793 15.5194064,58.6285714 30.8571429,58.6285714 C46.1948793,58.6285714 58.6285714,46.1948793 58.6285714,30.8571429 C58.6285714,15.5194064 46.1948793,3.08571429 30.8571429,3.08571429 Z",
+  e: "M20.2855764,28.8312433 C23.7007895,28.8312433 26.2205504,29.6435703 27.844859,31.2682243 C28.5112421,31.934749 29.0162355,32.7262471 29.3598392,33.6427185 C29.703443,34.55919 29.8960693,35.2934086 29.9377183,35.8453744 C29.9793672,36.3973401 30.0001917,37.1003154 30.0001917,37.9543002 L30.0001917,38.297977 L15.3189403,38.297977 L15.3118632,38.5996705 C15.3152797,39.2967877 15.4582039,39.9460634 15.7406358,40.5474978 C16.0634151,41.2348514 16.5059351,41.7659883 17.0681958,42.1409085 C17.8595256,42.6824598 19.0152837,42.9532354 20.53547,42.9532354 C21.951534,42.9532354 22.9823453,42.7761898 23.6279038,42.4220986 C24.4817071,42.0055206 24.9919066,41.3077526 25.1585024,40.3287944 L29.7502981,40.3287944 L29.7161048,40.5984986 C29.384113,42.9065918 28.1252181,44.4517588 25.93942,45.2339996 C24.8565476,45.6714065 23.0344065,45.8901099 20.4729966,45.8901099 C16.9328367,45.8901099 14.3922514,45.1506841 12.8512406,43.6718324 C11.3518787,42.2971252 10.6021978,40.2767222 10.6021978,37.6106234 C10.6021978,34.8820379 11.3831154,32.7574904 12.9449507,31.2369809 C14.5484349,29.6331559 16.9953101,28.8312433 20.2855764,28.8312433 Z M20.3168131,31.7056311 C18.8799247,31.7056311 17.7345788,32.0597224 16.8807755,32.7679049 C15.9853233,33.5177451 15.4751238,34.5279466 15.350177,35.7985094 L25.3146859,35.7985094 C25.2938615,34.5279466 24.8669598,33.5489885 24.033981,32.8616349 C23.1801777,32.0909657 21.9411218,31.7056311 20.3168131,31.7056311 Z",
+  a: "M41.4328258,28.8 C44.8063899,28.8 47.1387306,29.4456958 48.4298477,30.7370874 C49.3252999,31.5910722 49.7730261,32.8199771 49.7730261,34.4238022 L49.7730261,40.5474978 L49.7753494,40.7672341 C49.7908387,41.474728 49.8837744,41.9326195 50.0541564,42.1409085 C50.2207522,42.3700263 50.4914703,42.4845853 50.8663107,42.4845853 C51.0953799,42.4845853 51.2828001,42.4533419 51.4285714,42.3908552 L51.4285714,45.2027563 L51.1188074,45.2600358 C50.5895188,45.3468228 49.9951537,45.3902164 49.3357122,45.3902164 C48.2320153,45.3902164 47.4198609,45.2444141 46.8992492,44.9528095 C46.2120417,44.5778894 45.8059645,44.0363381 45.6810177,43.3281556 C44.8896878,44.2029692 44.0046478,44.8070073 43.0258977,45.1402696 C42.0887966,45.4943608 40.776855,45.6714065 39.0900729,45.6714065 C36.8618546,45.6714065 35.2479582,45.2860719 34.2483836,44.5154027 C33.0822133,43.6614179 32.4991281,42.4429275 32.4991281,40.8599313 C32.4991281,39.6310264 32.8843808,38.6312393 33.6548862,37.8605701 C34.3420937,37.1523876 35.3833172,36.6524941 36.7785567,36.3608896 C37.4657642,36.2359162 38.6111101,36.1005284 40.2145943,35.9547261 L41.4640625,35.8297527 L41.7599892,35.7963457 C43.4960924,35.5927879 44.5219715,35.3331479 44.8376266,35.0174257 C45.1083448,34.7466501 45.2437038,34.4029733 45.2437038,33.9863953 C45.2437038,33.1948972 44.8480389,32.6116881 44.056709,32.236768 C43.3070281,31.9035056 42.4115759,31.7368745 41.3703524,31.7368745 C41.0788098,31.7368745 40.7976794,31.7472889 40.5269613,31.7681178 C40.2562432,31.7889467 40.0271741,31.82019 39.8397538,31.8618478 C39.6523336,31.9035056 39.4805317,31.9451634 39.3243482,31.9868212 C39.1681647,32.028479 39.0432178,32.0701368 38.9495077,32.1117946 C38.8557976,32.1534524 38.7777058,32.1951102 38.7152324,32.236768 L38.5902856,32.2680113 L38.437434,32.3588253 C37.7493935,32.7981762 37.4150914,33.4552585 37.4345275,34.3300721 L32.936442,34.3300721 L32.9274126,34.0742672 C32.9152108,32.8050063 33.3971834,31.6821986 34.3733304,30.7058441 C35.726921,29.4352814 38.0800861,28.8 41.4328258,28.8 Z M45.2437038,37.6106234 L45.1295942,37.704991 C44.8873504,37.8860749 44.5609587,38.0212502 44.1504191,38.1105169 C44.0254723,38.1521747 43.3070281,38.2563192 41.9950865,38.4229504 L40.558198,38.5479237 L40.2859397,38.5738058 C39.2227827,38.6847289 38.4701444,38.8843905 38.0280249,39.1727906 C37.4657642,39.5477108 37.1846339,40.0892621 37.1846339,40.7974446 C37.1846339,41.4014826 37.4345275,41.8909617 37.9343148,42.2658818 C38.475751,42.6616309 39.2358442,42.8595054 40.2145943,42.8595054 C41.6098338,42.8595054 42.7239429,42.5366575 43.5569217,41.8909617 C44.6814431,41.016148 45.2437038,39.6518553 45.2437038,37.7980835 L45.2437038,37.6106234 Z",
+  dagger: "M32.3136,11.1085714 L32.3136,14.1860571 L35.9341714,14.1860571 L35.9341714,16.128 L32.3136,16.128 L32.3136,19.008 L35.9341714,19.008 L35.9341714,20.9664 L32.3136,20.9664 L32.3136,25.6896 L29.7627429,25.6896 L29.7627429,20.9664 L26.1257143,20.9664 L26.1257143,19.008 L29.7627429,19.008 L29.7627429,16.128 L26.1257143,16.128 L26.1257143,14.1860571 L29.7627429,14.1860571 L29.7627429,11.1085714 L32.3136,11.1085714 Z"
+};
+const MARK_OFFSET = 9.142857;
+
+const params = new URLSearchParams(location.search);
+if (params.has('embed')) document.body.classList.add('embed');
+if (params.get('theme') === 'dark') document.body.classList.add('dark');
+
+const root = document.getElementById('logo');
+const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+let reduce = reduceMQ.matches;
+
+// ---------- renderer, scene, camera ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+root.appendChild(renderer.domElement);
+const canvas = renderer.domElement;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
+camera.position.set(0, 0, 5);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
+
+const key = new THREE.DirectionalLight(0xffffff, 1.4);
+key.position.set(2.5, 3, 4);
+scene.add(key);
+
+// ---------- materials ----------
+// Holographic foil: diagonal bands sampled from earlyattoh-logo-alt-2023.png, plus grain.
+function foilTexture() {
+  const s = 512, c = document.createElement('canvas');
+  c.width = c.height = s;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, s, s);
+  const stops = ['#a57be6', '#e9a48f', '#f0e4df', '#98d6e3', '#e7a896',
+                 '#c3e6ef', '#9fd6e4', '#b8b3f2', '#a6efc4', '#e8e7a6'];
+  stops.forEach((col, i) => grad.addColorStop(i / (stops.length - 1), col));
+  g.fillStyle = grad;
+  g.fillRect(0, 0, s, s);
+  const img = g.getImageData(0, 0, s, s), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * 24;
+    d[i] += n; d[i + 1] += n; d[i + 2] += n;   // Uint8ClampedArray clamps for us
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  // Extrude cap UVs are raw x/y in [-1, 1]; map them to [0, 1].
+  t.repeat.set(0.5, 0.5);
+  t.offset.set(0.5, 0.5);
+  return t;
+}
+const foil = foilTexture();
+
+const foilMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, map: foil,
+  metalness: 0.4, roughness: 0.28,
+  iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 820],
+  iridescenceThicknessMap: foil,          // uses the green channel: varies the film across the face
+  clearcoat: 1, clearcoatRoughness: 0.08,
+  envMapIntensity: 1.25,
+});
+const rimMat = new THREE.MeshPhysicalMaterial({
+  color: 0xdfe3e6, metalness: 1, roughness: 0.32,
+  iridescence: 0.7, iridescenceIOR: 1.3, iridescenceThicknessRange: [200, 600],
+});
+const markMat = new THREE.MeshPhysicalMaterial({
+  color: 0x0b0b0b, metalness: 0.1, roughness: 0.5,
+  clearcoat: 0.2, clearcoatRoughness: 0.6,
+  envMapIntensity: 0.45,                  // keep it near-black; the key light gives the satin edge
+});
+
+// ---------- geometry ----------
+const R = 1, COIN_DEPTH = 0.05, COIN_BEVEL = 0.018;
+// Explicit points: absarc's closing point duplicates the first and leaves a seam in the bevel.
+const discShape = new THREE.Shape(Array.from({ length: 160 }, (_, i) => {
+  const a = (i / 160) * Math.PI * 2;
+  return new THREE.Vector2(Math.cos(a) * (R - COIN_BEVEL), Math.sin(a) * (R - COIN_BEVEL));
+}));
+const coinGeo = new THREE.ExtrudeGeometry(discShape, {
+  depth: COIN_DEPTH, curveSegments: 128,
+  bevelEnabled: true, bevelThickness: COIN_BEVEL, bevelSize: COIN_BEVEL, bevelSegments: 5,
+});
+coinGeo.translate(0, 0, -COIN_DEPTH / 2);
+const FACE_Z = COIN_DEPTH / 2 + COIN_BEVEL;
+// ExtrudeGeometry groups: 0 = caps (foil), 1 = side walls + bevel (rim).
+const coin = new THREE.Mesh(coinGeo, [foilMat, rimMat]);
+
+function markGeometry() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg">${
+    Object.values(MARK).map(d => `<path fill="#000" fill-rule="evenodd" d="${d}"/>`).join('')
+  }</svg>`;
+  const shapes = new SVGLoader().parse(svg).paths.flatMap(p => SVGLoader.createShapes(p));
+  const depth = 0.022, bevelT = 0.004;
+  // x/y are in SVG units here (scaled below); depth and bevelThickness are already world units.
+  const geo = new THREE.ExtrudeGeometry(shapes, {
+    depth, curveSegments: 16,
+    bevelEnabled: true, bevelThickness: bevelT, bevelSize: 0.14, bevelSegments: 3,
+  });
+  geo.translate(MARK_OFFSET - 40, MARK_OFFSET - 40, 0);
+  // Flip SVG's y-down to y-up. Flipping z too keeps the determinant positive (normals stay outward);
+  // the extrusion now points toward -z, so shift it to sit on the coin face, sunk 0.002 to avoid a seam.
+  geo.scale(1 / 40, -1 / 40, -1);
+  geo.translate(0, 0, FACE_Z + depth + bevelT - 0.002);
+  return geo;
+}
+const markFront = markGeometry();
+const markBack = markFront.clone().rotateY(Math.PI);   // reads correctly from behind
+
+const logo = new THREE.Group();
+logo.add(coin, new THREE.Mesh(markFront, markMat), new THREE.Mesh(markBack, markMat));
+logo.rotation.x = -0.1;
+scene.add(logo);
+
+// ---------- motion ----------
+const IDLE_SPEED = 0.35;             // rad/s
+const THREE_QUARTER = -0.62;         // rad, used for reduced motion
+let rotY = reduce ? THREE_QUARTER : -0.3;
+let vel = reduce ? 0 : IDLE_SPEED;
+let dragging = false, lastX = 0, lastT = 0;
+
+canvas.addEventListener('pointerdown', (e) => {
+  dragging = true; lastX = e.clientX; lastT = performance.now(); vel = 0;
+  canvas.setPointerCapture(e.pointerId);
+  updateLoop();
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  const now = performance.now();
+  const dx = e.clientX - lastX;
+  const dt = Math.max(8, now - lastT) / 1000;
+  const turn = dx * (Math.PI * 1.5) / Math.max(40, canvas.clientWidth);
+  rotY += turn;
+  vel = THREE.MathUtils.lerp(vel, turn / dt, 0.6);
+  lastX = e.clientX; lastT = now;
+  if (reduce) render();
+});
+const endDrag = () => {
+  if (!dragging) return;
+  dragging = false;
+  // Stale velocity if the pointer paused before release.
+  if (performance.now() - lastT > 80) vel = 0;
+  if (reduce) vel = 0;
+  vel = THREE.MathUtils.clamp(vel, -12, 12);
+  updateLoop();
+};
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);   // fires when the browser takes over for a vertical scroll
+
+const clock = new THREE.Clock(false);
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (!dragging && !reduce) {
+    vel += (IDLE_SPEED - vel) * (1 - Math.exp(-1.8 * dt));   // damp back toward idle spin
+    rotY += vel * dt;
+  }
+  render();
+}
+function render() {
+  logo.rotation.y = rotY;
+  renderer.render(scene, camera);
+}
+
+// ---------- visibility, sizing ----------
+let pageVisible = !document.hidden, inView = true, running = false;
+function updateLoop() {
+  const want = pageVisible && inView && (!reduce || dragging);
+  if (want === running) return;
+  running = want;
+  if (want) { clock.start(); renderer.setAnimationLoop(tick); }
+  else { renderer.setAnimationLoop(null); clock.stop(); render(); }
+}
+document.addEventListener('visibilitychange', () => { pageVisible = !document.hidden; updateLoop(); });
+new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; updateLoop(); }).observe(root);
+reduceMQ.addEventListener('change', (e) => {
+  reduce = e.matches;
+  if (reduce) { rotY = THREE_QUARTER; vel = 0; } else { vel = IDLE_SPEED; }
+  updateLoop(); render();
+});
+
+function resize() {
+  const w = Math.max(1, root.clientWidth), h = Math.max(1, root.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // Fit the coin (radius ~1.05 with tilt) inside the shorter side.
+  const fitH = 1.1 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  camera.position.z = w >= h ? fitH : fitH / camera.aspect;
+  camera.updateProjectionMatrix();
+  render();
+}
+new ResizeObserver(resize).observe(root);
+resize();
+updateLoop();
+</script>
+</body>
+</html>

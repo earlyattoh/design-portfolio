@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ea mark, dithered</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; display: grid; place-items: center;
+    background: var(--page, #f4f2ec); color: var(--ui, #151515);
+    font: 12px/1.4 ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    transition: background-color .2s;
+  }
+  #stage { display: grid; place-items: center; padding: 16px; }
+  #logo { display: block; touch-action: pan-y; }
+
+  .panel {
+    position: fixed; right: 12px; bottom: 12px; width: 220px; max-width: calc(100vw - 24px);
+    background: color-mix(in srgb, var(--page, #f4f2ec) 88%, var(--ui, #151515));
+    border: 1px solid color-mix(in srgb, var(--ui, #151515) 18%, transparent);
+    border-radius: 8px; padding: 6px 10px;
+  }
+  .panel summary { cursor: pointer; font-weight: 600; padding: 2px 0; list-style: none; }
+  .panel summary::-webkit-details-marker { display: none; }
+  .panel summary::after { content: " +"; opacity: .5; }
+  .panel[open] summary::after { content: " \2212"; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+  .row label { opacity: .75; }
+  .row input[type=range] { width: 110px; }
+  .row input[type=color] { width: 36px; height: 20px; padding: 0; border: 0; background: none; }
+  .seg { display: inline-flex; border: 1px solid color-mix(in srgb, var(--ui, #151515) 25%, transparent); border-radius: 5px; overflow: hidden; }
+  .seg button { font: inherit; color: inherit; background: none; border: 0; padding: 2px 7px; cursor: pointer; }
+  .seg button[aria-pressed=true] { background: color-mix(in srgb, var(--ui, #151515) 16%, transparent); }
+  hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--ui, #151515) 12%, transparent); margin: 8px 0; }
+
+  body.embed { display: block; min-height: 0; background: transparent; }
+  body.embed #stage { padding: 0; place-items: start; }
+  body.embed .panel { display: none; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="logo" role="img" aria-label="ea logo, dithered"></canvas></div>
+
+<details class="panel">
+  <summary>Dither</summary>
+  <div class="row"><label>Method</label>
+    <span class="seg" data-key="algo"><button data-v="bayer">Bayer 8×8</button><button data-v="atkinson">Atkinson</button></span></div>
+  <div class="row"><label>Size</label>
+    <span class="seg" data-key="size"><button data-v="40">40</button><button data-v="120">120</button><button data-v="300">300</button><button data-v="600">600</button></span></div>
+  <div class="row"><label for="dot">Dot <span id="dotOut"></span></label>
+    <input id="dot" type="range" min="0" max="6" step="0.5"></div>
+  <div class="row"><label>Theme</label>
+    <span class="seg" data-key="theme"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></span></div>
+  <hr>
+  <div class="row"><label>Light: ink / paper</label>
+    <span><input type="color" data-key="fg"> <input type="color" data-key="bg"></span></div>
+  <div class="row"><label>Dark: ink / paper</label>
+    <span><input type="color" data-key="fgD"> <input type="color" data-key="bgD"></span></div>
+  <div class="row"><label for="clear">Transparent paper</label><input id="clear" type="checkbox"></div>
+  <div class="row"><label for="anim">Animate</label><input id="anim" type="checkbox"></div>
+</details>
+
+<script>
+'use strict';
+// Mark outlines from ea-mark.svg. SVG units: disc r=40 centred at (40,40); these
+// paths sit inside a translate(9.142857) group.
+const MARK = {
+  ring: "M30.8571429,0 C47.8990723,0 61.7142857,13.8152134 61.7142857,30.8571429 C61.7142857,47.8990723 47.8990723,61.7142857 30.8571429,61.7142857 C13.8152134,61.7142857 0,47.8990723 0,30.8571429 C0,13.8152134 13.8152134,0 30.8571429,0 Z M30.8571429,3.08571429 C15.5194064,3.08571429 3.08571429,15.5194064 3.08571429,30.8571429 C3.08571429,46.1948793 15.5194064,58.6285714 30.8571429,58.6285714 C46.1948793,58.6285714 58.6285714,46.1948793 58.6285714,30.8571429 C58.6285714,15.5194064 46.1948793,3.08571429 30.8571429,3.08571429 Z",
+  e: "M20.2855764,28.8312433 C23.7007895,28.8312433 26.2205504,29.6435703 27.844859,31.2682243 C28.5112421,31.934749 29.0162355,32.7262471 29.3598392,33.6427185 C29.703443,34.55919 29.8960693,35.2934086 29.9377183,35.8453744 C29.9793672,36.3973401 30.0001917,37.1003154 30.0001917,37.9543002 L30.0001917,38.297977 L15.3189403,38.297977 L15.3118632,38.5996705 C15.3152797,39.2967877 15.4582039,39.9460634 15.7406358,40.5474978 C16.0634151,41.2348514 16.5059351,41.7659883 17.0681958,42.1409085 C17.8595256,42.6824598 19.0152837,42.9532354 20.53547,42.9532354 C21.951534,42.9532354 22.9823453,42.7761898 23.6279038,42.4220986 C24.4817071,42.0055206 24.9919066,41.3077526 25.1585024,40.3287944 L29.7502981,40.3287944 L29.7161048,40.5984986 C29.384113,42.9065918 28.1252181,44.4517588 25.93942,45.2339996 C24.8565476,45.6714065 23.0344065,45.8901099 20.4729966,45.8901099 C16.9328367,45.8901099 14.3922514,45.1506841 12.8512406,43.6718324 C11.3518787,42.2971252 10.6021978,40.2767222 10.6021978,37.6106234 C10.6021978,34.8820379 11.3831154,32.7574904 12.9449507,31.2369809 C14.5484349,29.6331559 16.9953101,28.8312433 20.2855764,28.8312433 Z M20.3168131,31.7056311 C18.8799247,31.7056311 17.7345788,32.0597224 16.8807755,32.7679049 C15.9853233,33.5177451 15.4751238,34.5279466 15.350177,35.7985094 L25.3146859,35.7985094 C25.2938615,34.5279466 24.8669598,33.5489885 24.033981,32.8616349 C23.1801777,32.0909657 21.9411218,31.7056311 20.3168131,31.7056311 Z",
+  a: "M41.4328258,28.8 C44.8063899,28.8 47.1387306,29.4456958 48.4298477,30.7370874 C49.3252999,31.5910722 49.7730261,32.8199771 49.7730261,34.4238022 L49.7730261,40.5474978 L49.7753494,40.7672341 C49.7908387,41.474728 49.8837744,41.9326195 50.0541564,42.1409085 C50.2207522,42.3700263 50.4914703,42.4845853 50.8663107,42.4845853 C51.0953799,42.4845853 51.2828001,42.4533419 51.4285714,42.3908552 L51.4285714,45.2027563 L51.1188074,45.2600358 C50.5895188,45.3468228 49.9951537,45.3902164 49.3357122,45.3902164 C48.2320153,45.3902164 47.4198609,45.2444141 46.8992492,44.9528095 C46.2120417,44.5778894 45.8059645,44.0363381 45.6810177,43.3281556 C44.8896878,44.2029692 44.0046478,44.8070073 43.0258977,45.1402696 C42.0887966,45.4943608 40.776855,45.6714065 39.0900729,45.6714065 C36.8618546,45.6714065 35.2479582,45.2860719 34.2483836,44.5154027 C33.0822133,43.6614179 32.4991281,42.4429275 32.4991281,40.8599313 C32.4991281,39.6310264 32.8843808,38.6312393 33.6548862,37.8605701 C34.3420937,37.1523876 35.3833172,36.6524941 36.7785567,36.3608896 C37.4657642,36.2359162 38.6111101,36.1005284 40.2145943,35.9547261 L41.4640625,35.8297527 L41.7599892,35.7963457 C43.4960924,35.5927879 44.5219715,35.3331479 44.8376266,35.0174257 C45.1083448,34.7466501 45.2437038,34.4029733 45.2437038,33.9863953 C45.2437038,33.1948972 44.8480389,32.6116881 44.056709,32.236768 C43.3070281,31.9035056 42.4115759,31.7368745 41.3703524,31.7368745 C41.0788098,31.7368745 40.7976794,31.7472889 40.5269613,31.7681178 C40.2562432,31.7889467 40.0271741,31.82019 39.8397538,31.8618478 C39.6523336,31.9035056 39.4805317,31.9451634 39.3243482,31.9868212 C39.1681647,32.028479 39.0432178,32.0701368 38.9495077,32.1117946 C38.8557976,32.1534524 38.7777058,32.1951102 38.7152324,32.236768 L38.5902856,32.2680113 L38.437434,32.3588253 C37.7493935,32.7981762 37.4150914,33.4552585 37.4345275,34.3300721 L32.936442,34.3300721 L32.9274126,34.0742672 C32.9152108,32.8050063 33.3971834,31.6821986 34.3733304,30.7058441 C35.726921,29.4352814 38.0800861,28.8 41.4328258,28.8 Z M45.2437038,37.6106234 L45.1295942,37.704991 C44.8873504,37.8860749 44.5609587,38.0212502 44.1504191,38.1105169 C44.0254723,38.1521747 43.3070281,38.2563192 41.9950865,38.4229504 L40.558198,38.5479237 L40.2859397,38.5738058 C39.2227827,38.6847289 38.4701444,38.8843905 38.0280249,39.1727906 C37.4657642,39.5477108 37.1846339,40.0892621 37.1846339,40.7974446 C37.1846339,41.4014826 37.4345275,41.8909617 37.9343148,42.2658818 C38.475751,42.6616309 39.2358442,42.8595054 40.2145943,42.8595054 C41.6098338,42.8595054 42.7239429,42.5366575 43.5569217,41.8909617 C44.6814431,41.016148 45.2437038,39.6518553 45.2437038,37.7980835 L45.2437038,37.6106234 Z",
+  dagger: "M32.3136,11.1085714 L32.3136,14.1860571 L35.9341714,14.1860571 L35.9341714,16.128 L32.3136,16.128 L32.3136,19.008 L35.9341714,19.008 L35.9341714,20.9664 L32.3136,20.9664 L32.3136,25.6896 L29.7627429,25.6896 L29.7627429,20.9664 L26.1257143,20.9664 L26.1257143,19.008 L29.7627429,19.008 L29.7627429,16.128 L26.1257143,16.128 L26.1257143,14.1860571 L29.7627429,14.1860571 L29.7627429,11.1085714 L32.3136,11.1085714 Z"
+};
+const MARK_OFFSET = 9.142857;
+const markPath = new Path2D();
+Object.values(MARK).forEach(d => markPath.addPath(new Path2D(d)));
+
+const params = new URLSearchParams(location.search);
+const embed = params.has('embed');
+if (embed) document.body.classList.add('embed');
+
+const cfg = {
+  algo: params.get('algo') === 'atkinson' ? 'atkinson' : 'bayer',
+  size: params.get('size') || (embed ? 'fit' : String(Math.min(600, Math.floor(Math.min(innerWidth, innerHeight) * 0.8 / 10) * 10))),
+  dot: 0,                                   // 0 = auto
+  theme: params.get('theme') || 'auto',
+  fg: '#151515', bg: '#f4f2ec',
+  fgD: '#ecebe4', bgD: '#121212',
+  clear: params.has('clear'),
+  anim: true,
+};
+
+const canvas = document.getElementById('logo');
+const $ = id => document.getElementById(id);
+const dotIn = $('dot'), dotOut = $('dotOut'), clearIn = $('clear'), animIn = $('anim');
+const ctx = canvas.getContext('2d');
+const off = document.createElement('canvas');
+const offCtx = off.getContext('2d', { willReadFrequently: true });
+const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+
+// Classic recursive 8x8 Bayer matrix, as thresholds in (0, 1).
+const BAYER = (() => {
+  let m = [[0]];
+  while (m.length < 8) {
+    const s = m.length, r = [];
+    for (let y = 0; y < 2 * s; y++) {
+      r[y] = [];
+      for (let x = 0; x < 2 * s; x++) r[y][x] = 4 * m[y % s][x % s] + [0, 2, 3, 1][(y >= s) * 2 + (x >= s)];
+    }
+    m = r;
+  }
+  return Float32Array.from(m.flat(), v => (v + 0.5) / 64);
+})();
+
+// Per-cell fields, rebuilt on resize / dot change.
+let N = 0, cell = 1, kind, base, diag, ux, uy, tone, bits, img, px;
+
+function cssSize() {
+  if (cfg.size !== 'fit') return +cfg.size;
+  return Math.max(16, Math.min(innerWidth, innerHeight));
+}
+function autoDot(S) { return S <= 64 ? 0.5 : S <= 200 ? 1 : 2; }
+
+function build() {
+  const S = cssSize();
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const dot = cfg.dot || autoDot(S);
+  cell = Math.max(1, Math.round(dot * dpr));
+  N = Math.ceil(S * dpr / cell);
+  canvas.width = canvas.height = N * cell;
+  canvas.style.width = canvas.style.height = (N * cell / dpr) + 'px';
+  off.width = off.height = N;
+  img = offCtx.createImageData(N, N);
+  px = new Uint32Array(img.data.buffer);
+
+  // Rasterise disc and mark at cell resolution, then hard-threshold coverage (crisper than dithering AA edges).
+  const k = N / 80;
+  offCtx.setTransform(k, 0, 0, k, 0, 0);
+  offCtx.clearRect(0, 0, 80, 80);
+  offCtx.beginPath(); offCtx.arc(40, 40, 40, 0, Math.PI * 2); offCtx.fill();
+  const disc = offCtx.getImageData(0, 0, N, N).data;
+  offCtx.clearRect(0, 0, 80, 80);
+  offCtx.translate(MARK_OFFSET, MARK_OFFSET);
+  offCtx.fill(markPath, 'evenodd');
+  const mark = offCtx.getImageData(0, 0, N, N).data;
+  offCtx.setTransform(1, 0, 0, 1, 0, 0);
+
+  const n = N * N;
+  kind = new Uint8Array(n); base = new Float32Array(n); diag = new Float32Array(n);
+  ux = new Float32Array(n); uy = new Float32Array(n);
+  tone = new Float32Array(n); bits = new Uint8Array(n);
+  for (let y = 0, i = 0; y < N; y++) {
+    for (let x = 0; x < N; x++, i++) {
+      const u = (x + 0.5) / N * 2 - 1, v = (y + 0.5) / N * 2 - 1;
+      ux[i] = u; uy[i] = v;
+      kind[i] = mark[i * 4 + 3] > 127 ? 2 : disc[i * 4 + 3] > 127 ? 1 : 0;
+      if (kind[i] !== 1) continue;
+      const s = (u + v) * 0.7071;                    // diagonal, like the foil bands
+      const r = Math.hypot(u, v);
+      const smooth = Math.min(1, Math.max(0, (r - 0.82) / 0.18));
+      diag[i] = s;
+      base[i] = 0.24 + 0.09 * Math.sin(s * 5.2 + 0.8) + 0.05 * Math.sin(s * 11.5 - 1.3)
+              + 0.16 * smooth * smooth                // darken toward the rim so the edge reads
+              + (hash(x, y) - 0.5) * 0.08;            // fixed film grain
+    }
+  }
+}
+function hash(x, y) {
+  let h = (x * 374761393 + y * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// ---------- pointer ripples ----------
+const ripples = [];
+let lastSpawn = { x: 9, y: 9, t: 0 };
+function spawn(e, strength) {
+  if (reduceMQ.matches || !cfg.anim) return;
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
+  const now = performance.now();
+  if (strength < 1 && Math.hypot(x - lastSpawn.x, y - lastSpawn.y) < 0.12 && now - lastSpawn.t < 180) return;
+  lastSpawn = { x, y, t: now };
+  ripples.push({ x, y, t: now, a: 0.22 * strength });
+  if (ripples.length > 6) ripples.shift();
+}
+canvas.addEventListener('pointermove', e => spawn(e, 0.6));
+canvas.addEventListener('pointerdown', e => spawn(e, 1));
+
+// ---------- frame ----------
+function colours() {
+  const dark = cfg.theme === 'dark' || (cfg.theme === 'auto' && darkMQ.matches);
+  return dark ? [cfg.fgD, cfg.bgD] : [cfg.fg, cfg.bg];
+}
+function pack(hex, a = 255) {   // '#rrggbb' -> little-endian RGBA as uint32
+  const n = parseInt(hex.slice(1), 16);
+  return ((a << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0;
+}
+
+function draw(t) {
+  const n = N * N, still = reduceMQ.matches || !cfg.anim;
+  // Slow light sweep across the foil, removing ink where it passes.
+  const sweep = still ? 0.35 : ((t * 0.00006) % 1) * 3.6 - 1.8;
+  for (let i = ripples.length - 1; i >= 0; i--) if (t - ripples[i].t > 2600) ripples.splice(i, 1);
+
+  for (let i = 0; i < n; i++) {
+    const k = kind[i];
+    if (k !== 1) { tone[i] = k === 2 ? 1 : 0; continue; }
+    const ds = diag[i] - sweep;
+    let v = base[i] - 0.17 * Math.exp(-ds * ds * 9);
+    for (let j = 0; j < ripples.length; j++) {
+      const R = ripples[j], age = (t - R.t) / 1000;
+      const w = Math.hypot(ux[i] - R.x, uy[i] - R.y) - age * 0.9;   // distance behind the wavefront
+      if (w > -0.35 && w < 0.35) v += R.a * Math.exp(-age * 1.5) * Math.exp(-w * w * 40) * Math.cos(w * 38);
+    }
+    tone[i] = v < 0 ? 0 : v > 1 ? 1 : v;
+  }
+
+  if (cfg.algo === 'bayer') {
+    for (let y = 0, i = 0; y < N; y++) {
+      const row = (y & 7) << 3;
+      for (let x = 0; x < N; x++, i++) bits[i] = tone[i] > BAYER[row | (x & 7)] ? 1 : 0;
+    }
+  } else {
+    // Atkinson: spreads 6/8 of the error to six neighbours. Mark and outside cells stay put
+    // (max accumulated error 0.375 cannot cross the 0.5 threshold from 0 or 1).
+    const e = tone;
+    for (let y = 0, i = 0; y < N; y++) {
+      for (let x = 0; x < N; x++, i++) {
+        const old = e[i], b = old > 0.5 ? 1 : 0, err = (old - b) / 8;
+        bits[i] = b;
+        if (err === 0) continue;
+        if (x + 1 < N) e[i + 1] += err;
+        if (x + 2 < N) e[i + 2] += err;
+        if (y + 1 < N) {
+          if (x > 0) e[i + N - 1] += err;
+          e[i + N] += err;
+          if (x + 1 < N) e[i + N + 1] += err;
+        }
+        if (y + 2 < N) e[i + 2 * N] += err;
+      }
+    }
+  }
+
+  const [fg, bg] = colours();
+  const INK = pack(fg), PAPER = cfg.clear ? 0 : pack(bg), NONE = 0;
+  for (let i = 0; i < n; i++) px[i] = bits[i] ? INK : kind[i] ? PAPER : NONE;
+  offCtx.putImageData(img, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, 0, 0, N * cell, N * cell);
+}
+
+// ---------- loop: ~30fps, only while visible and motion is allowed ----------
+let raf = 0, lastFrame = 0, pageVisible = !document.hidden, inView = true;
+function frame(t) {
+  raf = requestAnimationFrame(frame);
+  if (t - lastFrame < 32) return;
+  lastFrame = t;
+  draw(t);
+}
+function updateLoop() {
+  const want = pageVisible && inView && cfg.anim && !reduceMQ.matches;
+  if (want && !raf) raf = requestAnimationFrame(frame);
+  if (!want && raf) { cancelAnimationFrame(raf); raf = 0; }
+  if (!want) draw(performance.now());
+}
+document.addEventListener('visibilitychange', () => { pageVisible = !document.hidden; updateLoop(); });
+new IntersectionObserver(([en]) => { inView = en.isIntersecting; updateLoop(); }).observe(canvas);
+reduceMQ.addEventListener('change', updateLoop);
+darkMQ.addEventListener('change', () => { applyTheme(); draw(performance.now()); });
+addEventListener('resize', () => { if (cfg.size === 'fit') { build(); draw(performance.now()); } });
+// devicePixelRatio changes (moving between displays, zoom) need a rebuild too.
+(function watchDpr() {
+  matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener('change', () => {
+    build(); draw(performance.now()); watchDpr();
+  }, { once: true });
+})();
+
+// ---------- panel ----------
+function applyTheme() {
+  const [fg, bg] = colours();
+  document.documentElement.style.setProperty('--page', bg);
+  document.documentElement.style.setProperty('--ui', fg);
+}
+function syncPanel() {
+  document.querySelectorAll('.seg').forEach(seg => {
+    seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === cfg[seg.dataset.key])));
+  });
+  document.querySelectorAll('input[type=color]').forEach(inp => { inp.value = cfg[inp.dataset.key]; });
+  dotIn.value = cfg.dot;
+  dotOut.textContent = cfg.dot ? cfg.dot + 'px' : `auto (${autoDot(cssSize())}px)`;
+  clearIn.checked = cfg.clear;
+  animIn.checked = cfg.anim;
+}
+document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  cfg[seg.dataset.key] = b.dataset.v;
+  refresh(seg.dataset.key === 'size');
+}));
+document.querySelectorAll('input[type=color]').forEach(inp => inp.addEventListener('input', () => {
+  cfg[inp.dataset.key] = inp.value; refresh(false);
+}));
+dotIn.addEventListener('input', () => { cfg.dot = +dotIn.value; refresh(true); });
+clearIn.addEventListener('change', () => { cfg.clear = clearIn.checked; refresh(false); });
+animIn.addEventListener('change', () => { cfg.anim = animIn.checked; refresh(false); });
+
+function refresh(rebuild) {
+  if (rebuild) build();
+  applyTheme(); syncPanel(); draw(performance.now()); updateLoop();
+}
+
+refresh(true);
+</script>
+</body>
+</html>
