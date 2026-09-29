@@ -79,7 +79,7 @@ delivery. Trigger: partner-side driver no-shows at roughly 30% of peak times.
 - Three weeks shadowing restaurant operations during dinner service.
 - Shipped as a single toggle (“Request riders on Deliveroo”) with prep-time recalculation, rider matching,
   ETA re-estimation, customer notification and error handling underneath.
-- Rolled out across five European markets.
+- Rolled out across five European markets, starting December 2022.
 - Metrics: ~30% fewer cancelled orders, roughly £2.5M recovered revenue,
   25% better on-time delivery once a switch triggers.
 
@@ -143,6 +143,14 @@ Covenant University, B.Sc. Management Information Systems, 2016.
 ## Outside work
 
 usable.ng, co-founder and host. ADPList mentor. Kimoyo Fellowship mentor.
+
+Press and appearances:
+- OriginStories interview, November 2021.
+- Ladetawak podcast, S02E225 "On Everything": https://shows.acast.com/ladetawak/episodes/s02e225-on-everything
+- Kimoyo Fellowship mentor, public posts: https://x.com/kimoyofellows/status/1257375848346288130 and https://www.instagram.com/p/B_zIWFFHz71/
+
+Life:
+- Moved to the UK on 28 October 2021.
 
 ---
 
