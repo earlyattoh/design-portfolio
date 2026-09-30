@@ -57,6 +57,13 @@ abandoned rename, not a different skill.
 for it when the question is how something should behave, not how it should
 look. Unverified.
 
+**ui.sh** — https://ui.sh/
+Checked 2026-09-30. Nine agent skills for interface builders: senior design
+review, multi-direction concepts, brand identity, component refactors,
+Tailwind cleanup, dark mode, adapting images for dark UI, responsive passes and
+screenshot to markup. Reach for the dark mode and image skills next time a
+dark-theme bug turns up, and the review skill before calling a page done.
+
 ### Unverified
 
 **transitions.dev** — https://transitions.dev/library.html
@@ -113,6 +120,18 @@ considered detail looks like in real software before inventing one.
 Visual inspiration feed across web, branding, product, motion and 3D, updated
 hourly. Reach for it for visual direction (colour, type, layout), not
 interaction. Closer to a moodboard source than a build material.
+
+**catalog.design** — https://catalog.design/?category=mockups
+A regularly updated library of design resources by Studio Offgrid, filed by
+type: apps, foundries, mockups, publications, skills, studios, tools. Reach
+for the mockups section when a case study or Things entry needs a device or
+print mockup that doesn't look like the usual stock one.
+
+**recent.design** — https://recent.design/
+Curated design inspiration across web, brand, product, type, motion, 3D and
+print, with a job board. You flagged its sound design and multiplayer cursors:
+reach for it as the reference when we design site sound, and if the site ever
+shows other visitors' cursors live.
 
 **Bencho** — https://bencho.dev/
 Live, tweakable interaction studies, each credited to its designer ("finds"
@@ -202,6 +221,47 @@ Not usable in Framer.
 **AI SDK Agents** — https://www.aisdkagents.com/
 Agent UI patterns and templates built on the Vercel AI SDK. Reach for it if
 the site ever gets an "ask Claude about my work" feature. Not for Framer.
+
+---
+
+## Part 4 · Sound
+
+Added 2026-09-30, ahead of a sound design pass across the site. The first
+sound on the site is the "another" flick on the footer gift, synthesised in
+Web Audio so there's no file to load. Rules for the pass: sound only answers
+something the visitor did, stays quiet, and one setting turns it all off.
+
+**UI SFX** — https://uisfx.com/
+936 interface sounds: 78 semantic cues (input, navigation, feedback, commerce,
+rewards) each in 12 "feels" from Minimal to Zen. Code MIT, audio CC0. Install
+from npm and synthesise live on the web, or download the tiny MP3 and Ogg
+files. Reach for it first: one feel applied everywhere gives the site a
+consistent voice.
+
+**soundcn** — https://www.soundcn.xyz/
+700+ curated UI sounds, MIT code with CC0 sounds, installed one at a time with
+a shadcn-style command. Reach for it when you want to audition and pull a
+single sound rather than adopt a whole palette.
+
+**TypeUI sounds** — https://www.typeui.sh/ui-sounds
+Sounds as copyable prompts (for example "Mechanical flick"), for an agent to
+synthesise rather than files to download. Reach for it when a sound should be
+generated to match the site, like the footer flick was. Behind a bot check, so
+open it in a browser.
+
+**use-sound** — https://github.com/joshwcomeau/use-sound
+MIT, about 3K stars. Josh Comeau's React hook for playing short sounds with
+sprites, volume and playback rate. Reach for it to wire file-based sounds into
+the self-hosted site; in Framer, a small Web Audio helper does the same job.
+
+**ZzFX** — https://github.com/KilledByAPixel/ZzFX
+MIT. A tiny JavaScript sound generator: each sound is a short list of numbers,
+with a designer to tune it. Reach for it for bespoke blips and chimes with no
+audio files at all.
+
+**Kenney UI Audio** — https://kenney.nl/assets/ui-audio
+CC0 pack of clicks, switches and rollovers from a well-known game asset
+maker. Reach for it when you need plain, dependable clicks.
 
 ---
 
