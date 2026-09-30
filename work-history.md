@@ -69,7 +69,7 @@ No exportable UI assets currently held.
 
 ## Deliveroo
 **Senior Product Designer**
-Nov 2021 – Jul 2023
+Nov 2021 – Jun 2023
 
 Consumer and partner surfaces, millions of daily orders. Collaborated across
 four cross-functional product teams.
@@ -129,8 +129,10 @@ Process facts (not outcomes, used in the ID verification narrative):
 ---
 
 ## Sterling Bank
-**Product Design Lead**
-Nov 2018 – Mar 2020
+**Product Design Manager, then Product Design Lead**
+Nov 2018 – Jun 2020
+
+Dates and titles confirmed against LinkedIn on 2026-09-30.
 
 - 0-1 digital banking platform, concept to 50K+ early users, later scaled to
   500K+ after my tenure.
@@ -146,16 +148,15 @@ Not currently represented in the portfolio.
 **UX Designer, then Lead UX Designer**
 Nov 2016 – Sep 2018
 
-From LinkedIn: UX Designer from Nov 2016, Lead UX Designer Feb 2018 – Sep 2018.
-Projects listed there: GOGA (GoLab Goes Africa), FbStart Accelerator at NG_HUB,
+UX Designer Nov 2016 – Feb 2018, Lead UX Designer Feb 2018 – Sep 2018.
+Confirmed 2026-09-30; LinkedIn corrected to match.
+Projects listed on LinkedIn: GOGA (GoLab Goes Africa), FbStart Accelerator at NG_HUB,
 Safe Online.
 
 - Led cross-functional collaboration on the product experience.
 - Evolved the design critique and review practice.
 - Mentored designers and helped recruit to the product design team.
 
-Note: LinkedIn shows the UX Designer role as Nov 2016 – Sep 2018, overlapping
-the Lead role. Fix it there to end Feb 2018.
 No metrics held. No exportable UI assets currently held.
 
 ---
@@ -194,3 +195,7 @@ unambiguous, larger, and can't be misread.
 
 **4. Check LinkedIn against this file** once the CV update has landed. Titles,
 months and employers all need to agree across CV, LinkedIn and site.
+Checked 2026-09-30. This file now follows LinkedIn for Sterling and Deliveroo,
+and CcHUB is fixed on both. Still to change on LinkedIn to match this file:
+Dojo (ends Jan 2024 here, Jul 2024 on LinkedIn) and Renmoney (Lead from Jul 2020
+here; LinkedIn shows a contract from Aug 2020, then Lead from Jan 2021).

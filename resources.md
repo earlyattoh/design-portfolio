@@ -6,9 +6,9 @@ Build materials, not inspiration. Inspiration and taste decisions live in
 Every entry says what it's for and when to reach for it. An entry without that
 is a bookmark and gets deleted.
 
-**None of this applies to the Framer build or the Revolut submission.** All of
-it is for the self-hosted phase and for producing UI artefacts. Adding to this
-file before Tuesday is procrastination.
+Everything here can be used on the Framer build as well as the self-hosted
+phase (changed 2026-09-30). Components get ported into Framer code components
+or overrides rather than installed.
 
 ---
 
@@ -81,35 +81,60 @@ how much information sits on a card before it stops reading as one.
 
 **FeralUI** — https://feralui.dev/
 Physics-driven React components. Verlet rope, claw machine, spring-loaded
-page turns. Build material for the self-hosted site, not for case study pages.
-Nothing here belongs anywhere near a page a hiring panel is reading.
+page turns. Reach for it for one playful moment on a personal page (About,
+Things, the footer gift), not for anything a reader has to get past.
 
 **oil-motion** — https://github.com/oil-oil/oil-motion
-Motion library. Same caveat: the portfolio's motion budget is near zero, since
-the reference audit showed motion mostly interrupting reading. Use it on
-prototypes and experiments, not on case study pages.
+Motion library. Reach for it when a sequence needs choreography beyond single
+hover or reveal effects. Motion rules are in craft-direction.md.
+
+**Design Spells** — https://designspells.com/
+A gallery of small moments from shipping products: Monzo's unlock, Instagram's
+3D story turn, Chrome's Lighthouse fireworks, Copilot's hidden game. Reach for
+it when a page works but has no moment in it, and you want to see what a
+considered detail looks like in real software before inventing one.
+
+**Inspora** — https://inspora.design/
+Visual inspiration feed across web, branding, product, motion and 3D, updated
+hourly. Reach for it for visual direction (colour, type, layout), not
+interaction. Closer to a moodboard source than a build material.
+
+**Bencho** — https://bencho.dev/
+Live, tweakable interaction studies, each credited to its designer ("finds"
+such as Rauno's notification stack, a paper crumple, a tear-off stub, a card
+flip, a spin button), plus a sounds library. Reach for it when you want a
+specific interaction pattern to study and port, especially the tactile ones.
+Check each find's licence page before copying code.
 
 ---
 
-## Part 3 · Component libraries (candidates)
+## Part 3 · Component libraries
 
 Added 2026-09-30. Copy-in React components, mostly Tailwind and Motion. In
-Framer they get ported into code components rather than installed, so check
-each one's licence before porting.
+Framer they get ported into code components or overrides rather than
+installed, so check each one's licence before porting. Entries marked USED
+have shipped something on the site; the rest are still candidates.
 
 **spell.sh** — https://spell.sh/docs/components
 Text and small-detail effects. Reach for it for the home intro: slide-up text,
 blur reveal, words stagger, and the signature draw. Also has a Spotify card,
-considered for the Playlists page.
+considered for the Playlists page. USED: the signature draw on the home intro
+and the Special Text scramble on the footer gift label.
 
 **Magic UI** — https://magicui.design/
 Large shadcn-style set of animated components and backgrounds. Reach for it
 when you need a known pattern (marquee, number ticker, dock) done well rather
-than invented.
+than invented. USED: Animated Theme Toggler (the circular reveal on the theme
+switch), Scroll Progress and Number Ticker (case study reading line and
+outcome count-up).
 
 **Cult UI** — https://www.cult-ui.com/docs
-shadcn-style components with more character than the defaults. Reach for it
-for one-off interactive pieces on personal pages, not case studies.
+MIT, about 6K stars. shadcn-style components with more character than the
+defaults: dynamic island, family drawer, expandable card, direction-aware
+tabs, texture and neumorph buttons, dither image, hero liquid metal, lightboard,
+sortable list, popover form, text GIF. Reach for it for one-off interactive
+pieces with a physical feel. The site rate-limits, so browse the GitHub repo
+(nolly-studio/cult-ui) when it won't load.
 
 **useLayouts** — https://uselayouts.com/
 Free animated React layout components. Reach for it when a section needs a
@@ -118,8 +143,46 @@ layout transition rather than a single element effect.
 **Nexvyn UI** — https://ui.nexvyn.dev/
 Component showcase. Unverified; browse before relying on it.
 
-**Bencho** — https://bencho.dev/
-Interactive UI blocks. Reach for it for prototype and experiment pages.
+**React Bits** — https://reactbits.dev/get-started/index
+Around 48K stars; MIT with Commons Clause, so use it freely in the site but
+don't resell the components. Over 100 animated components across text
+(split, blur, decrypted, scrambled, count up, scroll reveal, variable
+proximity), animations (click spark, magnet, glare hover, sticker peel, pixel
+transition, dither veil, halftone reveal), components (folder, stack, tilted
+card, dock, masonry, lanyard, profile card) and backgrounds. Reach for it
+first when you need a named effect; it's the widest free set.
+
+**Aceternity UI** — https://ui.aceternity.com/components
+Free copy-paste Tailwind and Motion components, with a paid all-access tier.
+Big and loud by default: beams, spotlights, 3D cards, Macbook scroll. The
+useful, quieter ones for this site are Link Preview, Timeline, Tracing Beam,
+Direction Aware Hover, Focus Cards, Animated Tooltip and Compare (a
+before-and-after slider). Reach for it for those; skip the backgrounds.
+
+**Rare UI** — https://www.rareui.com/components
+About 21 single-file components you add with the shadcn CLI: folder, gravity
+letters, GitHub activity, step player, animated counter, voice note, scroll
+progress, proximity sidebar, gooey nav, duration picker, emoji reaction,
+notification bell. Reach for it for small, odd, memorable pieces. Behind a
+bot check, so open it in a browser.
+
+**ObsidianUI** — https://www.obsidianui.dev/components
+A small set of animated React and Tailwind components: hover image, prism
+effect, split showcase, art gallery, flip text, text reel, draggable marquee.
+Reach for Hover Image or Art Gallery if Things ever needs a richer gallery.
+Licence not stated on the site; check the repo before porting.
+
+**EvilCharts** — https://evilcharts.com/docs
+MIT, about 3K stars. Opinionated, animated chart components built with shadcn
+on Recharts or ECharts, sharing one API. Reach for it if a case study or
+Things entry ever needs a real chart (for example the Renmoney 60% to 87%
+completion) rather than a sentence.
+
+**Swift Pieces** — https://swiftpieces.com/components
+SwiftUI, not web: 55 free native iOS components (MIT with Commons Clause) plus
+a paid tier, including AI orbs, streaming replies, sheets and glass. Reach for
+it when prototyping an iOS concept or a mobile case study artefact in Xcode.
+Not usable in Framer.
 
 **AI SDK Agents** — https://www.aisdkagents.com/
 Agent UI patterns and templates built on the Vercel AI SDK. Reach for it if

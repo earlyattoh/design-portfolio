@@ -15,7 +15,7 @@ splitting the depth across two pages.
 ## Field column
 
 Company · Deliveroo
-Date · Nov 2021 to Jul 2023
+Date · Nov 2021 to Jun 2023
 Role · Senior Product Designer
 Team · I was the senior product designer on Fleet Switching, working with
 engineering, product, localisation and legal counterparts across five markets.

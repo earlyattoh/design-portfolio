@@ -61,8 +61,10 @@ Section headings must be visibly larger than body text. Nelson sets headings at
 15px, the same size as body, on a 12,500px page, and section breaks stop
 registering when you scroll.
 
-Nothing fixed over the content. Diego's bottom pill nav blurs part of the first
-H1. Ali's fixed header overlaps the Instories heading at scroll.
+Fixed elements are allowed (dropped 2026-09-30, see Motion below). They must
+never cover a heading or the start of a line of text: Diego's bottom pill nav
+blurs part of the first H1, and Ali's fixed header overlaps the Instories
+heading at scroll.
 
 ## Decision 2 · Images
 
@@ -145,9 +147,6 @@ deck).
 
 - Uncaptioned image runs of any length.
 - Headings at body size.
-- Anything fixed that overlaps content on scroll.
-- Autoplay looping video inside reading content (Nelson runs 7 of 9 media as
-  loops, which is constant motion under the text).
 - Line lengths over 75 characters.
 - Untranslated or unproofed caption text. Ali's first caption still contains a
   Russian word, in the first image block on the page.
@@ -176,8 +175,18 @@ stranded.
 
 ---
 
+## Motion
+
+Decided 2026-09-30: the site has moved past the near-zero motion budget. Motion
+is allowed everywhere, case study pages and fixed elements included. The bar
+is taste, not quantity:
+
+- Motion answers something the reader did (hover, press, scroll, click), or
+  plays once on arrival. Nothing loops forever under text.
+- Short and eased. UI feedback stays under about 300ms; reveals under a second.
+- It stops under reduced motion, and hover effects only run on devices that
+  hover.
+
 ## Not yet decided
 
-Colour, display typeface and any motion language. Nothing in the submission
-depends on them. Revisit after the build, with the rest of the reference
-library.
+Colour and display typeface. Revisit with the rest of the reference library.
