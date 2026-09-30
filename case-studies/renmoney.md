@@ -84,10 +84,8 @@ retake prompt that arrives in two seconds doesn't. Moving the quality check
 onto the phone, before anything is submitted, added two steps to the flow and
 took away the wait that was losing people.
 
-REDACTION · These screens use real faces and real-looking identity documents.
-Replace with generated or licensed stand-ins before anything is published. This
-is the highest-risk asset in the entire portfolio: real ID documents on a
-public page is a different category of problem from a client logo.
+NOTE · Cleared 2026-09-30: the faces in these screens are mine and the names on
+the ID documents are fake. No redaction needed.
 
 ## Section 3 · From wireframe to shipped
 
@@ -252,8 +250,7 @@ Names are allowed here; the README makes credits the one exception.
 
 ## Open items
 
-1. Faces: the face in the hero is mine and stays. Any other real face or real
-   identity document still gets replaced. Names in screens are dummy data.
+1. Faces and IDs: cleared. The faces are mine and the ID names are fake.
 2. Export the component and documentation screens (images 18 and 19).
 3. Scope sentence and credits.
 4. Rationale for the five annotation cards in §2 and §5, and a check on my

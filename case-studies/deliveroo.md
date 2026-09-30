@@ -25,7 +25,7 @@ Live at · Inside the Deliveroo partner tablet app. Still live under the same
 name: Deliveroo's Help Centre documents it at
 help.deliveroo.com/en/articles/11478165-how-to-use-fleet-switching (updated
 May 2025).
-NOTE · Confirm you're happy linking Deliveroo's help article from the page.
+NOTE · Linking the Help Centre article is approved (2026-09-30).
 
 ## Lead paragraph
 
@@ -169,9 +169,7 @@ paying, which costs more trust than a sentence before checkout ever could.
 Caption: Consumer disclosure. ETA given, rider tracking unavailable, stated
 before checkout.
 
-REDACTION · This artefact names a real partner brand. Either keep it, since it
-is a design artefact rather than commercial data, or swap the brand for a
-neutral one. My read is keep, but it's your call and your NDA.
+NOTE · Keep the named partner brand (decided 2026-09-30).
 
 Conversion held. I'd have argued the same either way, but it's worth saying
 that the cautious version of this decision was wrong on its own terms, not just
@@ -266,7 +264,7 @@ Names are allowed here; the README makes credits the one exception.
 2. Rationale for the four annotation cards in §4 and §5.
 3. Numbers from the Figma not in work-history.md: the twenty-second banner
    timeout, five hundred orders, after ten orders, four org shapes.
-4. Decision on the named partner brand in the consumer disclosure.
+4. Named partner brand: keep (decided 2026-09-30).
 5. Redaction pass: segmentation board out, colleague name out.
 6. Press check done 2026-09-28: no external source for the £2.5M found. The
    Help Centre article confirms the feature is live, not the figure.

@@ -211,7 +211,8 @@ Names are allowed here; the README makes credits the one exception.
 3. Rationale for the six annotation cards in §4 and §5b.
 4. Screen count: mostly single frames, so still under the floor even counting
    frames.
-5. Redaction pass on every Vega screen: investor names, fund entities, figures.
+5. Redaction: cleared 2026-09-30. Investor names, fund entities and figures in the
+   screens are made to look real but aren't.
 6. Scope for the manual-ops 70%, per work-history.md.
 7. Confirm what can be said about Apollo as a named client beyond the Series A.
 
