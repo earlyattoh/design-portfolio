@@ -246,11 +246,16 @@ name or drop the artefact.
 
 ## Close
 
-GAP · Scope sentence: what fraction of the Deliveroo work this page shows.
+PLACEHOLDER · This page covers Fleet Switching and the Hub lifecycle, two of the
+projects I worked on at Deliveroo. [You edit: what else sits outside this page.]
 
 ## Credits
 
-GAP · Grouped Role → Name, me first, covering both Fleet Switching and Hub.
+PLACEHOLDER · Senior Product Designer · Early Attoh
+Engineering · [Name], [Name]
+Product · [Name]
+Localisation · [Name]
+Legal · [Name]
 Names are allowed here; the README makes credits the one exception.
 
 ---

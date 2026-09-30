@@ -191,11 +191,15 @@ provable rather than just felt.
 
 ## Close
 
-GAP · Scope sentence: what fraction of the AltOS work this page shows.
+PLACEHOLDER · This page covers the Operations Workbench, one part of the AltOS
+work I led at Vega. [You edit: what else sits outside this page.]
 
 ## Credits
 
-GAP · Grouped Role → Name, me first.
+PLACEHOLDER · Lead Product Designer · Early Attoh
+Engineering · [Name], [Name]
+Product · [Name]
+Compliance · [Name]
 Names are allowed here; the README makes credits the one exception.
 
 ---

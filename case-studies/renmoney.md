@@ -158,8 +158,12 @@ abstract.
 Card · NEW · What shipped
 Ren Standard and Ren Onyx, front and back.
 EXAMPLE · Two tiers shipped, Ren Standard and Ren Onyx, front and back.
-[You add: why these two won out of the twenty-five, and what each tier signals
-to the customer who carries it.]
+PLACEHOLDER · Standard won because it still read as Renmoney from across a
+counter, and the art held up at card size where busier directions turned to
+noise. Onyx went the other way, mostly black with the art pulled back to the
+foil, so the customer carrying it has something that looks earned rather than
+issued. [You edit: the real reasons. This is a plausible stand-in, not a
+record.]
 
 NOTE · Card tags are my picks (CHANGED for the redesigned ID flow, NEW for the
 card work). The EXAMPLE lines are Claude's drafts from this file, for you to
@@ -233,11 +237,15 @@ complaint rates by cohort, which I didn't have and didn't think to ask for.
 
 ## Close
 
-GAP · Scope sentence: what fraction of the Renmoney work this page shows.
+PLACEHOLDER · This page covers the consumer app redesign and the card work, most
+of what I led at Renmoney. [You edit: what else sits outside this page.]
 
 ## Credits
 
-GAP · Grouped Role → Name, me first.
+PLACEHOLDER · Lead Product Designer · Early Attoh
+Product Designers · [Name], [Name]
+Engineering · [Name]
+Product · [Name]
 Names are allowed here; the README makes credits the one exception.
 
 ---

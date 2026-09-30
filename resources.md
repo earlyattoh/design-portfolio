@@ -91,6 +91,42 @@ prototypes and experiments, not on case study pages.
 
 ---
 
+## Part 3 · Component libraries (candidates)
+
+Added 2026-09-30. Copy-in React components, mostly Tailwind and Motion. In
+Framer they get ported into code components rather than installed, so check
+each one's licence before porting.
+
+**spell.sh** — https://spell.sh/docs/components
+Text and small-detail effects. Reach for it for the home intro: slide-up text,
+blur reveal, words stagger, and the signature draw. Also has a Spotify card,
+considered for the Playlists page.
+
+**Magic UI** — https://magicui.design/
+Large shadcn-style set of animated components and backgrounds. Reach for it
+when you need a known pattern (marquee, number ticker, dock) done well rather
+than invented.
+
+**Cult UI** — https://www.cult-ui.com/docs
+shadcn-style components with more character than the defaults. Reach for it
+for one-off interactive pieces on personal pages, not case studies.
+
+**useLayouts** — https://uselayouts.com/
+Free animated React layout components. Reach for it when a section needs a
+layout transition rather than a single element effect.
+
+**Nexvyn UI** — https://ui.nexvyn.dev/
+Component showcase. Unverified; browse before relying on it.
+
+**Bencho** — https://bencho.dev/
+Interactive UI blocks. Reach for it for prototype and experiment pages.
+
+**AI SDK Agents** — https://www.aisdkagents.com/
+Agent UI patterns and templates built on the Vercel AI SDK. Reach for it if
+the site ever gets an "ask Claude about my work" feature. Not for Framer.
+
+---
+
 ## Rule
 
 A skill or library earns a place here once it has been used on something real.

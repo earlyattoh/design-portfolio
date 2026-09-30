@@ -142,6 +142,24 @@ Not currently represented in the portfolio.
 
 ---
 
+## Co-creation Hub (CcHUB), Lagos
+**UX Designer, then Lead UX Designer**
+Nov 2016 – Sep 2018
+
+From LinkedIn: UX Designer from Nov 2016, Lead UX Designer Feb 2018 – Sep 2018.
+Projects listed there: GOGA (GoLab Goes Africa), FbStart Accelerator at NG_HUB,
+Safe Online.
+
+- Led cross-functional collaboration on the product experience.
+- Evolved the design critique and review practice.
+- Mentored designers and helped recruit to the product design team.
+
+Note: LinkedIn shows the UX Designer role as Nov 2016 – Sep 2018, overlapping
+the Lead role. Fix it there to end Feb 2018.
+No metrics held. No exportable UI assets currently held.
+
+---
+
 ## Education
 
 Covenant University, B.Sc. Management Information Systems, 2016.
