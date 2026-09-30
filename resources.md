@@ -59,9 +59,24 @@ look. Unverified.
 
 ### Unverified
 
-**libraries.dev/skill** and **transitions.dev/skill.html** — Skill-format URLs
-outside the skills.sh registry, so no audit trail. Read the skill body before
-installing either. Currently unknown what they cover.
+**transitions.dev** — https://transitions.dev/library.html
+Checked 2026-09-30. Forty-odd essential web app transitions in CSS and React:
+card resize, number pop-in, text state swap with blur, origin-aware dropdown,
+modal and panel reveal, icon swap, success check, card stack hover, error
+shake, skeleton to content, tooltip and toast. Free core set plus a paid Pro
+tier, and a skill (transitions.dev/skill.html) so an agent can pull the
+implementations. Reach for it whenever a state change snaps and you want the
+standard, tasteful version rather than inventing one. Still read the skill
+body before installing, since it's outside the skills.sh registry.
+
+**libraries.dev** — https://libraries.dev/introduction
+Checked 2026-09-30. Seven npm-installed React effect libraries by Jakub
+Antalik: border beam, thinking orbs, gooey, voice, bot avatars, metal and
+image. Each wraps an existing element, runs on the GPU and pauses off screen,
+with playgrounds to tune the props. Free with a Pro tier. Aimed at AI agent
+interfaces. Reach for it if the site gets an "ask about my work" feature, or
+for one metal or gooey moment; the skill URL (libraries.dev/skill) is outside
+the registry, so read it before installing.
 
 ---
 
