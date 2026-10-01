@@ -175,6 +175,33 @@ stranded.
 
 ---
 
+## Position: a disciplined system, an undisciplined life
+
+Decided 2026-10-01, from outside feedback on the person-first build.
+
+The underlying system is disciplined. The life inside it isn't. That is the
+design position, and it's more interesting than "beautiful minimalist
+portfolio".
+
+- Don't make every page equally designed. Career can be rigorous; photos can
+  be a bit chaotic; Things can have mismatched image ratios; Notes can be
+  mostly text; Playlists can behave its own way; the visitor card can feel like
+  an artefact from another system.
+- Not everything needs a section heading. Things that explain themselves (the
+  letter, the scraps, places) sit on the page unlabelled, so they're found
+  rather than announced.
+- Specific over explanatory. "14 people. I planned for 10." beats saying I
+  like hosting.
+- Keep the visitor card, and don't add more mechanics around it. Its charm is
+  that it's slightly unnecessary.
+- The architecture is largely done. The next effort goes into the stuff inside
+  it: deepen 6 to 10 real Things (photos, tiny stories, menus, invitations,
+  audio) rather than adding sections.
+
+Home runs: intro, Right now, Career, Things, Notes, Lately, then the visitor
+card in the footer. Things should hold its own visually against Career, since
+the point is that the job isn't the whole person.
+
 ## Motion
 
 Decided 2026-09-30: the site has moved past the near-zero motion budget. Motion
