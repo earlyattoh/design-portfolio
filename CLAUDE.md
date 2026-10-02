@@ -17,5 +17,10 @@ The rules for this project live in `README.md`. Read it first, every session.
 ## Where changes go
 
 - Git holds the content (markdown). Commit before every agent session.
-- Framer holds the canvas. Agent changes land on a Framer branch for review. Don't mirror Framer into git.
+- Framer holds the canvas. Don't mirror Framer into git.
+- The Framer project is vNBgBsE7Z7EriDXw20ID, published at https://earlyattoh.framer.ai/
+  (earlyattoh.com once the domain is renewed). Branching isn't available on the
+  plan, so agent edits go straight into this project. It's the live site: never
+  publish without asking first.
+- The old project (brZ87RChFRSAvJLOKD4u) is an archive. Don't edit it.
 - `assets/` is gitignored. Keep a local backup instead.
