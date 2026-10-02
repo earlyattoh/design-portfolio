@@ -555,6 +555,9 @@
     return { el: el, ranges: ranges };
   });
 
+  // Playback speed: 1 plays at the designed pace. Raised 2026-10-02 because
+  // the loops felt slow on the page.
+  var SPEED = 1.4;
   var scene = 0, t = 0, beat = -1;
   var MAX_LOOPS = 2, loops = 0, finished = false;   // plays twice, then rests on the final frame
   var reduce = mq.matches;
@@ -644,7 +647,7 @@
     var dt = Math.min(100, ts - last);
     last = ts;
     if (running()) {
-      var nt = t + dt;
+      var nt = t + dt * SPEED;
       if (nt >= SCENES[scene].dur) {
         beat = -1;
         if (scene === SCENES.length - 1 && ++loops >= MAX_LOOPS) {

@@ -50,7 +50,7 @@
     --accent-line: rgba(0, 123, 99, 0.45);
     --ease: cubic-bezier(.65, 0, .35, 1);
     --ease-out: cubic-bezier(.22, 1, .36, 1);
-    --move: 900ms;
+    --move: 650ms;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
@@ -846,6 +846,9 @@
 
   // Clock and playback
   var rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Playback speed: 1 plays at the designed pace. Raised 2026-10-02 because
+  // the loops felt slow on the page.
+  var SPEED = 1.4;
   var t = 0, playing = false, last = 0, raf = 0, loops = 0, finished = false, userPaused = false,
       inView = false, atCompose = false, fadeTimer = 0;
 
@@ -858,7 +861,7 @@
   function tick(now) {
     if (!playing) return;
     var dt = Math.min(64, now - last); last = now;
-    t += dt;
+    t += dt * SPEED;
     if (loops === MAX_LOOPS - 1 && t >= HOLD) {
       t = HOLD; finished = true; render(false); sync(); return;
     }
