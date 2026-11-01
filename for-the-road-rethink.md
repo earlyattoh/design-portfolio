@@ -208,6 +208,31 @@ Ported into `ForTheRoad.tsx` in Framer, not published:
    PNG in the case. The footer card also tilts about twice as far, follows the
    pointer faster and has a stronger glare, to match the prototype.
 
-Not yet ported: the PNG with foil and stars, and the other three
+6. Stage 6: a slow idle sway on the footer card, the foil band, frame and stars
+   painted into the saved PNG, and calmer controls: one sentence, a name field,
+   two chips (Add photo, Case), then Take it home and Copy. The full privacy
+   wording now lives in the camera dialog, where the consent happens.
+
+Published to production 2026-11-01 (Framer version 08d65e86d) after stage 6.
+
+Not yet ported: the other three
 gifts as objects. A local copy of the current code is in
-`assets/framer-code-backup/ForTheRoad.stage5.tsx`.
+`assets/framer-code-backup/ForTheRoad.stage6.tsx`.
+
+## Phase 2 brief (started 2026-11-01)
+
+Principle from the review of the footer after stage 5: every gift needs one
+obvious action and at most two small options. The card had a heading, a
+paragraph, a button, a checkbox and two more buttons stacked in a column, which
+read as a settings panel. Stage 6 fixed that for the card. Phase 2 keeps to it.
+
+| Gift | Object | One action | Options |
+|---|---|---|---|
+| Wallpaper | A sticker and collage sheet: the mark, stamps, cutouts and tape on a field in the visitor's ink | Take it home | Desktop or phone, light or dark |
+| Note | A scrapbook card taped to a surface, handwritten feel, no new typeface | Copy or take it home | None |
+| Recipe | An embossed ticket with a perforated stub | Take it home | None |
+
+All three come out of the same sealed pack as the card (see "Other gifts"
+above), so "another" opens a new pack and the gift inside can be any of the four.
+Build each in the prototype first, then port. Start with the wallpaper, since it
+is the one that reads weakest today.
