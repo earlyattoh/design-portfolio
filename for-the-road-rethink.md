@@ -236,3 +236,24 @@ All three come out of the same sealed pack as the card (see "Other gifts"
 above), so "another" opens a new pack and the gift inside can be any of the four.
 Build each in the prototype first, then port. Start with the wallpaper, since it
 is the one that reads weakest today.
+
+### Wallpaper prototype (2026-11-01)
+
+`site/for-the-road/wallpaper.html`, standalone, run from the same localhost
+server. A sticker and collage sheet on a kraft-textured field in the visitor's
+ink: a die-cut hero sticker with the dithered mark, a perforated stamp strip
+(C N P T A), a round seal sticker (LOS and LON), a ticket, a barcode label and a
+torn scrap, laid down with a shadow and held with tape. One action (Take it
+home), two options (Desktop or Phone, Light or Dark), plus "Another".
+
+Two ChatGPT renders, texture only, made 2026-11-01 and converted to JPEG in
+`site/for-the-road/textures/`:
+
+| File | Size | Prompt used |
+|---|---|---|
+| `tape.jpg` | 1024 x 683 | "A studio photograph of one strip of translucent beige masking tape lying perfectly horizontal and flat, slightly wrinkled, with torn zigzag ends, fine paper fibres visible through it, soft gloss highlights along the edges, no text, no other objects, on a pure flat white background, even lighting, no shadow. Landscape, 1536 by 1024." Multiplied over the corners of the stickers. |
+| `kraft.jpg` | 1024 x 1024 | "A seamless tileable texture of natural kraft paper, warm brown, visible long fibres and tiny flecks, very low contrast, flat even lighting, no shadows, no creases, no text, no objects, no borders. Square, 1536 by 1536." Multiplied over the field in light, soft-light in dark. |
+
+Not ported to Framer yet. Port plan: replace `wallpaper()` in `ForTheRoad.tsx`,
+embed shrunken copies of both textures as data URIs (about 20 KB each), and
+reuse `renderDitheredMark` for the mark.

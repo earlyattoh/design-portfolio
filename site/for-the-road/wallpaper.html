@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For the road, wallpaper prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<!--
+  Phase 2, the wallpaper. Standalone, nothing here touches the live Framer site.
+  A sticker and collage sheet: die-cut stickers, a perforated stamp strip, a ticket,
+  a barcode label, all taped down on a kraft-textured field in the visitor's ink.
+  Textures (tape.jpg, kraft.jpg) came from ChatGPT on 2026-11-01 and are texture only.
+  One action (Take it home), two options (Desktop or Phone, Light or Dark).
+  Run: python3 -m http.server 8077 -d site/for-the-road, then open /wallpaper.html
+  Demo hooks: ?seed=123&size=phone&dark=1
+-->
+<style>
+  :root { color-scheme: light dark; --bg: #f4f2ee; --fg: #151515; --muted: #6b6860; --line: #d8d4cc; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121212; --fg: #f1efe9; --muted: #a09c92; --line: #2c2a27; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; font-weight: 600; letter-spacing: -.01em; }
+  p.sub { color: var(--muted); margin: 0 0 20px; }
+  .stage { display: grid; place-items: center; padding: 24px; border: 1px solid var(--line); border-radius: 16px; min-height: 420px; }
+  canvas { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 18px 40px rgb(0 0 0 / .22); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  button { font: inherit; cursor: pointer; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+  .seg button { background: none; border: 0; border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--line); color: var(--fg); }
+  .go { background: none; color: var(--fg); border: 1px solid var(--fg); border-radius: 999px; padding: 6px 15px; font-size: 14px; }
+  .go:hover { background: var(--fg); color: var(--bg); }
+  .ghost { background: none; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 15px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>A wallpaper for the road</h1>
+  <p class="sub">A sheet of stickers and scraps, made for this visit. Phase 2 prototype.</p>
+  <div class="stage"><canvas id="cv" aria-label="Your wallpaper"></canvas></div>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Size"><button id="sz-desktop" aria-pressed="true">Desktop</button><button id="sz-phone" aria-pressed="false">Phone</button></div>
+    <div class="seg" role="group" aria-label="Theme"><button id="th-light" aria-pressed="true">Light</button><button id="th-dark" aria-pressed="false">Dark</button></div>
+    <button class="go" id="save">Take it home</button>
+    <button class="ghost" id="again">Another</button>
+  </div>
+</main>
+<script>
+(() => {
+  const Q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const S = { seed: +Q.get("seed") || (Math.random() * 4294967295) >>> 0, size: Q.get("size") === "phone" ? "phone" : "desktop", dark: Q.get("dark") === "1" };
+  const SIZES = { desktop: [2880, 1800], phone: [1290, 2796] };
+  const TEX = {};
+  ["tape", "kraft"].forEach((n) => { const im = new Image(); im.onload = () => { TEX[n] = im; render(); }; im.src = `textures/${n}.jpg`; });
+
+  // ---- dithered mark in the visitor's ink (same idea as the card art) ----
+  function markBits(g) {
+    const cv = document.createElement("canvas"); cv.width = g; cv.height = g; const c = cv.getContext("2d");
+    const gr = c.createRadialGradient(g / 2, g * 0.5, g * 0.05, g / 2, g / 2, g * 0.75); gr.addColorStop(0, "#777"); gr.addColorStop(0.55, "#b0b0b0"); gr.addColorStop(1, "#eee"); c.fillStyle = gr; c.fillRect(0, 0, g, g);
+    c.fillStyle = "#000"; c.font = `800 ${g * 0.5}px Inter, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("ea", g / 2, g * 0.62);
+    c.strokeStyle = "#000"; c.lineWidth = g * 0.045; c.lineCap = "round"; const cx = g / 2, cy = g * 0.2, s = g * 0.24; c.beginPath(); c.moveTo(cx, cy - s * 0.55); c.lineTo(cx, cy + s * 0.55); c.moveTo(cx - s * 0.32, cy - s * 0.2); c.lineTo(cx + s * 0.32, cy - s * 0.2); c.moveTo(cx - s * 0.22, cy + s * 0.12); c.lineTo(cx + s * 0.22, cy + s * 0.12); c.stroke();
+    const d = c.getImageData(0, 0, g, g).data, e = new Float32Array(g * g); for (let i = 0; i < e.length; i++) e[i] = 1 - d[i * 4] / 255;
+    const out = new Uint8Array(g * g), put = (x, y, v) => { if (x >= 0 && x < g && y < g) e[y * g + x] += v; };
+    for (let y = 0; y < g; y++) for (let x = 0; x < g; x++) { const i = y * g + x, o = e[i], n = o > 0.5 ? 1 : 0; out[i] = n; const er = (o - n) / 8; put(x + 1, y, er); put(x + 2, y, er); put(x - 1, y + 1, er); put(x, y + 1, er); put(x + 1, y + 1, er); put(x, y + 2, er); }
+    return out;
+  }
+  const BITS = markBits(96);
+  function drawMark(c, x, y, size, ink) { const g = 96, d = size / g; c.fillStyle = ink; for (let j = 0, i = 0; j < g; j++) for (let k = 0; k < g; k++, i++) if (BITS[i]) c.fillRect(x + k * d, y + j * d, d * 0.94, d * 0.94); }
+
+  // ---- stickers: each is drawn on its own canvas, then laid on the sheet with a shadow ----
+  const PAPER = "#FFFDF5";
+  const off = (w, h) => { const c = document.createElement("canvas"); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+  const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+  function gloss(c, w, h) { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "rgb(255 255 255 / .38)"); g.addColorStop(0.3, "rgb(255 255 255 / 0)"); g.addColorStop(0.62, "rgb(255 255 255 / 0)"); g.addColorStop(0.8, "rgb(255 255 255 / .16)"); g.addColorStop(1, "rgb(255 255 255 / 0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+
+  function heroSticker(s, ink) { // die-cut rounded square, white border, dithered mark
+    const c = off(s, s), x = c.getContext("2d"), b = s * 0.05;
+    rr(x, 0, 0, s, s, s * 0.2); x.fillStyle = "#fff"; x.fill();
+    rr(x, b, b, s - 2 * b, s - 2 * b, s * 0.16); x.fillStyle = PAPER; x.fill();
+    x.save(); rr(x, b, b, s - 2 * b, s - 2 * b, s * 0.16); x.clip(); drawMark(x, s * 0.12, s * 0.12, s * 0.76, ink); gloss(x, s, s); x.restore();
+    return c;
+  }
+  function sealSticker(s, ink, ink2) {
+    const c = off(s, s), x = c.getContext("2d"), r = s / 2;
+    x.beginPath(); x.arc(r, r, r, 0, 7); x.fillStyle = "#fff"; x.fill();
+    x.beginPath(); x.arc(r, r, r * 0.93, 0, 7); x.fillStyle = PAPER; x.fill();
+    x.strokeStyle = ink; x.lineWidth = s * 0.012; x.beginPath(); x.arc(r, r, r * 0.84, 0, 7); x.stroke(); x.beginPath(); x.arc(r, r, r * 0.58, 0, 7); x.stroke();
+    x.fillStyle = ink; x.font = `700 ${s * 0.085}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
+    const txt = "FOR THE ROAD • EARLY ATTOH • LOS • LON • ", step = (Math.PI * 2) / txt.length;
+    for (let i = 0; i < txt.length; i++) { const a = -Math.PI / 2 + i * step; x.save(); x.translate(r + Math.cos(a) * r * 0.71, r + Math.sin(a) * r * 0.71); x.rotate(a + Math.PI / 2); x.fillText(txt[i], 0, 0); x.restore(); }
+    x.strokeStyle = ink2; x.lineWidth = s * 0.03; x.lineCap = "round"; const cx = r, cy = r - s * 0.07, k = s * 0.2; x.beginPath(); x.moveTo(cx, cy - k * 0.55); x.lineTo(cx, cy + k * 0.55); x.moveTo(cx - k * 0.32, cy - k * 0.2); x.lineTo(cx + k * 0.32, cy - k * 0.2); x.moveTo(cx - k * 0.22, cy + k * 0.12); x.lineTo(cx + k * 0.22, cy + k * 0.12); x.stroke();
+    x.fillStyle = ink; x.font = `800 ${s * 0.17}px Inter, sans-serif`; x.fillText("ea", r, r + s * 0.12);
+    gloss(x, s, s); x.globalCompositeOperation = "destination-in"; x.fillStyle = "#000"; x.beginPath(); x.arc(r, r, r, 0, 7); x.fill();
+    return c;
+  }
+  function stampStrip(s, ink) { // five perforated postage stamps for the five sections
+    const n = 5, sw = s * 0.22, sh = s * 0.3, gap = 0, W = sw * n, H = sh, c = off(W, H), x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+    const letters = ["C", "N", "P", "T", "A"];
+    for (let i = 0; i < n; i++) { const px = i * sw; x.fillStyle = PAPER; x.fillRect(px + sw * 0.07, H * 0.08, sw * 0.86, H * 0.84); x.strokeStyle = ink; x.lineWidth = s * 0.006; x.strokeRect(px + sw * 0.13, H * 0.15, sw * 0.74, H * 0.7); x.fillStyle = ink; x.font = `800 ${sw * 0.5}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(letters[i], px + sw / 2, H * 0.5); x.font = `500 ${sw * 0.11}px "JetBrains Mono", monospace`; x.fillText("EA", px + sw / 2, H * 0.78); }
+    x.globalCompositeOperation = "destination-out"; const rad = sw * 0.06; // perforations
+    for (let i = 0; i <= n * 6; i++) { const px = (i / (n * 6)) * W; [0, H].forEach((py) => { x.beginPath(); x.arc(px, py, rad, 0, 7); x.fill(); }); }
+    for (let j = 0; j <= 8; j++) { const py = (j / 8) * H; [0, W].forEach((px) => { x.beginPath(); x.arc(px, py, rad, 0, 7); x.fill(); }); }
+    for (let i = 1; i < n; i++) for (let j = 0; j <= 8; j++) { x.beginPath(); x.arc(i * sw, (j / 8) * H, rad * 0.8, 0, 7); x.fill(); }
+    x.globalCompositeOperation = "source-over"; gloss(x, W, H);
+    return c;
+  }
+  function ticket(s, ink) {
+    const W = s * 1.15, H = s * 0.46, c = off(W, H), x = c.getContext("2d");
+    rr(x, 0, 0, W, H, s * 0.03); x.fillStyle = PAPER; x.fill();
+    x.fillStyle = ink; x.fillRect(0, 0, W * 0.025, H);
+    x.textBaseline = "alphabetic"; x.textAlign = "left"; x.fillStyle = ink; x.font = `800 ${H * 0.2}px Inter, sans-serif`; x.fillText("ADMIT ONE", W * 0.07, H * 0.34);
+    x.fillStyle = "#222"; x.font = `700 ${H * 0.13}px "JetBrains Mono", monospace`; x.fillText("VISITOR COPY", W * 0.07, H * 0.55); x.font = `500 ${H * 0.115}px "JetBrains Mono", monospace`; x.fillText("LOS  →  LON", W * 0.07, H * 0.78);
+    x.strokeStyle = "rgb(0 0 0 / .35)"; x.lineWidth = H * 0.012; x.setLineDash([H * 0.04, H * 0.035]); x.beginPath(); x.moveTo(W * 0.74, H * 0.08); x.lineTo(W * 0.74, H * 0.92); x.stroke(); x.setLineDash([]);
+    x.save(); x.translate(W * 0.87, H * 0.5); x.rotate(-Math.PI / 2); x.fillStyle = ink; x.font = `800 ${H * 0.17}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("EA", 0, 0); x.restore();
+    x.globalCompositeOperation = "destination-out"; [0, H].forEach((py) => { x.beginPath(); x.arc(W * 0.74, py, H * 0.07, 0, 7); x.fill(); }); [0, W].forEach((px) => { x.beginPath(); x.arc(px, H / 2, H * 0.1, 0, 7); x.fill(); });
+    x.globalCompositeOperation = "source-over"; gloss(x, W, H);
+    return c;
+  }
+  function barcodeLabel(s, ink, rnd) {
+    const W = s * 0.8, H = s * 0.34, c = off(W, H), x = c.getContext("2d");
+    rr(x, 0, 0, W, H, s * 0.02); x.fillStyle = "#fff"; x.fill();
+    x.fillStyle = ink; x.font = `800 ${H * 0.16}px Inter, sans-serif`; x.textAlign = "left"; x.textBaseline = "alphabetic"; x.fillText("EARLY ATTOH", W * 0.07, H * 0.26);
+    x.font = `500 ${H * 0.09}px "JetBrains Mono", monospace`; x.fillStyle = "#444"; x.fillText("VISITOR COPY", W * 0.07, H * 0.4);
+    let bx = W * 0.07; x.fillStyle = "#111"; while (bx < W * 0.93) { const bw = W * (0.004 + rnd() * 0.012); x.fillRect(bx, H * 0.5, bw, H * 0.38); bx += bw + W * (0.004 + rnd() * 0.01); }
+    gloss(x, W, H); return c;
+  }
+  function paperScrap(s, ink) { // a torn scrap carrying a big dithered mark
+    const W = s * 0.9, H = s * 1.05, c = off(W, H), x = c.getContext("2d"), r = mulberry32(5);
+    x.beginPath(); x.moveTo(0, 0); for (let i = 1; i <= 24; i++) x.lineTo((i / 24) * W, r() * s * 0.012); for (let j = 1; j <= 24; j++) x.lineTo(W - r() * s * 0.012, (j / 24) * H); for (let i = 23; i >= 0; i--) x.lineTo((i / 24) * W, H - r() * s * 0.025); for (let j = 23; j >= 0; j--) x.lineTo(r() * s * 0.012, (j / 24) * H); x.closePath(); x.fillStyle = PAPER; x.fill();
+    x.save(); x.clip(); drawMark(x, W * 0.1, H * 0.08, W * 0.8, ink); x.fillStyle = ink; x.font = `700 ${W * 0.07}px "JetBrains Mono", monospace`; x.textAlign = "left"; x.fillText("WAS HERE", W * 0.1, H * 0.93); x.restore(); gloss(x, W, H);
+    return c;
+  }
+
+  // ---- tape: the render is multiplied over the corner of whatever it holds down ----
+  function tape(ctx, x, y, w, rot) {
+    const t = TEX.tape; if (!t) return;
+    const sx = 20, sy = 250, sw = 984, sh = 195, h = w * (sh / sw);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 0.92; ctx.shadowColor = "rgb(0 0 0 / .25)"; ctx.shadowBlur = w * 0.02; ctx.shadowOffsetY = w * 0.008;
+    ctx.drawImage(t, sx, sy, sw, sh, -w / 2, -h / 2, w, h); ctx.restore();
+  }
+  function lay(ctx, img, x, y, rot, W, withTape, rnd) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.shadowColor = "rgb(0 0 0 / .32)"; ctx.shadowBlur = W * 0.014; ctx.shadowOffsetY = W * 0.007; ctx.shadowOffsetX = W * 0.002; ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
+    if (withTape) { const tw = img.width * 0.34, a = rnd() < 0.5 ? -1 : 1; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); tape(ctx, a * img.width * 0.36 * (a > 0 ? 1 : 1), -img.height * 0.46, tw, -a * 0.55 + (rnd() - 0.5) * 0.2); ctx.restore(); }
+  }
+
+  // ---- the sheet ----
+  const hue = () => (S.seed >>> 5) % 360;
+  function render() {
+    const [W, H] = SIZES[S.size], cv = $("#cv"), ctx = cv.getContext("2d"), h = hue(), rnd = mulberry32(S.seed ^ 0x51ed);
+    cv.width = W; cv.height = H;
+    const ink = `hsl(${h} 70% ${S.dark ? 36 : 32}%)`, ink2 = `hsl(${(h + 40) % 360} 70% 34%)`;
+    ctx.fillStyle = S.dark ? `hsl(${h} 22% 11%)` : `hsl(${h} 32% 82%)`; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.05, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, S.dark ? `hsl(${h} 22% 17%)` : `hsl(${h} 36% 88%)`); g.addColorStop(1, S.dark ? `hsl(${h} 24% 7%)` : `hsl(${h} 30% 74%)`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (TEX.kraft) { ctx.save(); ctx.globalCompositeOperation = S.dark ? "soft-light" : "multiply"; ctx.globalAlpha = S.dark ? 0.5 : 0.42; const p = ctx.createPattern(TEX.kraft, "repeat"), k = (W / 1500); ctx.scale(k, k); ctx.fillStyle = p; ctx.fillRect(0, 0, W / k, H / k); ctx.restore(); }
+    const u = Math.min(W, H);
+    const slots = S.size === "desktop"
+      ? [[0.5, 0.52, 0.5, -0.04], [0.25, 0.25, 0.3, -0.1], [0.78, 0.22, 0.32, 0.08], [0.2, 0.78, 0.28, 0.06], [0.78, 0.78, 0.28, -0.05], [0.93, 0.5, 0.22, 0.1]]
+      : [[0.5, 0.44, 0.62, 0.04], [0.5, 0.14, 0.46, -0.06], [0.72, 0.73, 0.32, 0.1], [0.3, 0.74, 0.42, -0.05], [0.3, 0.9, 0.24, 0.04], [0.7, 0.9, 0.22, -0.06]];
+    const kinds = [
+      (s) => stampStrip(s * 1.5, ink), (s) => sealSticker(s, ink, ink2), (s) => ticket(s * 1.5, ink), (s) => barcodeLabel(s * 1.5, ink, rnd), (s) => paperScrap(s, ink),
+    ];
+    const order = kinds.map((_, i) => i).sort(() => rnd() - 0.5);
+    // hero first, so smaller pieces overlap it
+    const items = [{ img: heroSticker(u * slots[0][2], ink), slot: slots[0], tape: true }];
+    slots.slice(1).forEach((sl, i) => items.push({ img: kinds[order[i % kinds.length]](u * sl[2]), slot: sl, tape: order[i % kinds.length] >= 2 }));
+    items.forEach((it) => lay(ctx, it.img, it.slot[0] * W, it.slot[1] * H, it.slot[3] + (rnd() - 0.5) * 0.06, W, it.tape, rnd));
+    fit();
+  }
+  function fit() { const cv = $("#cv"); cv.style.width = S.size === "desktop" ? "100%" : "min(100%, 320px)"; }
+
+  const pressed = () => { ["desktop", "phone"].forEach((k) => $(`#sz-${k}`).setAttribute("aria-pressed", S.size === k)); $("#th-light").setAttribute("aria-pressed", !S.dark); $("#th-dark").setAttribute("aria-pressed", S.dark); };
+  $("#sz-desktop").onclick = () => { S.size = "desktop"; pressed(); render(); }; $("#sz-phone").onclick = () => { S.size = "phone"; pressed(); render(); };
+  $("#th-light").onclick = () => { S.dark = false; pressed(); render(); }; $("#th-dark").onclick = () => { S.dark = true; pressed(); render(); };
+  $("#again").onclick = () => { S.seed = (Math.random() * 4294967295) >>> 0; render(); };
+  $("#save").onclick = () => { $("#cv").toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `early-attoh-sheet-${S.size}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, "image/png"); };
+  pressed(); document.fonts && document.fonts.ready.then(render); render();
+})();
+</script>
+</body>
+</html>
