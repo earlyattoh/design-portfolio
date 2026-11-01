@@ -196,6 +196,13 @@ Ported into `ForTheRoad.tsx` in Framer, not published:
    press "Open it". The opened state is kept per card in `sessionStorage`
    (`ea-ftr-open`), and "another" seals a new card. Other gifts are unchanged.
 
-Not yet ported: the portrait, the case, the PNG with foil, and the other three
+4. Stage 4: the optional portrait. "Add your photo" opens a dialog (camera on
+   an explicit tap, "Choose a photo" as the fallback). The photo becomes a
+   120 x 96 tone map in memory, dithered in the visitor's ink on the card.
+   Portrait holo gets the strongest foil and the Treasury seal. Nothing is
+   stored or sent. The Treasury ring text uses LOS and LON with "FOR THE ROAD"
+   rather than the earlyattoh.com domain, which isn't live yet.
+
+Not yet ported: the case, the PNG with foil and stars, and the other three
 gifts as objects. A local copy of the current code is in
-`assets/framer-code-backup/ForTheRoad.stage3.tsx`.
+`assets/framer-code-backup/ForTheRoad.stage4.tsx`.
