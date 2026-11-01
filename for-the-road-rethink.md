@@ -237,23 +237,38 @@ above), so "another" opens a new pack and the gift inside can be any of the four
 Build each in the prototype first, then port. Start with the wallpaper, since it
 is the one that reads weakest today.
 
-### Wallpaper prototype (2026-11-01)
+### Wallpaper prototype (2026-11-01, second pass)
 
 `site/for-the-road/wallpaper.html`, standalone, run from the same localhost
-server. A sticker and collage sheet on a kraft-textured field in the visitor's
-ink: a die-cut hero sticker with the dithered mark, a perforated stamp strip
-(C N P T A), a round seal sticker (LOS and LON), a ticket, a barcode label and a
-torn scrap, laid down with a shadow and held with tape. One action (Take it
-home), two options (Desktop or Phone, Light or Dark), plus "Another".
+server. The first pass (kraft paper, tape, stamps, barcode) was rejected: "not sure
+i like them". Direction after feedback: decal stickers or enamel pins, more
+colour. References on Cosmos ("enamel pin collection", "vinyl sticker sheet
+retro"): flat saturated enamel inside a thin metal line, hard gloss, travel
+objects, white die-cut borders on vinyl.
+
+The sheet is now a coloured canvas fabric with a running-stitch border, holding
+- enamel pins in gold line: a round hero pin (gold ring text and the dithered
+  mark on navy), a plane, a suitcase, a sunburst;
+- die-cut vinyl decals with a white offset border: a seal, an "ADMIT ONE" ticket
+  (LOS to LON), a "WAS HERE" pill, and small sparkles.
+
+Each visit gets its own palette from the seed (ground hue plus five hues kept
+away from it). Everything is drawn in code, no names or numbers are invented. One
+action (Take it home), two options (Desktop or Phone, Light or Dark), plus
+"Another".
 
 Two ChatGPT renders, texture only, made 2026-11-01 and converted to JPEG in
 `site/for-the-road/textures/`:
 
 | File | Size | Prompt used |
 |---|---|---|
-| `tape.jpg` | 1024 x 683 | "A studio photograph of one strip of translucent beige masking tape lying perfectly horizontal and flat, slightly wrinkled, with torn zigzag ends, fine paper fibres visible through it, soft gloss highlights along the edges, no text, no other objects, on a pure flat white background, even lighting, no shadow. Landscape, 1536 by 1024." Multiplied over the corners of the stickers. |
-| `kraft.jpg` | 1024 x 1024 | "A seamless tileable texture of natural kraft paper, warm brown, visible long fibres and tiny flecks, very low contrast, flat even lighting, no shadows, no creases, no text, no objects, no borders. Square, 1536 by 1536." Multiplied over the field in light, soft-light in dark. |
+| `canvas.jpg` | 1024 x 1024 | "Create an image: a seamless top-down photographic texture of plain woven cotton canvas fabric, evenly lit, flat, no shadows, no seams, no objects, no text, neutral light grey, visible fine weave and tiny fibres, square tile, macro photo." Multiplied over the tinted ground in light, soft-light in dark. |
+| `gold.jpg` | 512 x 512 | "Now create another image: a seamless top-down macro photo texture of brushed polished gold metal, evenly lit, horizontal fine brushing lines, soft subtle gradient sheen, no objects, no text, no seams, square tile." Used as a pattern for the pin rims, ring text and mark dots. |
+
+`tape.jpg` and `kraft.jpg` are left in the folder from the first pass and are no
+longer used.
 
 Not ported to Framer yet. Port plan: replace `wallpaper()` in `ForTheRoad.tsx`,
-embed shrunken copies of both textures as data URIs (about 20 KB each), and
-reuse `renderDitheredMark` for the mark.
+embed shrunken copies of the two textures as data URIs (gold about 15 KB, canvas
+about 40 KB at 512 px), port the drawing functions as they are, and reuse
+`renderDitheredMark` for the mark.

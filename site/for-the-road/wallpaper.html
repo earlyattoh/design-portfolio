@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <!--
   Phase 2, the wallpaper. Standalone, nothing here touches the live Framer site.
-  A sticker and collage sheet: die-cut stickers, a perforated stamp strip, a ticket,
-  a barcode label, all taped down on a kraft-textured field in the visitor's ink.
-  Textures (tape.jpg, kraft.jpg) came from ChatGPT on 2026-11-01 and are texture only.
+  A sheet of enamel pins and die-cut vinyl decals on a coloured canvas fabric. Each
+  visit gets its own palette. Textures (canvas.jpg, gold.jpg) came from ChatGPT on
+  2026-11-01 and are texture only; every object is drawn in code.
   One action (Take it home), two options (Desktop or Phone, Light or Dark).
   Run: python3 -m http.server 8077 -d site/for-the-road, then open /wallpaper.html
   Demo hooks: ?seed=123&size=phone&dark=1
@@ -39,7 +39,7 @@
 <body>
 <main>
   <h1>A wallpaper for the road</h1>
-  <p class="sub">A sheet of stickers and scraps, made for this visit. Phase 2 prototype.</p>
+  <p class="sub">Enamel pins and vinyl decals, made for this visit. Phase 2 prototype.</p>
   <div class="stage"><canvas id="cv" aria-label="Your wallpaper"></canvas></div>
   <div class="row">
     <div class="seg" role="group" aria-label="Size"><button id="sz-desktop" aria-pressed="true">Desktop</button><button id="sz-phone" aria-pressed="false">Phone</button></div>
@@ -55,8 +55,8 @@
   const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const S = { seed: +Q.get("seed") || (Math.random() * 4294967295) >>> 0, size: Q.get("size") === "phone" ? "phone" : "desktop", dark: Q.get("dark") === "1" };
   const SIZES = { desktop: [2880, 1800], phone: [1290, 2796] };
-  const TEX = {};
-  ["tape", "kraft"].forEach((n) => { const im = new Image(); im.onload = () => { TEX[n] = im; render(); }; im.src = `textures/${n}.jpg`; });
+  const TEX = {}; let GOLD = null; const gold = () => GOLD || "#c9a227";
+  ["canvas", "gold"].forEach((n) => { const im = new Image(); im.onload = () => { TEX[n] = im; if (n === "gold") GOLD = document.createElement("canvas").getContext("2d").createPattern(im, "repeat"); render(); }; im.src = `textures/${n}.jpg`; });
 
   // ---- dithered mark in the visitor's ink (same idea as the card art) ----
   function markBits(g) {
@@ -72,104 +72,133 @@
   const BITS = markBits(96);
   function drawMark(c, x, y, size, ink) { const g = 96, d = size / g; c.fillStyle = ink; for (let j = 0, i = 0; j < g; j++) for (let k = 0; k < g; k++, i++) if (BITS[i]) c.fillRect(x + k * d, y + j * d, d * 0.94, d * 0.94); }
 
-  // ---- stickers: each is drawn on its own canvas, then laid on the sheet with a shadow ----
-  const PAPER = "#FFFDF5";
+  // ---- helpers ----
   const off = (w, h) => { const c = document.createElement("canvas"); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
-  const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
-  function gloss(c, w, h) { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "rgb(255 255 255 / .38)"); g.addColorStop(0.3, "rgb(255 255 255 / 0)"); g.addColorStop(0.62, "rgb(255 255 255 / 0)"); g.addColorStop(0.8, "rgb(255 255 255 / .16)"); g.addColorStop(1, "rgb(255 255 255 / 0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); }
-
-  function heroSticker(s, ink) { // die-cut rounded square, white border, dithered mark
-    const c = off(s, s), x = c.getContext("2d"), b = s * 0.05;
-    rr(x, 0, 0, s, s, s * 0.2); x.fillStyle = "#fff"; x.fill();
-    rr(x, b, b, s - 2 * b, s - 2 * b, s * 0.16); x.fillStyle = PAPER; x.fill();
-    x.save(); rr(x, b, b, s - 2 * b, s - 2 * b, s * 0.16); x.clip(); drawMark(x, s * 0.12, s * 0.12, s * 0.76, ink); gloss(x, s, s); x.restore();
-    return c;
+  const poly = (pts, s) => { const p = new Path2D(); pts.forEach(([a, b], i) => (i ? p.lineTo(a * s, b * s) : p.moveTo(a * s, b * s))); p.closePath(); return p; };
+  const metal = (x, path, lw) => { x.save(); x.lineJoin = "round"; x.lineCap = "round"; x.strokeStyle = gold(); x.lineWidth = lw; x.stroke(path); x.strokeStyle = "rgb(60 35 0 / .35)"; x.lineWidth = lw * 0.18; x.stroke(path); x.restore(); };
+  function domed(c, w, h, path) { // the wet look of hard enamel
+    c.save(); c.clip(path);
+    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "rgb(255 255 255 / .42)"); g.addColorStop(0.4, "rgb(255 255 255 / 0)"); g.addColorStop(0.75, "rgb(0 0 0 / 0)"); g.addColorStop(1, "rgb(0 0 0 / .26)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const sp = c.createRadialGradient(w * 0.3, h * 0.24, 0, w * 0.3, h * 0.24, w * 0.34); sp.addColorStop(0, "rgb(255 255 255 / .6)"); sp.addColorStop(1, "rgb(255 255 255 / 0)"); c.fillStyle = sp; c.fillRect(0, 0, w, h);
+    c.restore();
   }
-  function sealSticker(s, ink, ink2) {
+  function vinyl(c, w, h) { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "rgb(255 255 255 / .34)"); g.addColorStop(0.35, "rgb(255 255 255 / 0)"); g.addColorStop(0.7, "rgb(255 255 255 / 0)"); g.addColorStop(0.85, "rgb(255 255 255 / .14)"); g.addColorStop(1, "rgb(255 255 255 / 0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  function ringText(x, txt, cx, cy, r, size, fill, weight = 800) {
+    x.save(); x.fillStyle = fill; x.font = `${weight} ${size}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; const step = (Math.PI * 2) / txt.length;
+    for (let i = 0; i < txt.length; i++) { const a = -Math.PI / 2 + i * step; x.save(); x.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); x.rotate(a + Math.PI / 2); x.fillText(txt[i], 0, 0); x.restore(); }
+    x.restore();
+  }
+  // a die-cut decal: the art is padded, then a white border is grown around its outline
+  function diecut(art, b) {
+    const w = art.width, h = art.height, t = off(w, h), tc = t.getContext("2d");
+    for (const k of [0.55, 1]) for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2; tc.drawImage(art, Math.cos(a) * b * k, Math.sin(a) * b * k); }
+    tc.globalCompositeOperation = "source-in"; tc.fillStyle = "#fff"; tc.fillRect(0, 0, w, h);
+    const o = off(w, h), oc = o.getContext("2d"); oc.drawImage(t, 0, 0); oc.drawImage(art, 0, 0); return o;
+  }
+  const padded = (w, h, b, fn) => { const c = off(w + 2 * b, h + 2 * b), x = c.getContext("2d"); x.translate(b, b); fn(x, w, h); return c; };
+
+  // ---- enamel pins: flat colour in a gold line, domed and glossy ----
+  function heroPin(s, P) {
     const c = off(s, s), x = c.getContext("2d"), r = s / 2;
-    x.beginPath(); x.arc(r, r, r, 0, 7); x.fillStyle = "#fff"; x.fill();
-    x.beginPath(); x.arc(r, r, r * 0.93, 0, 7); x.fillStyle = PAPER; x.fill();
-    x.strokeStyle = ink; x.lineWidth = s * 0.012; x.beginPath(); x.arc(r, r, r * 0.84, 0, 7); x.stroke(); x.beginPath(); x.arc(r, r, r * 0.58, 0, 7); x.stroke();
-    x.fillStyle = ink; x.font = `700 ${s * 0.085}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
-    const txt = "FOR THE ROAD • EARLY ATTOH • LOS • LON • ", step = (Math.PI * 2) / txt.length;
-    for (let i = 0; i < txt.length; i++) { const a = -Math.PI / 2 + i * step; x.save(); x.translate(r + Math.cos(a) * r * 0.71, r + Math.sin(a) * r * 0.71); x.rotate(a + Math.PI / 2); x.fillText(txt[i], 0, 0); x.restore(); }
-    x.strokeStyle = ink2; x.lineWidth = s * 0.03; x.lineCap = "round"; const cx = r, cy = r - s * 0.07, k = s * 0.2; x.beginPath(); x.moveTo(cx, cy - k * 0.55); x.lineTo(cx, cy + k * 0.55); x.moveTo(cx - k * 0.32, cy - k * 0.2); x.lineTo(cx + k * 0.32, cy - k * 0.2); x.moveTo(cx - k * 0.22, cy + k * 0.12); x.lineTo(cx + k * 0.22, cy + k * 0.12); x.stroke();
-    x.fillStyle = ink; x.font = `800 ${s * 0.17}px Inter, sans-serif`; x.fillText("ea", r, r + s * 0.12);
-    gloss(x, s, s); x.globalCompositeOperation = "destination-in"; x.fillStyle = "#000"; x.beginPath(); x.arc(r, r, r, 0, 7); x.fill();
+    const outer = new Path2D(); outer.arc(r, r, r * 0.93, 0, 7); const inner = new Path2D(); inner.arc(r, r, r * 0.66, 0, 7);
+    x.fillStyle = P.a; x.fill(outer); x.fillStyle = P.navy; x.fill(inner);
+    domed(x, s, s, outer); metal(x, outer, s * 0.045); metal(x, inner, s * 0.02);
+    ringText(x, "EARLY ATTOH • FOR THE ROAD • LOS • LON • ", r, r, r * 0.8, s * 0.07, P.cream);
+    drawMark(x, s * 0.21, s * 0.2, s * 0.58, gold());
     return c;
   }
-  function stampStrip(s, ink) { // five perforated postage stamps for the five sections
-    const n = 5, sw = s * 0.22, sh = s * 0.3, gap = 0, W = sw * n, H = sh, c = off(W, H), x = c.getContext("2d");
-    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
-    const letters = ["C", "N", "P", "T", "A"];
-    for (let i = 0; i < n; i++) { const px = i * sw; x.fillStyle = PAPER; x.fillRect(px + sw * 0.07, H * 0.08, sw * 0.86, H * 0.84); x.strokeStyle = ink; x.lineWidth = s * 0.006; x.strokeRect(px + sw * 0.13, H * 0.15, sw * 0.74, H * 0.7); x.fillStyle = ink; x.font = `800 ${sw * 0.5}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(letters[i], px + sw / 2, H * 0.5); x.font = `500 ${sw * 0.11}px "JetBrains Mono", monospace`; x.fillText("EA", px + sw / 2, H * 0.78); }
-    x.globalCompositeOperation = "destination-out"; const rad = sw * 0.06; // perforations
-    for (let i = 0; i <= n * 6; i++) { const px = (i / (n * 6)) * W; [0, H].forEach((py) => { x.beginPath(); x.arc(px, py, rad, 0, 7); x.fill(); }); }
-    for (let j = 0; j <= 8; j++) { const py = (j / 8) * H; [0, W].forEach((px) => { x.beginPath(); x.arc(px, py, rad, 0, 7); x.fill(); }); }
-    for (let i = 1; i < n; i++) for (let j = 0; j <= 8; j++) { x.beginPath(); x.arc(i * sw, (j / 8) * H, rad * 0.8, 0, 7); x.fill(); }
-    x.globalCompositeOperation = "source-over"; gloss(x, W, H);
+  function planePin(s, P) {
+    const c = off(s, s), x = c.getContext("2d"), body = poly([[0.5, 0.04], [0.57, 0.3], [0.96, 0.58], [0.96, 0.67], [0.57, 0.56], [0.55, 0.82], [0.72, 0.92], [0.72, 0.97], [0.5, 0.92], [0.28, 0.97], [0.28, 0.92], [0.45, 0.82], [0.43, 0.56], [0.04, 0.67], [0.04, 0.58], [0.43, 0.3]], s);
+    x.fillStyle = P.b; x.fill(body); domed(x, s, s, body); metal(x, body, s * 0.032);
+    const line = new Path2D(); line.moveTo(s * 0.5, s * 0.14); line.lineTo(s * 0.5, s * 0.8); metal(x, line, s * 0.014);
     return c;
   }
-  function ticket(s, ink) {
-    const W = s * 1.15, H = s * 0.46, c = off(W, H), x = c.getContext("2d");
-    rr(x, 0, 0, W, H, s * 0.03); x.fillStyle = PAPER; x.fill();
-    x.fillStyle = ink; x.fillRect(0, 0, W * 0.025, H);
-    x.textBaseline = "alphabetic"; x.textAlign = "left"; x.fillStyle = ink; x.font = `800 ${H * 0.2}px Inter, sans-serif`; x.fillText("ADMIT ONE", W * 0.07, H * 0.34);
-    x.fillStyle = "#222"; x.font = `700 ${H * 0.13}px "JetBrains Mono", monospace`; x.fillText("VISITOR COPY", W * 0.07, H * 0.55); x.font = `500 ${H * 0.115}px "JetBrains Mono", monospace`; x.fillText("LOS  →  LON", W * 0.07, H * 0.78);
-    x.strokeStyle = "rgb(0 0 0 / .35)"; x.lineWidth = H * 0.012; x.setLineDash([H * 0.04, H * 0.035]); x.beginPath(); x.moveTo(W * 0.74, H * 0.08); x.lineTo(W * 0.74, H * 0.92); x.stroke(); x.setLineDash([]);
-    x.save(); x.translate(W * 0.87, H * 0.5); x.rotate(-Math.PI / 2); x.fillStyle = ink; x.font = `800 ${H * 0.17}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("EA", 0, 0); x.restore();
-    x.globalCompositeOperation = "destination-out"; [0, H].forEach((py) => { x.beginPath(); x.arc(W * 0.74, py, H * 0.07, 0, 7); x.fill(); }); [0, W].forEach((px) => { x.beginPath(); x.arc(px, H / 2, H * 0.1, 0, 7); x.fill(); });
-    x.globalCompositeOperation = "source-over"; gloss(x, W, H);
+  function casePin(s, P) {
+    const c = off(s, s), x = c.getContext("2d"), body = new Path2D(); body.roundRect(s * 0.12, s * 0.27, s * 0.76, s * 0.64, s * 0.08);
+    const handle = new Path2D(); handle.moveTo(s * 0.37, s * 0.27); handle.lineTo(s * 0.37, s * 0.14); handle.lineTo(s * 0.63, s * 0.14); handle.lineTo(s * 0.63, s * 0.27);
+    x.fillStyle = P.c; x.fill(body); const band = new Path2D(); band.rect(s * 0.31, s * 0.27, s * 0.12, s * 0.64); band.rect(s * 0.57, s * 0.27, s * 0.12, s * 0.64);
+    x.save(); x.clip(body); x.fillStyle = P.cream; x.fill(band); x.restore();
+    domed(x, s, s, body); metal(x, handle, s * 0.036); metal(x, body, s * 0.034);
+    [0.31, 0.57].forEach((px) => { const b = new Path2D(); b.rect(s * px, s * 0.27, s * 0.12, s * 0.64); metal(x, b, s * 0.012); });
     return c;
   }
-  function barcodeLabel(s, ink, rnd) {
-    const W = s * 0.8, H = s * 0.34, c = off(W, H), x = c.getContext("2d");
-    rr(x, 0, 0, W, H, s * 0.02); x.fillStyle = "#fff"; x.fill();
-    x.fillStyle = ink; x.font = `800 ${H * 0.16}px Inter, sans-serif`; x.textAlign = "left"; x.textBaseline = "alphabetic"; x.fillText("EARLY ATTOH", W * 0.07, H * 0.26);
-    x.font = `500 ${H * 0.09}px "JetBrains Mono", monospace`; x.fillStyle = "#444"; x.fillText("VISITOR COPY", W * 0.07, H * 0.4);
-    let bx = W * 0.07; x.fillStyle = "#111"; while (bx < W * 0.93) { const bw = W * (0.004 + rnd() * 0.012); x.fillRect(bx, H * 0.5, bw, H * 0.38); bx += bw + W * (0.004 + rnd() * 0.01); }
-    gloss(x, W, H); return c;
-  }
-  function paperScrap(s, ink) { // a torn scrap carrying a big dithered mark
-    const W = s * 0.9, H = s * 1.05, c = off(W, H), x = c.getContext("2d"), r = mulberry32(5);
-    x.beginPath(); x.moveTo(0, 0); for (let i = 1; i <= 24; i++) x.lineTo((i / 24) * W, r() * s * 0.012); for (let j = 1; j <= 24; j++) x.lineTo(W - r() * s * 0.012, (j / 24) * H); for (let i = 23; i >= 0; i--) x.lineTo((i / 24) * W, H - r() * s * 0.025); for (let j = 23; j >= 0; j--) x.lineTo(r() * s * 0.012, (j / 24) * H); x.closePath(); x.fillStyle = PAPER; x.fill();
-    x.save(); x.clip(); drawMark(x, W * 0.1, H * 0.08, W * 0.8, ink); x.fillStyle = ink; x.font = `700 ${W * 0.07}px "JetBrains Mono", monospace`; x.textAlign = "left"; x.fillText("WAS HERE", W * 0.1, H * 0.93); x.restore(); gloss(x, W, H);
+  function sunPin(s, P) {
+    const c = off(s, s), x = c.getContext("2d"), pts = []; for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? 0.34 : 0.48; pts.push([0.5 + Math.cos(a) * rr, 0.5 + Math.sin(a) * rr]); }
+    const star = poly(pts, s), disc = new Path2D(); disc.arc(s / 2, s / 2, s * 0.22, 0, 7);
+    x.fillStyle = P.f; x.fill(star); x.fillStyle = P.yellow; x.fill(disc); domed(x, s, s, star); metal(x, star, s * 0.028); metal(x, disc, s * 0.022);
     return c;
   }
 
-  // ---- tape: the render is multiplied over the corner of whatever it holds down ----
-  function tape(ctx, x, y, w, rot) {
-    const t = TEX.tape; if (!t) return;
-    const sx = 20, sy = 250, sw = 984, sh = 195, h = w * (sh / sw);
-    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 0.92; ctx.shadowColor = "rgb(0 0 0 / .25)"; ctx.shadowBlur = w * 0.02; ctx.shadowOffsetY = w * 0.008;
-    ctx.drawImage(t, sx, sy, sw, sh, -w / 2, -h / 2, w, h); ctx.restore();
+  // ---- vinyl decals: flat print, glossy film, white die-cut border ----
+  function sealDecal(s, P) {
+    const b = s * 0.06;
+    return diecut(padded(s, s, b, (x) => {
+      const r = s / 2; x.beginPath(); x.arc(r, r, r, 0, 7); x.fillStyle = P.d; x.fill();
+      x.strokeStyle = P.cream; x.lineWidth = s * 0.014; x.beginPath(); x.arc(r, r, r * 0.9, 0, 7); x.stroke(); x.beginPath(); x.arc(r, r, r * 0.56, 0, 7); x.stroke();
+      ringText(x, "FOR THE ROAD • EARLY ATTOH • LOS • LON • ", r, r, r * 0.73, s * 0.085, P.cream);
+      x.beginPath(); x.arc(r, r, r * 0.5, 0, 7); x.fillStyle = P.cream; x.fill();
+      x.fillStyle = P.d; x.font = `800 ${s * 0.3}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("ea", r, r + s * 0.02);
+      x.save(); x.beginPath(); x.arc(r, r, r, 0, 7); x.clip(); vinyl(x, s, s); x.restore();
+    }), b);
   }
-  function lay(ctx, img, x, y, rot, W, withTape, rnd) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.shadowColor = "rgb(0 0 0 / .32)"; ctx.shadowBlur = W * 0.014; ctx.shadowOffsetY = W * 0.007; ctx.shadowOffsetX = W * 0.002; ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
-    if (withTape) { const tw = img.width * 0.34, a = rnd() < 0.5 ? -1 : 1; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); tape(ctx, a * img.width * 0.36 * (a > 0 ? 1 : 1), -img.height * 0.46, tw, -a * 0.55 + (rnd() - 0.5) * 0.2); ctx.restore(); }
+  function ticketDecal(s, P) {
+    const W = s * 1.5, H = s * 0.62, b = s * 0.06;
+    return diecut(padded(W, H, b, (x) => {
+      x.beginPath(); x.roundRect(0, 0, W, H, H * 0.1); x.fillStyle = P.c; x.fill();
+      x.fillStyle = P.cream; x.textAlign = "left"; x.textBaseline = "alphabetic"; x.font = `800 ${H * 0.25}px Inter, sans-serif`; x.fillText("ADMIT ONE", W * 0.06, H * 0.4);
+      x.font = `700 ${H * 0.14}px "JetBrains Mono", monospace`; x.fillText("VISITOR COPY", W * 0.06, H * 0.63); x.fillText("LOS  →  LON", W * 0.06, H * 0.84);
+      x.strokeStyle = P.cream; x.lineWidth = H * 0.016; x.setLineDash([H * 0.05, H * 0.045]); x.beginPath(); x.moveTo(W * 0.76, H * 0.1); x.lineTo(W * 0.76, H * 0.9); x.stroke(); x.setLineDash([]);
+      x.save(); x.translate(W * 0.88, H * 0.5); x.rotate(-Math.PI / 2); x.font = `800 ${H * 0.24}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("EA", 0, 0); x.restore();
+      x.globalCompositeOperation = "destination-out"; [0, H].forEach((py) => { x.beginPath(); x.arc(W * 0.76, py, H * 0.08, 0, 7); x.fill(); }); [0, W].forEach((px) => { x.beginPath(); x.arc(px, H / 2, H * 0.12, 0, 7); x.fill(); });
+      x.globalCompositeOperation = "source-over"; vinyl(x, W, H);
+    }), b);
+  }
+  function pillDecal(s, P) {
+    const W = s * 1.4, H = s * 0.44, b = s * 0.06;
+    return diecut(padded(W, H, b, (x) => {
+      x.beginPath(); x.roundRect(0, 0, W, H, H / 2); x.fillStyle = P.yellow; x.fill();
+      x.beginPath(); x.roundRect(H * 0.09, H * 0.09, W - H * 0.18, H * 0.82, H * 0.41); x.strokeStyle = P.navy; x.lineWidth = H * 0.03; x.stroke();
+      x.fillStyle = P.navy; x.font = `800 ${H * 0.34}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("WAS HERE", W / 2, H * 0.54);
+      vinyl(x, W, H);
+    }), b);
+  }
+  function sparkle(s, col) {
+    const b = s * 0.09;
+    return diecut(padded(s, s, b, (x) => { const r = s / 2, p = new Path2D(); p.moveTo(r, 0); p.quadraticCurveTo(r, r, s, r); p.quadraticCurveTo(r, r, r, s); p.quadraticCurveTo(r, r, 0, r); p.quadraticCurveTo(r, r, r, 0); x.fillStyle = col; x.fill(p); vinyl(x, s, s); }), b);
   }
 
-  // ---- the sheet ----
+  // ---- placing things on the sheet ----
+  function lay(ctx, img, x, y, rot, W, pinned) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.shadowColor = pinned ? "rgb(0 0 0 / .5)" : "rgb(0 0 0 / .3)"; ctx.shadowBlur = W * (pinned ? 0.009 : 0.006); ctx.shadowOffsetY = W * (pinned ? 0.006 : 0.003); ctx.shadowOffsetX = W * (pinned ? 0.003 : 0.001);
+    ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
+  }
   const hue = () => (S.seed >>> 5) % 360;
+  function palette(h, rnd) {
+    const pool = [100, 150, 200, 250, 300].map((d) => (h + d) % 360).sort(() => rnd() - 0.5), col = (hh, l) => `hsl(${hh} 70% ${l}%)`;
+    return { navy: `hsl(${(h + 215) % 360} 62% 16%)`, cream: "#FFF4DC", yellow: "hsl(46 96% 57%)", a: col(pool[0], 44), b: col(pool[1], 52), c: col(pool[2], 46), d: col(pool[3], 48), f: col(pool[4], 54) };
+  }
   function render() {
-    const [W, H] = SIZES[S.size], cv = $("#cv"), ctx = cv.getContext("2d"), h = hue(), rnd = mulberry32(S.seed ^ 0x51ed);
+    const [W, H] = SIZES[S.size], cv = $("#cv"), ctx = cv.getContext("2d"), h = hue(), rnd = mulberry32(S.seed ^ 0x51ed), P = palette(h, rnd);
     cv.width = W; cv.height = H;
-    const ink = `hsl(${h} 70% ${S.dark ? 36 : 32}%)`, ink2 = `hsl(${(h + 40) % 360} 70% 34%)`;
-    ctx.fillStyle = S.dark ? `hsl(${h} 22% 11%)` : `hsl(${h} 32% 82%)`; ctx.fillRect(0, 0, W, H);
-    const g = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.05, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, S.dark ? `hsl(${h} 22% 17%)` : `hsl(${h} 36% 88%)`); g.addColorStop(1, S.dark ? `hsl(${h} 24% 7%)` : `hsl(${h} 30% 74%)`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    if (TEX.kraft) { ctx.save(); ctx.globalCompositeOperation = S.dark ? "soft-light" : "multiply"; ctx.globalAlpha = S.dark ? 0.5 : 0.42; const p = ctx.createPattern(TEX.kraft, "repeat"), k = (W / 1500); ctx.scale(k, k); ctx.fillStyle = p; ctx.fillRect(0, 0, W / k, H / k); ctx.restore(); }
+    ctx.fillStyle = S.dark ? `hsl(${h} 50% 25%)` : `hsl(${h} 62% 70%)`; ctx.fillRect(0, 0, W, H);
+    if (TEX.canvas) { ctx.save(); ctx.globalCompositeOperation = S.dark ? "soft-light" : "multiply"; ctx.globalAlpha = S.dark ? 0.95 : 0.6; const k = W / 1100, pt = ctx.createPattern(TEX.canvas, "repeat"); ctx.scale(k, k); ctx.fillStyle = pt; ctx.fillRect(0, 0, W / k, H / k); ctx.restore(); }
+    const g = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.1, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, "rgb(255 255 255 / " + (S.dark ? ".05" : ".16") + ")"); g.addColorStop(1, "rgb(0 0 0 / " + (S.dark ? ".42" : ".2") + ")"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const u = Math.min(W, H);
+    ctx.save(); ctx.setLineDash([u * 0.013, u * 0.011]); ctx.lineCap = "round"; ctx.strokeStyle = "rgb(255 244 220 / .6)"; ctx.lineWidth = u * 0.004; ctx.beginPath(); ctx.roundRect(u * 0.035, u * 0.035, W - u * 0.07, H - u * 0.07, u * 0.03); ctx.stroke(); ctx.restore();
     const slots = S.size === "desktop"
-      ? [[0.5, 0.52, 0.5, -0.04], [0.25, 0.25, 0.3, -0.1], [0.78, 0.22, 0.32, 0.08], [0.2, 0.78, 0.28, 0.06], [0.78, 0.78, 0.28, -0.05], [0.93, 0.5, 0.22, 0.1]]
-      : [[0.5, 0.44, 0.62, 0.04], [0.5, 0.14, 0.46, -0.06], [0.72, 0.73, 0.32, 0.1], [0.3, 0.74, 0.42, -0.05], [0.3, 0.9, 0.24, 0.04], [0.7, 0.9, 0.22, -0.06]];
+      ? [[0.5, 0.52, 0.5, -0.04], [0.25, 0.27, 0.3, -0.1], [0.78, 0.24, 0.31, 0.08], [0.2, 0.78, 0.3, 0.06], [0.79, 0.78, 0.3, -0.05], [0.91, 0.5, 0.26, 0.1]]
+      : [[0.5, 0.44, 0.62, 0.04], [0.5, 0.14, 0.46, -0.06], [0.76, 0.72, 0.27, 0.1], [0.34, 0.74, 0.34, -0.05], [0.3, 0.9, 0.24, 0.04], [0.7, 0.9, 0.22, -0.06]];
+    const sparks = S.size === "desktop" ? [[0.07, 0.5, 0.1, 0.2], [0.56, 0.1, 0.08, -0.1], [0.5, 0.93, 0.09, 0.3], [0.4, 0.2, 0.05, 0]] : [[0.12, 0.3, 0.13, 0.2], [0.88, 0.52, 0.12, 0.3], [0.86, 0.3, 0.09, -0.2], [0.14, 0.58, 0.09, 0.1]];
     const kinds = [
-      (s) => stampStrip(s * 1.5, ink), (s) => sealSticker(s, ink, ink2), (s) => ticket(s * 1.5, ink), (s) => barcodeLabel(s * 1.5, ink, rnd), (s) => paperScrap(s, ink),
+      [(s) => planePin(s, P), true], [(s) => casePin(s, P), true], [(s) => sunPin(s, P), true], [(s) => sealDecal(s, P), false], [(s) => ticketDecal(s, P), false], [(s) => pillDecal(s, P), false],
     ];
     const order = kinds.map((_, i) => i).sort(() => rnd() - 0.5);
-    // hero first, so smaller pieces overlap it
-    const items = [{ img: heroSticker(u * slots[0][2], ink), slot: slots[0], tape: true }];
-    slots.slice(1).forEach((sl, i) => items.push({ img: kinds[order[i % kinds.length]](u * sl[2]), slot: sl, tape: order[i % kinds.length] >= 2 }));
-    items.forEach((it) => lay(ctx, it.img, it.slot[0] * W, it.slot[1] * H, it.slot[3] + (rnd() - 0.5) * 0.06, W, it.tape, rnd));
+    if (order[4] >= 4) { const j = order.findIndex((v, i) => i < 4 && v < 4); [order[4], order[j]] = [order[j], order[4]]; } // the last slot is narrow: no wide decals there
+    const items = [{ img: heroPin(u * slots[0][2], P), slot: slots[0], pinned: true }];
+    slots.slice(1).forEach((sl, i) => { const k = kinds[order[i]]; items.push({ img: k[0](u * sl[2]), slot: sl, pinned: k[1] }); });
+    sparks.forEach((sl, i) => items.push({ img: sparkle(u * sl[2], [P.yellow, P.f, P.b, P.yellow][i % 4]), slot: sl, pinned: false }));
+    items.forEach((it) => lay(ctx, it.img, it.slot[0] * W, it.slot[1] * H, it.slot[3] + (rnd() - 0.5) * 0.06, W, it.pinned));
     fit();
   }
   function fit() { const cv = $("#cv"); cv.style.width = S.size === "desktop" ? "100%" : "min(100%, 320px)"; }
