@@ -184,3 +184,18 @@ Mewtwo reference says to push it further.
 - Whether to show the seal name in the caption in production, as the prototype
   does, or leave it to be discovered.
 - Wallpaper, note and recipe (phase 2).
+
+## Port status (2026-11-01)
+
+Ported into `ForTheRoad.tsx` in Framer, not published:
+
+1. Stage 1: `tierFor` and seals chosen by tier. Treasury is held back.
+2. Stage 2: foil band, rainbow frame and star sparkles by tier on the card.
+3. Stage 3: `PackGate`. The visitor card starts sealed in the mylar pack (the
+   foil texture is embedded as a 25 KB data URI). Tear across the top, hold, or
+   press "Open it". The opened state is kept per card in `sessionStorage`
+   (`ea-ftr-open`), and "another" seals a new card. Other gifts are unchanged.
+
+Not yet ported: the portrait, the case, the PNG with foil, and the other three
+gifts as objects. A local copy of the current code is in
+`assets/framer-code-backup/ForTheRoad.stage3.tsx`.
