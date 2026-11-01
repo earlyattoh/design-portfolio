@@ -42,12 +42,12 @@ probably hold the motion detail. Watch them before polishing motion.
 
 Real, not theatrical. Three tiers from the card's seed, plus one earned tier.
 
-| Tier | How you get it | Look |
-|---|---|---|
-| Standard | Seed | Paper and ink, no foil |
-| Foil | Seed | Soft foil band |
-| Holo | Seed | Foil band, sparkle, second frame line |
-| Portrait holo | Add a photo | Everything above, with the dithered portrait |
+| Tier | How you get it | Look | Seal (one per card, from its seed) |
+|---|---|---|---|
+| Standard | Seed | Paper and ink, no foil | Guilloché or Topographic |
+| Foil | Seed | Soft foil band | Monogram or Inventory |
+| Holo | Seed | Foil band, sparkle, second frame line | Rosette, Contour or Archive |
+| Portrait holo | Add a photo | Everything above, with the dithered portrait | Treasury, which nothing else can show |
 
 Rules:
 - The odds are in the code (`baseTier`) and are never shown. No "1 of 900",
@@ -78,7 +78,7 @@ Rules:
 
 ## The case
 
-Optional. Acrylic plate, label strip, decorative barcode, glass highlight.
+Ships in the first release. The visitor opts in with a checkbox. Acrylic plate, label strip, decorative barcode, glass highlight.
 Drawn on the same canvas as the card, so the saved image matches what they see.
 Bars are decorative and the label carries no digits under them, so it can't
 read as scannable (see the avoid list in the 2026-10-01 brief).
@@ -129,10 +129,23 @@ reuse `renderDitheredMark` and the Bayer, Atkinson and halftone helpers in
 (always ask first, per `CLAUDE.md`). The eight seals from the current card are
 not in the prototype yet and should come across.
 
-## Open decisions
+## Decisions (2026-11-01)
 
-- Which of the five videos matter most for motion, once watched.
-- Whether the eight seals map to rarity or stay random per card.
-- Whether Portrait holo should also unlock a seal.
-- Whether the case ships in the first release or later.
-- Visitor number: keep the decorative EA number or drop it.
+1. **Motion references.** Watch the Mewtwo reveal first (the reveal beat), then
+   the Gauff slab (case), then Hawk Tuah (photo in a holo frame). The pokemat
+   set and the shrink-wrap are close to stills.
+2. **Seals map to rarity.** Table above. I chose the split: the two quiet seals
+   for Standard, the two pattern seals for Foil, the three optically variable
+   seals for Holo. Easy to change in `SEAL_BY_TIER`.
+3. **Portrait holo unlocks a seal.** Treasury, the most ornate, is reserved for
+   it. The seal text uses EARLYATTOH.COM and no city. The concept boards say
+   London, and I haven't confirmed that belongs on a public card.
+4. **The case ships in the first release.**
+5. **Visitor number stays.** EA plus six digits from the seed, decorative only.
+
+## Still open
+
+- Motion detail from the five videos, once watched.
+- Whether to show the seal name in the caption in production, as the prototype
+  does, or leave it to be discovered.
+- Wallpaper, note and recipe (phase 2).
