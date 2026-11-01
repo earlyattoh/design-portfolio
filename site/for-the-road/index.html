@@ -309,9 +309,9 @@
     monogram: { name: "Monogram", ink: ["#A87A0C", "#2B7A4E"], text: "FOR THE ROAD • EARLY ATTOH • VISITOR COPY • " },
     inventory: { name: "Inventory", ink: ["#6F7687", "#7D68B8", "#3361C9"], text: "FOR THE ROAD • EARLY ATTOH • VISITOR COPY • " },
     rosette: { name: "Rosette", ink: ["#B8176F", "#9C42C2", "#B56B2E"], text: "FOR THE ROAD • EARLY ATTOH • VISITOR COPY • " },
-    contour: { name: "Contour", ink: ["#14848E", "#4E5ED6", "#8340C9"], text: "VISITOR COPY • EARLY ATTOH • FOR THE ROAD • " },
+    contour: { name: "Contour", ink: ["#14848E", "#4E5ED6", "#8340C9"], text: "VISITOR COPY • LOS • LON • FOR THE ROAD • " },
     archive: { name: "Archive", ink: ["#2E8A55", "#8F6A26", "#7A4E22"], text: "WAS HERE • EARLY ATTOH • WAS HERE • EARLY ATTOH • " },
-    treasury: { name: "Treasury", ink: ["#C93A62", "#D25E3E", "#C18320"], text: "EARLY ATTOH • EARLYATTOH.COM • EARLY ATTOH • " },
+    treasury: { name: "Treasury", ink: ["#C93A62", "#D25E3E", "#C18320"], text: "EARLY ATTOH • LOS • LON • EARLYATTOH.COM • " },
   };
   const SEAL_BY_TIER = { standard: ["guilloche", "topographic"], foil: ["monogram", "inventory"], holo: ["rosette", "contour", "archive"], portrait: ["treasury"] };
   const sealKey = () => { if (Q.get("seal") && SEALS[Q.get("seal")]) return Q.get("seal"); const l = SEAL_BY_TIER[tier()]; return l[(S.seed >>> 3) % l.length]; };

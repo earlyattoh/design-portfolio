@@ -104,16 +104,23 @@ prototype loads these if present and falls back to procedural versions:
 | `paper.jpg` | Multiplied over the card paper |
 | `pack-foil.jpg` | Soft-light over the pack body |
 
-Prompts to start from (record the final prompt next to each file):
+Generated in ChatGPT on 2026-11-01 and converted to JPEG (quality 82). Both are
+in `site/for-the-road/textures/` and the prototype uses them:
 
-- **paper.jpg:** "A seamless tileable texture of warm off-white cotton card
-  stock, fine paper fibres, very low contrast, flat even lighting, no shadows,
-  no text, no objects. Square, 2048 by 2048."
-- **pack-foil.jpg:** "Top-down studio photograph of crinkled neutral silver
-  foil packaging, soft creases, fine crimp lines, even lighting, no text, no
-  logos, no colour cast. Portrait, 1024 by 1536."
-- **case (later):** "Studio photograph of an empty clear acrylic trading card
-  case with bevelled edges and a blank label area, straight on, plain light grey
+| File | Size | Prompt used |
+|---|---|---|
+| `paper.jpg` | 1254 x 1254 | "A seamless tileable texture of warm off-white cotton card stock, fine paper fibres, very low contrast, flat even lighting, no shadows, no text, no objects, no borders. Square, 2048 by 2048." |
+| `pack-foil.jpg` | 1024 x 1536 | "A top-down studio photograph of crinkled neutral silver foil packaging, soft creases, fine vertical crimp lines, even soft lighting, no text, no logos, no colour cast, filling the whole frame edge to edge. Portrait, 1024 by 1536." |
+
+ChatGPT ignored the 2048 request and returned 1254 px for the paper. It tiles
+with no visible seam at 400 px. For a larger card, ask for a bigger render or
+tile it at a smaller size. The foil has crimp lines down both edges, which suit
+the pack's sides.
+
+Still to generate (later): an acrylic case render.
+
+- **case:** "Studio photograph of an empty clear acrylic trading card case with
+  bevelled edges and a blank label area, straight on, plain light grey
   background, no text."
 
 Image models don't reliably tile. Check `paper.jpg` for seams by offsetting it
@@ -138,8 +145,9 @@ not in the prototype yet and should come across.
    for Standard, the two pattern seals for Foil, the three optically variable
    seals for Holo. Easy to change in `SEAL_BY_TIER`.
 3. **Portrait holo unlocks a seal.** Treasury, the most ornate, is reserved for
-   it. The seal text uses EARLYATTOH.COM and no city. The concept boards say
-   London, and I haven't confirmed that belongs on a public card.
+   it. Confirmed 2026-11-01: Lagos and London may appear on the seals, as the
+   airport style codes LOS and LON (Contour and Treasury carry them). The UK move
+   date in `work-history.md` is 28 October 2021.
 4. **The case ships in the first release.**
 5. **Visitor number stays.** EA plus six digits from the seed, decorative only.
 
