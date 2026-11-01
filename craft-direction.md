@@ -192,8 +192,10 @@ portfolio".
   rather than announced.
 - Specific over explanatory. "14 people. I planned for 10." beats saying I
   like hosting.
-- Keep the visitor card, and don't add more mechanics around it. Its charm is
-  that it's slightly unnecessary.
+- Keep the visitor card slightly unnecessary. Its charm is that it's an
+  artefact from another system. Superseded 2026-11-01: the "no more mechanics"
+  limit is lifted for the For the road rethink (sealed pack, reveal, rarity, an
+  optional dithered portrait, an optional case). See `for-the-road-rethink.md`.
 - The architecture is largely done. The next effort goes into the stuff inside
   it: deepen 6 to 10 real Things (photos, tiny stories, menus, invitations,
   audio) rather than adding sections.

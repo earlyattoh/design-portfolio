@@ -1,0 +1,138 @@
+# For the road, rethink
+
+Decided 2026-11-01. This supersedes the "don't add more mechanics around the
+card" line in `craft-direction.md`. Current behaviour is documented in
+`for-the-road.md`. The prototype is `site/for-the-road/index.html`. Nothing here
+is live. Production lives in Framer (`ForTheRoad.tsx`) and is not changed until
+this is approved.
+
+## Why
+
+The card is a flat canvas drawing that tilts. The wallpaper is a logo on a
+field and doesn't land. Every reference I saved to the Cosmos board "Interfaces"
+treats the gift as an object: sealed, opened, revealed, graded, kept. The
+feature should feel like that, and still feel slightly unnecessary.
+
+## References (Cosmos, picked 2026-11-01)
+
+| Reference | What I take from it |
+|---|---|
+| Shrink-wrapped 3D object, Pinterest pin by Delfina Streb | The sealed state before opening: glossy wrap, barcode strip |
+| Mewtwo ex reveal from Pokémon TCG Pocket, video by mrgn | The reveal beat and full-art foil. Tap and hold to open |
+| Coco Gauff "Autograph" slab, Instagram post by Alice Bloomfield, with video | The case: acrylic, label strip, decorative barcode |
+| Hawk Tuah custom card, Instagram carousel by garo01 | A real photo inside a card frame under a sparkle holo overlay |
+| Custom cards, Wave 11, by pokemat | One personal scene per card inside one consistent frame |
+
+I only saw stills. Four of the five have videos I haven't watched, and they
+probably hold the motion detail. Watch them before polishing motion.
+
+## The flow
+
+1. **Sealed pack.** The footer shows a pack in the visitor's ink. Press and
+   hold to tear it open (about 1 second). Enter opens it at once, and reduced
+   motion skips the animation.
+2. **Reveal.** The card rises out of the pack with a flash. It has a rarity.
+3. **Make it rarer.** The visitor can add their face. It becomes a dithered
+   portrait in their ink, and the card becomes Portrait holo.
+4. **Keep it.** Save as a 1080 px PNG, with or without a case.
+5. **Open another.** A new pack, a new seed. The photo, if there is one, stays
+   for the visit.
+
+## Rarity
+
+Real, not theatrical. Three tiers from the card's seed, plus one earned tier.
+
+| Tier | How you get it | Look |
+|---|---|---|
+| Standard | Seed | Paper and ink, no foil |
+| Foil | Seed | Soft foil band |
+| Holo | Seed | Foil band, sparkle, second frame line |
+| Portrait holo | Add a photo | Everything above, with the dithered portrait |
+
+Rules:
+- The odds are in the code (`baseTier`) and are never shown. No "1 of 900",
+  no edition counts, no grades. The Gauff slab has them. The numbers wouldn't be
+  true here.
+- The case label may show only true things: the name, "SEEN 3/5", and a
+  decorative number (EA plus six digits from the seed). The brief already says
+  the number must never read as a real count.
+- Title stays earned from sections visited (`titleFor` in the code).
+
+## The photo
+
+- **Consent.** The camera opens only on an explicit tap. "Choose a photo"
+  is always offered, and is the fallback if the camera is blocked.
+- **Processing happens in the browser.** The frame is cropped to the art window,
+  turned to grey, auto-levelled, sharpened a little and dithered (Atkinson by
+  default, Bayer or halftone available) in the visitor's ink.
+- **Nothing is uploaded or saved.** The original frame is discarded inside
+  `photoToTone`. A small grey tone map stays in memory for the visit so the dot
+  style can change. It is never written to `localStorage` or sent anywhere. It
+  is gone when the tab closes, or on "Remove photo".
+- **Not a generative restyle.** No model, no server. A third-party model would
+  mean sending a stranger's face somewhere.
+- **The saved PNG contains the dithered portrait.** That's the visitor's choice
+  and their file.
+- The README rule against real faces covers my case study content. A visitor's
+  own face on their own device is a different thing.
+
+## The case
+
+Optional. Acrylic plate, label strip, decorative barcode, glass highlight.
+Drawn on the same canvas as the card, so the saved image matches what they see.
+Bars are decorative and the label carries no digits under them, so it can't
+read as scannable (see the avoid list in the 2026-10-01 brief).
+
+## Other gifts (phase 2, not built)
+
+| Gift | Direction |
+|---|---|
+| Wallpaper | A sticker and collage sheet instead of a logo on a field. Mark, stamps, cutouts, tape |
+| Note | A taped scrapbook card |
+| Recipe | An embossed ticket |
+
+They share the pack: "Open another" can reveal any of the four.
+
+## Realism and ChatGPT
+
+Live code does the foil, tilt, dither and per-visitor ink. Generated renders
+supply texture only, because the card is drawn live and tinted per visitor. The
+prototype loads these if present and falls back to procedural versions:
+
+| File in `site/for-the-road/textures/` | Used for |
+|---|---|
+| `paper.jpg` | Multiplied over the card paper |
+| `pack-foil.jpg` | Soft-light over the pack body |
+
+Prompts to start from (record the final prompt next to each file):
+
+- **paper.jpg:** "A seamless tileable texture of warm off-white cotton card
+  stock, fine paper fibres, very low contrast, flat even lighting, no shadows,
+  no text, no objects. Square, 2048 by 2048."
+- **pack-foil.jpg:** "Top-down studio photograph of crinkled neutral silver
+  foil packaging, soft creases, fine crimp lines, even lighting, no text, no
+  logos, no colour cast. Portrait, 1024 by 1536."
+- **case (later):** "Studio photograph of an empty clear acrylic trading card
+  case with bevelled edges and a blank label area, straight on, plain light grey
+  background, no text."
+
+Image models don't reliably tile. Check `paper.jpg` for seams by offsetting it
+half a tile before using it. Generated imagery stays texture and set dressing.
+It is not evidence of shipped work.
+
+## Porting to Framer
+
+The prototype is standalone and reimplements a small dither. Production should
+reuse `renderDitheredMark` and the Bayer, Atkinson and halftone helpers in
+`DitheredLogo.tsx`, and keep `VisitStamp.tsx` as the source of visits. Port into
+`ForTheRoad.tsx` after approval, preview in the Framer editor, then publish
+(always ask first, per `CLAUDE.md`). The eight seals from the current card are
+not in the prototype yet and should come across.
+
+## Open decisions
+
+- Which of the five videos matter most for motion, once watched.
+- Whether the eight seals map to rarity or stay random per card.
+- Whether Portrait holo should also unlock a seal.
+- Whether the case ships in the first release or later.
+- Visitor number: keep the decorative EA number or drop it.

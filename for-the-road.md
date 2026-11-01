@@ -125,7 +125,8 @@ From the brief and `craft-direction.md`:
   machine-readable zones, official seals, real airline or brand marks,
   scannable-looking barcodes.
 - The card stays paper in both site themes.
-- No new mechanics around the card.
+- No new mechanics around the card. Lifted 2026-11-01 for the rethink in
+  `for-the-road-rethink.md`. The rest of this list still applies.
 
 ## Status and open items
 
