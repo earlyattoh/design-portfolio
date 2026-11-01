@@ -203,6 +203,11 @@ Ported into `ForTheRoad.tsx` in Framer, not published:
    stored or sent. The Treasury ring text uses LOS and LON with "FOR THE ROAD"
    rather than the earlyattoh.com domain, which isn't live yet.
 
-Not yet ported: the case, the PNG with foil and stars, and the other three
+5. Stage 5: the acrylic case (opt-in checkbox, label with name, SEEN n/5 and a
+   decorative number, case texture embedded as a 19 KB data URI) and the saved
+   PNG in the case. The footer card also tilts about twice as far, follows the
+   pointer faster and has a stronger glare, to match the prototype.
+
+Not yet ported: the PNG with foil and stars, and the other three
 gifts as objects. A local copy of the current code is in
-`assets/framer-code-backup/ForTheRoad.stage4.tsx`.
+`assets/framer-code-backup/ForTheRoad.stage5.tsx`.
