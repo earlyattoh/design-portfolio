@@ -26,11 +26,25 @@ feature should feel like that, and still feel slightly unnecessary.
 I only saw stills. Four of the five have videos I haven't watched, and they
 probably hold the motion detail. Watch them before polishing motion.
 
+## Newest four saves (2026-11-01), for the foil and the opening
+
+| Save | What I take |
+|---|---|
+| Cards Against Humanity "Pride Pack", Pinterest pin by Jonatan Torreblanca | **The foil.** Silver mylar with pastel rainbow bands that bleed along the creases, crimped ends, plain black type. The pack now copies this: the ChatGPT foil render as the base, a pastel colour layer over it that shifts with the pointer |
+| "Spotted in Prod" clip of the TCG Pocket pack opening, from Twitter | **The opening.** Pick a pack, zoom in, tear the top edge off, the card slides out and settles with a "NEW" tag as the background shifts. The prototype copies the tear: a dashed tear line follows the drag and the top flap lifts |
+| Flyerwerk trading card template sheet, Pinterest pin by playboisasuke | One card in many containers: graded slab with a sub-grade label, magnetic case, sleeve, crinkled polybag. Holographic rainbow card borders. Confirms the case and gives the rainbow frame |
+| Video by aiden, a "Select your level" list | A selection animation. Nothing for foil or opening, so I set it aside |
+
+The Flyerwerk slab label has sub-grades (centering, corners, edges, surface).
+Ours may only carry true things: sections seen, name, first visit date. No
+invented grades.
+
 ## The flow
 
-1. **Sealed pack.** The footer shows a pack in the visitor's ink. Press and
-   hold to tear it open (about 1 second). Enter opens it at once, and reduced
-   motion skips the animation.
+1. **Sealed pack.** The footer shows a holographic mylar pack with the visitor's
+   ink on its roundel. Drag across the top crimp to tear it open, as in the TCG
+   Pocket opening. Holding anywhere else also opens it (about 1 second), Enter
+   opens it at once, and reduced motion skips the animation.
 2. **Reveal.** The card rises out of the pack with a flash. It has a rarity.
 3. **Make it rarer.** The visitor can add their face. It becomes a dithered
    portrait in their ink, and the card becomes Portrait holo.
