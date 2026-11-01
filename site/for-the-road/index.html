@@ -64,22 +64,32 @@
   .ring circle { fill: none; stroke: #111; stroke-width: 4; stroke-linecap: round; }
   .ring .track { stroke: rgb(0 0 0 / .18); }
   .flash { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #fff, rgb(255 255 255 / 0) 62%); }
-  .packwrap.opening .flash { animation: flash .7s ease-out forwards; }
-  .packwrap.opening .pack .crimp.top { animation: tear .5s cubic-bezier(.3,.7,.2,1) forwards; }
-  .packwrap.opening .pack .body { animation: pack-away .55s .25s ease-in forwards; }
-  .packwrap.opening .pack .crimp.bottom { animation: pack-away .55s .25s ease-in forwards; }
-  @keyframes flash { 0% { opacity: 0 } 30% { opacity: .95 } 100% { opacity: 0 } }
-  @keyframes tear { to { transform: translate(-34px, -70px) rotate(-14deg); opacity: 0 } }
-  @keyframes pack-away { to { transform: translateY(40px) scale(.9); opacity: 0 } }
+  .packwrap { position: relative; z-index: 1; }
+  .reveal { position: relative; z-index: 0; }
+  .pack .body.torn { clip-path: var(--torn); }
+  .pack .spill { position: absolute; left: 4%; right: 4%; top: 6px; height: 54px; z-index: 3; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+    background: radial-gradient(ellipse 60% 100% at 50% 70%, #fff, rgb(255 244 214 / .55) 45%, rgb(255 255 255 / 0) 75%); }
+  .packwrap.opening .hint { opacity: 0; transition: opacity .15s; }
+  .packwrap.opening .pack { animation: pack-life 1.75s linear forwards; }
+  .packwrap.opening .pack .crimp.top { transform-origin: 0% 100%; animation: strip .75s cubic-bezier(.3,.55,.3,1) forwards; clip-path: polygon(0 0, 100% 0, 100% 78%, 96% 100%, 91% 74%, 86% 100%, 81% 76%, 76% 100%, 71% 74%, 66% 100%, 61% 76%, 56% 100%, 51% 74%, 46% 100%, 41% 76%, 36% 100%, 31% 74%, 26% 100%, 21% 76%, 16% 100%, 11% 74%, 6% 100%, 0 80%); }
+  .packwrap.opening .pack .spill { animation: spill .9s .05s ease-out forwards; }
+  @keyframes strip { 0% { transform: rotate(calc(var(--tp, 0) * -4deg)); opacity: 1 } 35% { opacity: 1 } 100% { transform: translate(-46px, -150px) rotate(-34deg); opacity: 0 } }
+  @keyframes spill { 0% { opacity: 0; transform: scaleX(.5) } 18% { opacity: 1 } 100% { opacity: 0; transform: scaleX(1.15) translateY(-8px) } }
+  @keyframes pack-life {
+    0% { transform: none; opacity: 1 }
+    6% { transform: scale(1.035, .965) }
+    14% { transform: scale(.99, 1.012) }
+    22%, 54% { transform: none; opacity: 1 }
+    100% { transform: translateY(210px) rotate(6deg) scale(.94); opacity: 0 } }
   .hint { font: 500 12px/1 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .hint.nudge { animation: nudge .35s; }
   @keyframes nudge { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
 
   /* The reveal. */
   .reveal { display: none; justify-items: center; gap: 16px; }
+  .reveal .caption { transition: opacity .5s; }
+  .reveal.emerging .caption { opacity: 0; }
   .reveal.on { display: grid; }
-  .reveal.pop .card3d { animation: rise .8s cubic-bezier(.2,.9,.2,1) both; }
-  @keyframes rise { from { transform: translateY(60px) scale(.82) rotateX(24deg); opacity: 0 } to { opacity: 1 } }
   .card3d { --rx: 0deg; --ry: 0deg; --mx: .5; --my: .5; --r: 12px; position: relative; perspective: 650px; width: min(300px, 78vw); touch-action: pan-y; }
   .tilt { position: relative; transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2,.8,.2,1); border-radius: var(--r); }
   .card3d.live .tilt { transition: transform .06s linear; }
@@ -119,7 +129,7 @@
   .viewfinder { position: relative; aspect-ratio: 87 / 66; overflow: hidden; border-radius: 10px; background: #000; margin: 14px 0 10px; }
   .viewfinder video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; transform: scaleX(-1); display: block; }
   .viewfinder::after { content: ""; position: absolute; left: 50%; top: 46%; width: 38%; height: 70%; transform: translate(-50%, -50%); border: 2px dashed rgb(255 255 255 / .75); border-radius: 50%; pointer-events: none; }
-  @media (prefers-reduced-motion: reduce) { .reveal.pop .card3d, .packwrap.opening * { animation-duration: .01s !important; animation-delay: 0s !important; } .tilt { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .packwrap.opening * { animation-duration: .01s !important; animation-delay: 0s !important; } .tilt { transition: none; } }
 </style>
 </head>
 <body>
@@ -150,6 +160,7 @@
           <span class="bar" aria-hidden="true"></span>
           <span class="roundel" aria-hidden="true">ea</span>
           <span class="tear" aria-hidden="true"></span>
+          <span class="spill" aria-hidden="true"></span>
           <svg class="ring" viewBox="0 0 92 92" aria-hidden="true"><circle class="track" cx="46" cy="46" r="38"/><circle id="ringp" cx="46" cy="46" r="38" stroke-dasharray="238.8" stroke-dashoffset="238.8"/></svg>
         </button>
         <p class="hint" id="hint">Hold to open</p>
@@ -504,16 +515,31 @@
   });
 
   function show() {
-    S.phase = "revealed"; packwrap.style.display = "none"; reveal.classList.add("on", "pop"); $("#photobox").hidden = false; $("#actions").hidden = false; draw();
-    setTimeout(() => reveal.classList.remove("pop"), 900);
+    S.phase = "revealed"; packwrap.style.display = "none"; reveal.classList.remove("emerging"); reveal.classList.add("on"); $("#photobox").hidden = false; $("#actions").hidden = false; draw();
   }
+  // Tear, spill of light, the card slides up out of the pack, the pack drops away, the card settles with a foil sweep.
   function open() {
     if (S.phase === "opening" || S.phase === "revealed") return;
     cancelAnimationFrame(raf); S.phase = "opening"; pack.classList.remove("holding"); setP(0);
     if (REDUCED) { show(); return; }
-    packwrap.classList.add("opening"); setTimeout(show, 780);
+    const body = pack.querySelector(".body"); let pts = ["0 24px"]; for (let i = 0; i <= 22; i++) pts.push(`${(i / 22 * 100).toFixed(1)}% ${i % 2 ? 22 : 27}px`); pts.push("100% 100%", "0 100%");
+    body.style.setProperty("--torn", `polygon(${pts.join(",")})`); body.classList.add("torn");
+    reveal.classList.add("on", "emerging"); draw();
+    const pr = pack.getBoundingClientRect(), cr = card3d.getBoundingClientRect();
+    const stage = $("#stage"); const dx = pr.left + pr.width / 2 - (cr.left + cr.width / 2), dy = pr.top + pr.height / 2 - (cr.top + cr.height / 2) + 6, s0 = (pr.width * 0.9) / cr.width, rise = Math.min(150, pr.top - stage.getBoundingClientRect().top - 10);
+    const T = (x, y, k) => `translate(${x}px, ${y}px) scale(${k})`;
+    const anim = card3d.animate([
+      { transform: T(dx, dy, s0), offset: 0 },
+      { transform: T(dx, dy, s0), offset: 0.1, easing: "cubic-bezier(.15,.8,.25,1)" },
+      { transform: T(dx, dy - rise, s0 * 1.05), offset: 0.5 },
+      { transform: T(dx, dy - rise, s0 * 1.05), offset: 0.58, easing: "cubic-bezier(.3,1.35,.45,1)" },
+      { transform: T(0, 0, 1), offset: 1 },
+    ], { duration: 1750, fill: "both" });
+    packwrap.classList.add("opening");
+    setTimeout(() => { reveal.style.zIndex = 2; }, 1000); setTimeout(() => { reveal.classList.remove("emerging"); }, 1350);
+    anim.finished.then(() => { anim.cancel(); show(); flashFoil(); }).catch(() => { show(); });
   }
-  function another() { S.seed = rand32(); S.phase = "sealed"; pack.style.setProperty("--tp", 0); pack.style.transform = ""; packwrap.classList.remove("opening"); packwrap.style.display = ""; reveal.classList.remove("on"); $("#actions").hidden = true; $("#photobox").hidden = true; pack.querySelectorAll("*").forEach((n) => (n.style.animation = "")); document.documentElement.style.setProperty("--h", hue()); pack.focus({ preventScroll: true }); }
+  function another() { S.seed = rand32(); S.phase = "sealed"; pack.style.setProperty("--tp", 0); pack.style.transform = ""; packwrap.classList.remove("opening"); reveal.style.zIndex = ""; pack.querySelector(".body").classList.remove("torn"); packwrap.style.display = ""; reveal.classList.remove("on"); $("#actions").hidden = true; $("#photobox").hidden = true; pack.querySelectorAll("*").forEach((n) => (n.style.animation = "")); document.documentElement.style.setProperty("--h", hue()); pack.focus({ preventScroll: true }); }
   $("#another").onclick = another;
 
   // ---------- tilt and foil ----------
@@ -570,6 +596,7 @@
   }
   if (Q.get("state") === "revealed") { show(); reveal.classList.remove("pop"); }
   if (Q.get("mx")) { mylarMx = +Q.get("mx"); mylarMy = +(Q.get("my") || 0.5); }
+  if (Q.get("autoopen")) setTimeout(open, +Q.get("autoopen"));
   if (Q.get("tp")) { pack.style.setProperty("--tp", Q.get("tp")); pack.style.transform = `rotate(${(+Q.get("tp") - 0.5) * 3}deg)`; }
   if (Q.get("state") === "holding") { S.phase = "holding"; pack.classList.add("holding"); setP(0.62); }
   if (Q.get("tilt")) { const [a, b] = Q.get("tilt").split(",").map(Number); card3d.classList.add("live"); setTilt(a, b); }
