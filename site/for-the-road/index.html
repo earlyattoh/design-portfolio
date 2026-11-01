@@ -237,7 +237,7 @@
   const BAYER8 = (() => { const b = (n) => { if (n === 1) return [[0]]; const m = b(n / 2), s = n / 2, q = [[0, 2], [3, 1]]; return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => 4 * m[y % s][x % s] + q[y >= s ? 1 : 0][x >= s ? 1 : 0])); }; const m = b(8); return m.map((r) => r.map((v) => (v + 0.5) / 64)); })();
   const PAPER_NOISE = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); const id = x.createImageData(256, 256); const r = mulberry32(7); for (let i = 0; i < id.data.length; i += 4) { const v = 205 + r() * 50; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; } x.putImageData(id, 0, 0); return c; })();
   const TEX = {};
-  ["paper", "pack-foil"].forEach((n) => { const im = new Image(); im.onload = () => { TEX[n] = im; if (n === "pack-foil") { const f = $("#foil"); f.classList.add("tex"); f.style.backgroundImage = `url(textures/${n}.jpg)`; } draw(); }; im.src = `textures/${n}.jpg`; });
+  ["paper", "pack-foil", "case"].forEach((n) => { const im = new Image(); im.onload = () => { TEX[n] = im; if (n === "pack-foil") { const f = $("#foil"); f.classList.add("tex"); f.style.backgroundImage = `url(textures/${n}.jpg)`; } draw(); }; im.src = `textures/${n}.jpg`; });
 
   // ---------- state ----------
   const S = { seed: rand32(), name: "", visits: { first: new Date().toISOString(), seen: {} }, photo: null, method: "atkinson", tierPick: "auto", caseOn: false, phase: "sealed" };
@@ -403,15 +403,21 @@
     const r = mulberry32(S.seed); let bx = rx - W * 0.25; c.fillStyle = "#111"; while (bx < rx) { const bw = W * (0.003 + r() * 0.006); c.fillRect(bx, pad + W * 0.112, bw, W * 0.038); bx += bw + W * (0.003 + r() * 0.005); }
     c.restore();
   }
-  function drawGlass(c, W, H) {
-    c.save(); rr(c, 0, 0, W, H, 0.05 * W); c.clip(); const g = c.createLinearGradient(0, 0, W, H * 0.7); g.addColorStop(0, "rgb(255 255 255 / .0)"); g.addColorStop(0.32, "rgb(255 255 255 / .0)"); g.addColorStop(0.42, "rgb(255 255 255 / .2)"); g.addColorStop(0.5, "rgb(255 255 255 / .0)"); g.addColorStop(1, "rgb(255 255 255 / .0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  function drawGlass(c, W, H, holes) {
+    c.save();
+    if (TEX.case && holes) { // the render lights the frame only, never the label or the card
+      c.save(); rr(c, 0, 0, W, H, 0.05 * W); holes.forEach((h) => c.roundRect(h[0], h[1], h[2], h[3], h[4])); c.clip("evenodd");
+      c.globalCompositeOperation = "screen"; c.globalAlpha = 0.85; c.drawImage(TEX.case, 0, 0, W, H); c.restore();
+    }
+    rr(c, 0, 0, W, H, 0.05 * W); c.clip();
+    const g = c.createLinearGradient(0, 0, W, H * 0.7); g.addColorStop(0, "rgb(255 255 255 / .0)"); g.addColorStop(0.32, "rgb(255 255 255 / .0)"); g.addColorStop(0.42, "rgb(255 255 255 / .2)"); g.addColorStop(0.5, "rgb(255 255 255 / .0)"); g.addColorStop(1, "rgb(255 255 255 / .0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
     const e = c.createLinearGradient(0, 0, 0, H); e.addColorStop(0, "rgb(255 255 255 / .22)"); e.addColorStop(0.06, "rgb(255 255 255 / 0)"); c.fillStyle = e; c.fillRect(0, 0, W, H); c.restore();
   }
   function drawCardCanvas(cv, W, withCase) {
     const c = cv.getContext("2d");
     if (!withCase) { cv.width = W; cv.height = Math.round(W * 1.38); c.clearRect(0, 0, cv.width, cv.height); drawFace(c, 0, 0, W); return 0.042 * W; }
     const pad = 0.07 * W, lab = 0.175 * W, gap = 0.03 * W, cw = W - 2 * pad, H = Math.round(pad + lab + gap + cw * 1.38 + pad);
-    cv.width = W; cv.height = H; c.clearRect(0, 0, W, H); drawCase(c, W, H, pad, lab); drawFace(c, pad, pad + lab + gap, cw); drawGlass(c, W, H); return 0.05 * W;
+    cv.width = W; cv.height = H; c.clearRect(0, 0, W, H); drawCase(c, W, H, pad, lab); drawFace(c, pad, pad + lab + gap, cw); drawGlass(c, W, H, [[pad, pad, W - 2 * pad, lab, W * 0.012], [pad, pad + lab + gap, cw, cw * 1.38, 0.042 * cw]]); return 0.05 * W;
   }
 
   // ---------- DOM ----------

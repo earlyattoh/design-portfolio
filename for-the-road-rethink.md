@@ -110,6 +110,7 @@ in `site/for-the-road/textures/` and the prototype uses them:
 | File | Size | Prompt used |
 |---|---|---|
 | `paper.jpg` | 1254 x 1254 | "A seamless tileable texture of warm off-white cotton card stock, fine paper fibres, very low contrast, flat even lighting, no shadows, no text, no objects, no borders. Square, 2048 by 2048." |
+| `case.jpg` | 1024 x 1536 | "A studio photograph of an empty clear acrylic trading card case with bevelled edges and a blank label strip across the top, photographed straight on against a pure black background, strong crisp edge highlights and soft glassy reflections along the bevels, the inside of the case completely clear, no card inside, no text, no logos. Portrait, 1024 by 1536." |
 | `pack-foil.jpg` | 1024 x 1536 | "A top-down studio photograph of crinkled neutral silver foil packaging, soft creases, fine vertical crimp lines, even soft lighting, no text, no logos, no colour cast, filling the whole frame edge to edge. Portrait, 1024 by 1536." |
 
 ChatGPT ignored the 2048 request and returned 1254 px for the paper. It tiles
@@ -117,11 +118,9 @@ with no visible seam at 400 px. For a larger card, ask for a bigger render or
 tile it at a smaller size. The foil has crimp lines down both edges, which suit
 the pack's sides.
 
-Still to generate (later): an acrylic case render.
-
-- **case:** "Studio photograph of an empty clear acrylic trading card case with
-  bevelled edges and a blank label area, straight on, plain light grey
-  background, no text."
+`case.jpg` is screen-blended over the case frame only (never the label or the
+card), so its bevel highlights light the edges. It is black where the case is
+clear, which is why the prompt asks for a black background.
 
 Image models don't reliably tile. Check `paper.jpg` for seams by offsetting it
 half a tile before using it. Generated imagery stays texture and set dressing.
@@ -135,6 +134,20 @@ reuse `renderDitheredMark` and the Bayer, Atkinson and halftone helpers in
 `ForTheRoad.tsx` after approval, preview in the Framer editor, then publish
 (always ask first, per `CLAUDE.md`). The eight seals from the current card are
 not in the prototype yet and should come across.
+
+## What the videos show (watched 2026-11-01)
+
+I pulled frames from the videos with ffmpeg and looked at them.
+
+| Video | What it shows | What I take |
+|---|---|---|
+| Mewtwo ex reveal (TCG Pocket, 12 s) | The card floats free and is swung through big angles, about 25 degrees each way, under strong perspective. Rainbow foil sits on the frame, an energy swirl glows on the art | Tilt amplitude about 25 degrees, more perspective, foil strongest on the border |
+| Gauff slab (Instagram, 6 s) | The case turns slowly like a turntable, a few degrees each way, with glassy reflections | A slow idle sway for the cased card when nobody is touching it |
+| Hawk Tuah card (Instagram, 10 s) | Star-shaped sparkles in several colours flicker in and out as the card tilts | Replace the round sparkle dots with small four and eight point stars in rainbow colours |
+| Slab spin on black (mrgn, 50 s, a related video on the board) | A graded slab turns on black with rainbow light running along its edges | Edge glow on the case that changes colour with angle |
+
+The prototype's tilt is 16 and 18 degrees with shallow perspective, so the
+Mewtwo reference says to push it further.
 
 ## Decisions (2026-11-01)
 
