@@ -368,3 +368,24 @@ Each gift now fetches only when it is the one on screen (the note takes three im
 card takes none). Backup: `assets/framer-code-backup/ForTheRoad.stage8.tsx`. Typechecks;
 checked in the local harness only. Next: the recipe, as an embossed ticket with a
 perforated stub.
+
+
+#### Recipe, stage 9 (2026-11-02, in Framer, not published)
+
+The recipe was a plain white text image. It is now printed on a ticket. ChatGPT rendered
+four blank tickets (cream, tomato red and mustard embossed cardstock with side notches, a
+perforated line and a stub; and a pale kitchen docket with a zigzag top), transparent and
+with no text. `site/for-the-road/recipe.html` is the prototype. The recipe is set on the
+ticket's body in the ticket's own ink (pressed in, with a light edge below), "Early Attoh"
+and the site on the tear-off stub, held down by tape, a pin or a clip on the same canvas
+ground as the wallpaper and note. The text is sized to fit: a longer recipe gets smaller
+type, never clipped (tested by doubling the steps). One action (Take it home, a 1280 x 2000
+JPEG of about 450 KB), plus Print. The recipe stays as live text beside the thumbnail.
+
+Ported to `ForTheRoad.tsx` as `recipeTicket` and `ticketReady` (the old `recipeImage` is
+gone). Four more assets uploaded (51 in the manifest). Typechecks, checked in the local
+harness only. Backup: `assets/framer-code-backup/ForTheRoad.stage9.tsx`.
+
+Phase 2 status: wallpaper (published), note and recipe (in Framer, not published). Still
+open from the brief: all four gifts coming out of the sealed pack, so "another" opens a new
+pack and the gift can be any of the four.

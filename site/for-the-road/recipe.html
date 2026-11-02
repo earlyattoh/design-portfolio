@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For the road, recipe prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Phase 2, the recipe. Standalone, nothing here touches the live Framer site.
+  A blank embossed ticket (ChatGPT renders, textures/items/ticket-*.png) with the recipe
+  printed on its body and the visitor's keepsake line on the tear-off stub, laid on the same
+  canvas ground as the wallpaper and the note. One action (Take it home), plus Print.
+  Run: python3 -m http.server 8077 -d site/for-the-road, then open /recipe.html
+  Demo hooks: ?seed=123&dark=1&long=1 (long repeats the steps to test the fit)
+-->
+<style>
+  :root { color-scheme: light dark; --bg: #f4f2ee; --fg: #151515; --muted: #6b6860; --line: #d8d4cc; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121212; --fg: #f1efe9; --muted: #a09c92; --line: #2c2a27; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; font-weight: 600; letter-spacing: -.01em; }
+  p.sub { color: var(--muted); margin: 0 0 20px; }
+  .stage { display: grid; place-items: center; padding: 24px; border: 1px solid var(--line); border-radius: 16px; }
+  canvas { width: min(100%, 420px); height: auto; border-radius: 8px; box-shadow: 0 18px 40px rgb(0 0 0 / .22); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  button { font: inherit; cursor: pointer; }
+  .go { background: none; color: var(--fg); border: 1px solid var(--fg); border-radius: 999px; padding: 6px 15px; font-size: 14px; }
+  .go:hover { background: var(--fg); color: var(--bg); }
+  .ghost { background: none; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 15px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>A recipe for the road</h1>
+  <p class="sub">Printed on a ticket, with a stub to tear off. Phase 2 prototype.</p>
+  <div class="stage"><canvas id="cv" aria-label="Your recipe ticket"></canvas></div>
+  <div class="row">
+    <button class="go" id="save">Take it home</button>
+    <button class="ghost" id="again">Another</button>
+  </div>
+</main>
+<script>
+(() => {
+  const Q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s);
+  const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const R = {
+    title: "Puff-puff", serves: "Makes about 20",
+    ingredients: "250g plain flour\n60g sugar\n7g instant yeast\na pinch of salt\na little nutmeg\n250ml warm water\noil, for frying",
+    steps: "Mix the dry ingredients, then beat in the warm water until smooth and sticky.\nCover and leave somewhere warm for about an hour, until doubled and bubbly.\nHeat the oil over a medium heat. Carefully drop small rounds of batter into it.\nFry, turning as you go, until deep golden all over. Drain, then eat while they’re warm.",
+  };
+  if (Q.get("long")) R.steps += "\n" + R.steps;
+  const lines = (s) => s.split("\n").map((l) => l.trim()).filter(Boolean);
+  const S = { seed: +Q.get("seed") || (Math.random() * 4294967295) >>> 0, dark: Q.get("dark") === "1" };
+  const W = 1280, H = 2000;
+  // Per ticket: its width on the sheet; the body and the stub as fractions of the ticket [x, y, w, h]; ink; what holds it.
+  const TICKETS = {
+    "ticket-cream":   { width: 0.76, body: [0.13, 0.17, 0.74, 0.52], stub: [0.13, 0.82, 0.74, 0.12], ink: "#2b1f14", hold: "tape-masking", emboss: true },
+    "ticket-red":     { width: 0.76, body: [0.13, 0.17, 0.74, 0.52], stub: [0.13, 0.82, 0.74, 0.12], ink: "#fff1d6", hold: "tape-masking", emboss: true },
+    "ticket-mustard": { width: 0.76, body: [0.13, 0.17, 0.74, 0.52], stub: [0.13, 0.82, 0.74, 0.12], ink: "#2a1a05", hold: "note-pin", emboss: true },
+    "ticket-docket":  { width: 0.68, body: [0.12, 0.1, 0.76, 0.65], stub: [0.12, 0.86, 0.76, 0.1], ink: "#2a2a2a", hold: "note-clip", emboss: false },
+  };
+  const ORDER = Object.keys(TICKETS);
+  const IMG = {}; let want = 0, got = 0;
+  const load = (key, src) => { want++; const im = new Image(); im.onload = () => { IMG[key] = im; if (++got === want) render(); }; im.onerror = () => { if (++got === want) render(); }; im.src = src; };
+  load("canvas", "textures/canvas.jpg");
+  [...ORDER, "tape-masking", "note-pin", "note-clip"].forEach((n) => load(n, `textures/items/${n}.png`));
+  const GROUNDS = {
+    light: [[40, 34, 78], [110, 16, 68], [210, 24, 70], [34, 38, 64], [30, 8, 72], [350, 22, 76]],
+    dark: [[0, 0, 5], [0, 0, 5], [222, 40, 12], [150, 30, 11], [28, 16, 10], [275, 24, 13]],
+  };
+  function wrap(ctx, text, max) { const words = text.split(/\s+/), out = []; let line = ""; for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; }
+  function shadowed(ctx, im, x, y, w, h, rot, soft) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.shadowColor = "rgb(0 0 0 / .5)"; ctx.shadowBlur = W * 0.004; ctx.shadowOffsetY = W * 0.003; ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.shadowColor = "rgb(0 0 0 / .3)"; ctx.shadowBlur = W * soft; ctx.shadowOffsetY = W * soft * 0.7; ctx.shadowOffsetX = W * soft * 0.3; ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+  }
+  // Rows of text for the body at a given scale m, wrapped to the body width.
+  function rowsFor(ctx, u, bw, m) {
+    const rows = [], F = "Inter, system-ui, sans-serif";
+    const add = (text, size, weight, gap, align, ls = 0) => { ctx.font = `${weight} ${size * u * m}px ${F}`; ctx.letterSpacing = `${ls * u * m}px`; wrap(ctx, text, bw).forEach((t, i) => rows.push({ t, size: size * u * m, weight, gap: i === 0 ? gap * u * m : 0, align, ls: ls * u * m })); };
+    add("FOR THE ROAD", 19, 600, 0, "center", 4);
+    add(R.title, 54, 700, 14, "center");
+    if (R.serves) add(R.serves, 24, 400, 8, "center");
+    add("YOU NEED", 19, 700, 44, "left", 3);
+    lines(R.ingredients).forEach((l, i) => add(l, 26, 400, i === 0 ? 12 : 5, "left"));
+    add("THEN", 19, 700, 38, "left", 3);
+    lines(R.steps).forEach((l, i) => add(`${i + 1}.  ${l}`, 26, 400, i === 0 ? 12 : 11, "left"));
+    let h = 0; rows.forEach((r) => (h += r.gap + r.size * 1.38));
+    return { rows, h };
+  }
+  function ink(ctx, text, x, y, color, emboss, dark) { // pressed into the card: a light edge below, the ink on top
+    if (emboss) { ctx.fillStyle = dark ? "rgb(0 0 0 / .25)" : "rgb(255 255 255 / .55)"; ctx.fillText(text, x, y + 1.4); }
+    ctx.fillStyle = color; ctx.fillText(text, x, y);
+  }
+  function render() {
+    if (got < want) return;
+    const cv = $("#cv"), ctx = cv.getContext("2d"), rnd = mulberry32(S.seed ^ 0x7ec1);
+    cv.width = W; cv.height = H;
+    const set = S.dark ? GROUNDS.dark : GROUNDS.light, g = set[(S.seed >>> 5) % set.length];
+    ctx.fillStyle = `hsl(${g[0]} ${g[1]}% ${g[2]}%)`; ctx.fillRect(0, 0, W, H);
+    if (IMG.canvas) { ctx.save(); ctx.globalCompositeOperation = S.dark ? "soft-light" : "multiply"; ctx.globalAlpha = S.dark ? 0.7 : 0.5; const k = W / 1100; ctx.scale(k, k); ctx.fillStyle = ctx.createPattern(IMG.canvas, "repeat"); ctx.fillRect(0, 0, W / k, H / k); ctx.restore(); }
+    const vg = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.1, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, S.dark ? "rgb(255 255 255 / .05)" : "rgb(255 255 255 / .16)"); vg.addColorStop(1, S.dark ? "rgb(0 0 0 / .42)" : "rgb(0 0 0 / .22)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+    const key = ORDER[(S.seed >>> 3) % ORDER.length], T = TICKETS[key], im = IMG[key];
+    if (!im) return;
+    const pw = W * T.width, ph = pw * (im.height / im.width), rot = (rnd() - 0.5) * 0.05, cx = W / 2, cy = H * 0.5;
+    shadowed(ctx, im, cx, cy, pw, ph, rot, 0.02);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.translate(-pw / 2, -ph / 2);
+    const u = pw / 1000, bx = T.body[0] * pw, by = T.body[1] * ph, bw = T.body[2] * pw, bh = T.body[3] * ph;
+    ctx.textBaseline = "alphabetic"; ctx.globalAlpha = 0.95;
+    let m = 1.15, lay; for (; m > 0.4; m -= 0.03) { lay = rowsFor(ctx, u, bw, m); if (lay.h <= bh) break; }
+    lay = rowsFor(ctx, u, bw, m);
+    let y = by + Math.max(0, (bh - lay.h) * 0.12);
+    lay.rows.forEach((r) => { y += r.gap; ctx.font = `${r.weight} ${r.size}px Inter, system-ui, sans-serif`; ctx.letterSpacing = `${r.ls}px`; ctx.textAlign = r.align; const x = r.align === "center" ? bx + bw / 2 : bx; ink(ctx, r.t, x, y + r.size * 0.98, T.ink, T.emboss, S.dark); y += r.size * 1.38; });
+    // the stub, to be torn off
+    const sx = T.stub[0] * pw, sy = T.stub[1] * ph, sw = T.stub[2] * pw, sh = T.stub[3] * ph;
+    ctx.textAlign = "center"; ctx.letterSpacing = `${3 * u}px`; ctx.font = `700 ${22 * u}px Inter, system-ui, sans-serif`; ink(ctx, "EARLY ATTOH", sx + sw / 2, sy + sh * 0.46, T.ink, T.emboss, S.dark);
+    ctx.letterSpacing = "0px"; ctx.font = `500 ${19 * u}px Inter, system-ui, sans-serif`; ink(ctx, "earlyattoh.com", sx + sw / 2, sy + sh * 0.46 + 30 * u, T.ink, T.emboss, S.dark);
+    ctx.restore(); ctx.letterSpacing = "0px";
+    // what holds it down
+    const h = IMG[T.hold]; if (h) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+      if (T.hold === "tape-masking") { const w = pw * 0.3, hh = w * (h.height / h.width); ctx.translate(-pw * 0.34, -ph / 2 + hh * 0.35); ctx.rotate(-0.62); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 0.78; ctx.shadowColor = "rgb(0 0 0 / .25)"; ctx.shadowBlur = W * 0.004; ctx.shadowOffsetY = W * 0.002; ctx.drawImage(h, -w / 2, -hh / 2, w, hh); }
+      else if (T.hold === "note-pin") { const w = pw * 0.12; ctx.restore(); ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); shadowed(ctx, h, pw * 0.3, -ph / 2 + w * 0.6, w, w * (h.height / h.width), 0.1, 0.012); }
+      else { const w = pw * 0.16; ctx.restore(); ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); shadowed(ctx, h, pw * 0.3, -ph / 2 + w * 0.5, w, w * (h.height / h.width), 0.9, 0.01); }
+      ctx.restore();
+    }
+  }
+  $("#again").onclick = () => { S.seed = (Math.random() * 4294967295) >>> 0; render(); };
+  $("#save").onclick = () => { $("#cv").toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "for-the-road-recipe.jpg"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, "image/jpeg", 0.92); };
+  document.fonts && document.fonts.ready.then(render);
+})();
+</script>
+</body>
+</html>
