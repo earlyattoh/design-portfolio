@@ -389,3 +389,28 @@ harness only. Backup: `assets/framer-code-backup/ForTheRoad.stage9.tsx`.
 Phase 2 status: wallpaper (published), note and recipe (in Framer, not published). Still
 open from the brief: all four gifts coming out of the sealed pack, so "another" opens a new
 pack and the gift can be any of the four.
+
+
+#### Published (2026-11-02, second publish)
+
+Note and recipe went live as Framer version `f51b44c18`, on the user's go-ahead.
+
+#### Sealed pack for every gift, stage 10 (2026-11-02, in Framer, not published)
+
+Every gift now comes out of the same sealed foil pack, not only the visitor card. "Another"
+brings a new sealed pack, and the gift inside is the next in the cycle (card, wallpaper,
+recipe, note). Until the pack is opened the footer does not say what is in it: the heading
+reads "A sealed pack", the line beside it says "Your pack is sealed. Tear across the top to
+open it." with an Open it button, and the gift's own text (the quote, the recipe, the
+buttons) is hidden, not just covered. Tearing the pack or pressing Open it reveals the gift;
+the thumbnail rises out of the pack the way the card does. An opened pack stays open for the
+visit (session storage), so moving between pages does not seal it again.
+
+Built by wrapping each gift's thumbnail in the existing `PackGate` (a 132 x 182 slot, the
+thumbnail centred in it; the wallpaper thumbnail is a little smaller on desktop than before,
+132 x 82). A bug found in testing: the pack forced its contents `visibility: visible`, which
+overrode the hidden state of inactive gift panels and let their thumbnails show through once
+any pack opened. It now inherits visibility. Backup:
+`assets/framer-code-backup/ForTheRoad.stage10.tsx`. Typechecks, checked in the local harness
+only. Static render (no JavaScript, or Framer's canvas) now shows a sealed pack for every gift,
+so the quote and recipe text are in the page but hidden until opened.
