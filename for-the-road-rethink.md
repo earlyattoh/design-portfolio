@@ -455,3 +455,9 @@ Previews are drawn at about 2x the size they are shown. Backup:
 `assets/framer-code-backup/ForTheRoad.stage12.tsx`. Typechecks, checked in the local harness
 at 700 px only. The wallpaper is a landscape image, so on desktop it still sits with space
 above and below it in the stage.
+
+
+#### Published (2026-11-02, third publish)
+
+Stages 11 and 12 (sealed pack back to the card only, one large stage for every gift that
+fills the panel) went live on the user's go-ahead. Framer version `e1938abb1`.
