@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For the road, note prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  Phase 2, the note. Standalone, nothing here touches the live Framer site.
+  A real paper note (ChatGPT renders, blank, cut out: textures/items/note-*.png) taped or
+  pinned to the same canvas fabric as the wallpaper, with the quote set in ballpoint ink.
+  One action (Take it home) and Copy. "Another" picks the next note and the next paper.
+  Run: python3 -m http.server 8077 -d site/for-the-road, then open /note.html
+  Demo hooks: ?seed=123&n=2&dark=1
+-->
+<style>
+  :root { color-scheme: light dark; --bg: #f4f2ee; --fg: #151515; --muted: #6b6860; --line: #d8d4cc; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121212; --fg: #f1efe9; --muted: #a09c92; --line: #2c2a27; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; font-weight: 600; letter-spacing: -.01em; }
+  p.sub { color: var(--muted); margin: 0 0 20px; }
+  .stage { display: grid; place-items: center; padding: 24px; border: 1px solid var(--line); border-radius: 16px; }
+  canvas { width: min(100%, 460px); height: auto; border-radius: 8px; box-shadow: 0 18px 40px rgb(0 0 0 / .22); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  button { font: inherit; cursor: pointer; }
+  .go { background: none; color: var(--fg); border: 1px solid var(--fg); border-radius: 999px; padding: 6px 15px; font-size: 14px; }
+  .go:hover { background: var(--fg); color: var(--bg); }
+  .ghost { background: none; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 15px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>A note for the road</h1>
+  <p class="sub">Written on paper, pinned to canvas. Phase 2 prototype.</p>
+  <div class="stage"><canvas id="cv" aria-label="Your note"></canvas></div>
+  <div class="row">
+    <button class="go" id="save">Take it home</button>
+    <button class="ghost" id="copy">Copy</button>
+    <button class="ghost" id="again">Another</button>
+  </div>
+</main>
+<script>
+(() => {
+  const Q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s);
+  const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const NOTES = [
+    "There are very few problems I won’t first try to solve with food.",
+    "I think people remember how a room felt more than what was in it.",
+    "Some of the best nights start with ‘a few people are coming over.’",
+    "I like things that feel a little lived-in. Rooms, records, websites, people.",
+    "If you’ve been thinking about someone for a while, text them.",
+    "Good things don’t always need a reason to exist.",
+    "I’m trying to get better at making things before I feel completely ready.",
+    "Leave a little room for things you didn’t plan.",
+  ];
+  const S = { seed: +Q.get("seed") || (Math.random() * 4294967295) >>> 0, n: Q.has("n") ? +Q.get("n") : null, dark: Q.get("dark") === "1" };
+  const W = 1280, H = 1600;
+  // Where the writing goes on each paper, as fractions of the cut-out: [x, y, w, h], plus the paper's width on the sheet
+  // and what holds it down. Calibrated by eye against the renders.
+  const PAPERS = {
+    // base: turn to level the render. box: the writing area from the paper's centre, [dx, dy, w, h], all as fractions of the paper's width.
+    // top and half: where the top edge and the sides sit, for tape and clips. pin: where a pin goes.
+    "note-lined":    { base: 0.105, box: [0, 0.06, 0.8, 0.36], width: 0.92, top: -0.3, half: 0.45, rules: { first: -0.193, pitch: 0.055, count: 9 }, hold: ["tape-masking", "tape-masking"] },
+    "note-notebook": { base: 0.075, box: [0.07, 0.02, 0.62, 0.66], width: 0.86, top: -0.42, half: 0.42, rules: { first: -0.244, pitch: 0.0745, count: 8 }, hold: ["tape-washi"] },
+    "note-graph":    { base: 0.08, box: [0, 0.02, 0.7, 0.64], width: 0.84, top: -0.46, half: 0.43, hold: ["note-clip"] },
+    "note-tag":      { base: -0.25, box: [-0.01, 0.17, 0.35, 0.5], width: 0.66, top: -0.5, half: 0.3, pin: -0.33, hold: ["note-pin"] },
+  };
+  const ORDER = Object.keys(PAPERS);
+  const IMG = {}; let want = 0, got = 0;
+  const load = (key, src) => { want++; const im = new Image(); im.onload = () => { IMG[key] = im; if (++got === want) render(); }; im.onerror = () => { if (++got === want) render(); }; im.src = src; };
+  load("canvas", "textures/canvas.jpg");
+  [...ORDER, "tape-masking", "tape-washi", "note-clip", "note-pin"].forEach((n) => load(n, `textures/items/${n}.png`));
+  const GROUNDS = {
+    light: [[40, 34, 78], [110, 16, 68], [210, 24, 70], [34, 38, 64], [30, 8, 72], [350, 22, 76]],
+    dark: [[0, 0, 5], [0, 0, 5], [222, 40, 12], [150, 30, 11], [28, 16, 10], [275, 24, 13]],
+  };
+  function wrap(ctx, text, max) { const words = text.split(/\s+/), out = []; let line = ""; for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; }
+  function shadowed(ctx, im, x, y, w, h, rot, soft) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.shadowColor = "rgb(0 0 0 / .5)"; ctx.shadowBlur = W * 0.004; ctx.shadowOffsetY = W * 0.003; ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.shadowColor = "rgb(0 0 0 / .3)"; ctx.shadowBlur = W * soft; ctx.shadowOffsetY = W * soft * 0.7; ctx.shadowOffsetX = W * soft * 0.3; ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+  }
+  function render() {
+    if (got < want) return;
+    const cv = $("#cv"), ctx = cv.getContext("2d"), rnd = mulberry32(S.seed ^ 0x6e07);
+    cv.width = W; cv.height = H;
+    const set = S.dark ? GROUNDS.dark : GROUNDS.light, g = set[(S.seed >>> 5) % set.length];
+    ctx.fillStyle = `hsl(${g[0]} ${g[1]}% ${g[2]}%)`; ctx.fillRect(0, 0, W, H);
+    if (IMG.canvas) { ctx.save(); ctx.globalCompositeOperation = S.dark ? "soft-light" : "multiply"; ctx.globalAlpha = S.dark ? 0.7 : 0.5; const k = W / 1100; ctx.scale(k, k); ctx.fillStyle = ctx.createPattern(IMG.canvas, "repeat"); ctx.fillRect(0, 0, W / k, H / k); ctx.restore(); }
+    const vg = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.1, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, S.dark ? "rgb(255 255 255 / .05)" : "rgb(255 255 255 / .16)"); vg.addColorStop(1, S.dark ? "rgb(0 0 0 / .42)" : "rgb(0 0 0 / .22)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+    const idx = S.n != null ? S.n : S.seed, text = NOTES[idx % NOTES.length], key = ORDER[(S.seed >>> 3) % ORDER.length], P = PAPERS[key], paper = IMG[key];
+    if (!paper) return fit();
+    const pw = W * P.width, ph = pw * (paper.height / paper.width), rot = (rnd() - 0.5) * 0.07, cx = W / 2, cy = H * 0.47;
+    shadowed(ctx, paper, cx, cy, pw, ph, rot + P.base, 0.018);
+    // the writing and what holds the paper down are drawn in the levelled frame, so they turn with the paper
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+    const bx = (P.box[0] - P.box[2] / 2) * pw, by = (P.box[1] - P.box[3] / 2) * pw, bw = P.box[2] * pw, bh = P.box[3] * pw;
+    const ink = S.dark ? "hsl(222 70% 30%)" : "hsl(224 72% 30%)";
+    let fs, lines, base, sign;
+    ctx.fillStyle = ink; ctx.globalAlpha = 0.92; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    if (P.rules) { // sit the writing on the printed rules
+      const R = P.rules, y = (k) => (R.first + k * R.pitch) * pw;
+      for (let m = 0.8; m > 0.45; m -= 0.05) {
+        fs = R.pitch * pw * m; ctx.font = `500 ${fs}px Inter, system-ui, sans-serif`; lines = wrap(ctx, text, bw);
+        const k0 = 2; // write from the top of the page
+        if (k0 + lines.length <= R.count - 1) { base = lines.map((_, i) => y(k0 + i) - fs * 0.14); break; }
+      }
+      sign = y(R.count - 1) - fs * 0.14;
+    } else {
+      for (fs = pw * 0.075; fs > pw * 0.03; fs -= 2) { ctx.font = `500 ${fs}px Inter, system-ui, sans-serif`; lines = wrap(ctx, text, bw); if (lines.length * fs * 1.32 + fs * 1.6 < bh) break; }
+      base = lines.map((_, i) => by + fs + i * fs * 1.32); sign = by + bh;
+    }
+    lines.forEach((ln, i) => { ctx.save(); ctx.translate(bx, base[i]); ctx.rotate((rnd() - 0.5) * 0.01); ctx.fillText(ln, 0, 0); ctx.restore(); });
+    ctx.font = `500 ${fs * 0.7}px Inter, system-ui, sans-serif`; ctx.textAlign = "right"; ctx.fillText("Early Attoh", bx + bw, sign);
+    ctx.globalAlpha = 1;
+    P.hold.forEach((n, i) => {
+      const im = IMG[n]; if (!im) return;
+      if (n.startsWith("tape")) {
+        const w = pw * 0.26, h = w * (im.height / im.width), two = P.hold.length > 1, sx = two ? (i === 0 ? -1 : 1) : 0;
+        ctx.save(); ctx.translate(sx * P.half * pw * 0.8, P.top * pw + h * 0.1); ctx.rotate(two ? sx * -0.6 : -0.08); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 0.78; ctx.shadowColor = "rgb(0 0 0 / .25)"; ctx.shadowBlur = W * 0.004; ctx.shadowOffsetY = W * 0.002; ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+      } else if (n === "note-clip") { const w = pw * 0.2, h = w * (im.height / im.width); ctx.save(); shadowed(ctx, im, P.half * pw * 0.72, P.top * pw + h * 0.55, w, h, 0.9, 0.01); ctx.restore(); }
+      else if (n === "note-pin") { const w = pw * 0.15, h = w * (im.height / im.width); ctx.save(); shadowed(ctx, im, 0, P.pin * pw, w, h, 0, 0.012); ctx.restore(); }
+    });
+    ctx.restore();
+    fit();
+  }
+  function fit() {}
+  const textNow = () => NOTES[(S.n != null ? S.n : S.seed) % NOTES.length];
+  $("#again").onclick = () => { S.seed = (Math.random() * 4294967295) >>> 0; S.n = ((S.n != null ? S.n : S.seed) + 1) % NOTES.length; render(); };
+  $("#copy").onclick = async () => { try { await navigator.clipboard.writeText(`${textNow()}\n\nEarly Attoh, earlyattoh.com`); $("#copy").textContent = "Copied"; setTimeout(() => ($("#copy").textContent = "Copy"), 1600); } catch {} };
+  $("#save").onclick = () => { $("#cv").toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "for-the-road-note.jpg"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, "image/jpeg", 0.92); };
+  document.fonts && document.fonts.ready.then(render);
+})();
+</script>
+</body>
+</html>

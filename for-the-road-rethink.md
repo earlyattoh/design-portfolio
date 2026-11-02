@@ -346,3 +346,25 @@ make the choices instead of taking what they are dealt:
   the surface. The composer opens as its own view behind "Make your own", so the footer
   stays calm.
 - Save the arrangement in the browser for the visit only, never uploaded.
+
+
+#### Note, stage 8 (2026-11-02, in Framer, not published)
+
+The note was a quote and a "Copy it" button. It is now a paper note: ChatGPT rendered four
+blank papers (lined index card, torn notebook page, graph square, kraft tag) and four
+holders (masking tape, washi tape, paperclip, red pushpin), all transparent, no writing.
+`site/for-the-road/note.html` is the prototype. The note is set in ballpoint blue (Inter,
+no new typeface) on the same canvas ground as the wallpaper. Each paper is levelled in
+code and the text sits on its printed rules (measured from the renders: rule pitch 0.055
+and 0.0745 of the paper's width), with "Early Attoh" as the sign-off. One action (Take it
+home, a 1280 x 1600 JPEG of about 300 KB), plus Copy. "Another" picks the next note and
+the next paper. The quote stays as live text beside the thumbnail, so it can be read and
+selected.
+
+Ported to `ForTheRoad.tsx` as `noteImage` and `noteReady`, sharing `wallGround` with the
+wallpaper. Eight more assets uploaded (47 in the manifest). Also fixed in this stage: the
+wallpaper preview loaded its nine images on every page even when another gift was showing.
+Each gift now fetches only when it is the one on screen (the note takes three images, the
+card takes none). Backup: `assets/framer-code-backup/ForTheRoad.stage8.tsx`. Typechecks;
+checked in the local harness only. Next: the recipe, as an embossed ticket with a
+perforated stub.
