@@ -439,3 +439,19 @@ Panels top-align. The text column is centred beside the stage. When the componen
 than about 600 px the stage goes on top and the text below it.
 Backup: `assets/framer-code-backup/ForTheRoad.stage11.tsx`. Typechecks, checked in the local
 harness at 700 px only. The `visibility: inherit` fix to the pack from stage 10 stays.
+
+
+#### Stage 12: the stage fills the panel (2026-11-02, in Framer, not published)
+
+Feedback on stage 11: there was still dead space (the panel is as tall as the recipe's long
+text, but the stage was a fixed 300 px), so the foil card should extend to fill it. The stage
+now stretches to the full height of the panel (min 300 px) and measures itself; whatever is on
+it is sized from that measurement, so it fills the space:
+- the sealed pack and the card scale to the stage (up to 2.1 times, about 1.8 at the current
+  height), drawn at a density that stays sharp
+- the note and the ticket take the stage's full height, keeping their proportions
+- the wallpaper takes the stage's width (desktop) or height (phone)
+Previews are drawn at about 2x the size they are shown. Backup:
+`assets/framer-code-backup/ForTheRoad.stage12.tsx`. Typechecks, checked in the local harness
+at 700 px only. The wallpaper is a landscape image, so on desktop it still sits with space
+above and below it in the stage.
