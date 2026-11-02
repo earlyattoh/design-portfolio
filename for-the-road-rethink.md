@@ -275,3 +275,29 @@ Not ported to Framer yet. Port plan: shrink each cut-out to about 450 px as WebP
 if upload works from the sandbox, otherwise as data URIs, and replace
 `wallpaper()` in `ForTheRoad.tsx`. Old files (`tape.jpg`, `kraft.jpg`,
 `gold.jpg`) are unused.
+
+#### Fourth pass (2026-11-02): more Lagos and London life, curated fabric
+
+Feedback: add niche objects from Lagos and London life (2010s to 2022), keep the
+existing ones, reuse the same ChatGPT chat, ask ChatGPT for transparent PNGs
+instead of cutting backgrounds out, and use a fabric colour that works with the
+objects (black included). Asset generation was delegated to a subagent, which sent
+five prompts in the same chat and split each sheet with `site/for-the-road/tools/split_sheet.py`
+(uses the sheet's alpha when transparent, flood fill otherwise; needs pillow, numpy, scipy).
+
+New objects (20), all in `textures/items/`:
+- Lagos pins: suya, puff-puff, okada, pure water sachet, NEPA pole and bulb, petrol
+  generator, keke napep, QWERTY phone.
+- Lagos decals: BRT bus, jollof plate, plus two naira note stickers
+  (`decal-naira200`, `decal-naira500`).
+- London pins: tea and biscuit, fish and chips, sausage roll, hire bike.
+- London decals: travel card, MIND THE GAP strip, pigeon, pint.
+
+The two naira stickers are NOT used. Each shows a realistic portrait and reads
+close to real banknote design, so they are held back until I regenerate them as a
+portrait-free pattern note. The pool lists in `wallpaper.html` skip them.
+
+Fabric: the random hue is gone. The ground comes from a curated list of colours that
+sit well with the pins. Light: oat, sage, dusty blue, sand, stone, blush. Dark:
+black (double weight), navy, forest, warm charcoal, aubergine. The canvas weave
+shows through on all of them.

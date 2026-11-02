@@ -58,13 +58,14 @@
   const SIZES = { desktop: [2880, 1800], phone: [1290, 2796] };
   // ---- the objects: ChatGPT renders, cut out of their sheets ----
   const ITEMS = {
-    lagos: ["lagos-danfo", "lagos-bridge", "lagos-palm", "lagos-plane"],
-    london: ["london-bus", "london-cab", "london-bigben", "london-tower"],
-    decals: ["decal-phonebox", "decal-palm", "decal-umbrella"],
+    lagos: ["lagos-danfo", "lagos-bridge", "lagos-palm", "lagos-plane", "lagos-suya", "lagos-puffpuff", "lagos-okada", "lagos-purewater", "lagos-nepa", "lagos-generator", "lagos-keke", "lagos-blackberry"],
+    london: ["london-bus", "london-cab", "london-bigben", "london-tower", "london-tea", "london-fishchips", "london-sausageroll", "london-bike"],
+    decals: ["decal-phonebox", "decal-palm", "decal-umbrella", "decal-brt", "decal-jollof", "decal-oyster", "decal-mindgap", "decal-pigeon", "decal-pint"],
     ticket: "decal-ticket",
   };
   const IMG = {}; let want = 0, got = 0;
   const load = (key, src) => { want++; const im = new Image(); im.onload = () => { IMG[key] = im; if (++got === want) render(); }; im.onerror = () => { if (++got === want) render(); }; im.src = src; };
+  const have = (list) => list.filter((n) => IMG[n]);
   load("canvas", "textures/canvas.jpg");
   [...ITEMS.lagos, ...ITEMS.london, ...ITEMS.decals, ITEMS.ticket].forEach((n) => load(n, `textures/items/${n}.png`));
   const shuffle = (a, rnd) => a.map((v) => [rnd(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
@@ -72,18 +73,25 @@
   // lay an object down: a tight contact shadow, then a soft one, then the object
   function lay(ctx, im, x, y, rot, size, W, pinned) {
     const sc = Math.min((size / Math.sqrt(im.width * im.height)) * 0.8, 1.4), w = im.width * sc, h = im.height * sc;
+    const r = Math.hypot(w, h) / 2 * 0.8; x = Math.min(Math.max(x, r + W * 0.015), W - r - W * 0.015); // keep it on the sheet
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
     ctx.shadowColor = "rgb(0 0 0 / .55)"; ctx.shadowBlur = W * (pinned ? 0.004 : 0.003); ctx.shadowOffsetY = W * (pinned ? 0.003 : 0.0015); ctx.shadowOffsetX = W * 0.0012; ctx.drawImage(im, -w / 2, -h / 2, w, h);
     ctx.shadowColor = "rgb(0 0 0 / .32)"; ctx.shadowBlur = W * (pinned ? 0.02 : 0.012); ctx.shadowOffsetY = W * (pinned ? 0.012 : 0.006); ctx.shadowOffsetX = W * (pinned ? 0.005 : 0.002); ctx.drawImage(im, -w / 2, -h / 2, w, h);
     ctx.restore();
   }
-  const hue = () => (S.seed >>> 5) % 360;
+  // Grounds are picked, not random: each one sits well with the reds, yellows, blues and greens of the
+  // pins. Black is in the dark set. [hue, saturation %, lightness %]
+  const GROUNDS = {
+    light: [[40, 34, 78], [110, 16, 68], [210, 24, 70], [34, 38, 64], [30, 8, 72], [350, 22, 76]],
+    dark: [[0, 0, 5], [0, 0, 5], [222, 40, 12], [150, 30, 11], [28, 16, 10], [275, 24, 13]],
+  };
+  const ground = () => GROUNDS[S.dark ? "dark" : "light"][(S.seed >>> 5) % GROUNDS[S.dark ? "dark" : "light"].length];
   function render() {
     if (got < want) return;
-    const [W, H] = SIZES[S.size], cv = $("#cv"), ctx = cv.getContext("2d"), h = hue(), rnd = mulberry32(S.seed ^ 0x51ed);
+    const [W, H] = SIZES[S.size], cv = $("#cv"), ctx = cv.getContext("2d"), gd = ground(), rnd = mulberry32(S.seed ^ 0x51ed);
     cv.width = W; cv.height = H;
-    ctx.fillStyle = S.dark ? `hsl(${h} 54% 24%)` : `hsl(${h} 58% 68%)`; ctx.fillRect(0, 0, W, H);
-    if (IMG.canvas) { ctx.save(); ctx.globalCompositeOperation = S.dark ? "soft-light" : "multiply"; ctx.globalAlpha = S.dark ? 0.95 : 0.6; const k = W / 1100, pt = ctx.createPattern(IMG.canvas, "repeat"); ctx.scale(k, k); ctx.fillStyle = pt; ctx.fillRect(0, 0, W / k, H / k); ctx.restore(); }
+    ctx.fillStyle = `hsl(${gd[0]} ${gd[1]}% ${gd[2]}%)`; ctx.fillRect(0, 0, W, H);
+    if (IMG.canvas) { ctx.save(); ctx.globalCompositeOperation = S.dark ? "soft-light" : "multiply"; ctx.globalAlpha = S.dark ? 0.7 : 0.5; const k = W / 1100, pt = ctx.createPattern(IMG.canvas, "repeat"); ctx.scale(k, k); ctx.fillStyle = pt; ctx.fillRect(0, 0, W / k, H / k); ctx.restore(); }
     const g = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.1, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, "rgb(255 255 255 / " + (S.dark ? ".05" : ".16") + ")"); g.addColorStop(1, "rgb(0 0 0 / " + (S.dark ? ".42" : ".22") + ")"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const u = Math.min(W, H);
     const slots = S.size === "desktop"
@@ -91,7 +99,7 @@
       : [[0.5, 0.45, 0.72, 0.04], [0.5, 0.13, 0.54, -0.06], [0.74, 0.73, 0.46, 0.1], [0.27, 0.74, 0.5, -0.05], [0.27, 0.9, 0.38, 0.04], [0.74, 0.9, 0.36, -0.06]];
     const smalls = S.size === "desktop" ? [[0.07, 0.52, 0.26, -0.2], [0.58, 0.84, 0.24, 0.2]] : [[0.13, 0.3, 0.3, 0.2], [0.88, 0.5, 0.3, -0.2]];
     // two Lagos and two London pins, the ticket, and one more decal on the big spots; two small decals fill gaps
-    const lagos = shuffle(ITEMS.lagos, rnd), london = shuffle(ITEMS.london, rnd), decals = shuffle(ITEMS.decals, rnd);
+    const lagos = shuffle(have(ITEMS.lagos), rnd), london = shuffle(have(ITEMS.london), rnd), decals = shuffle(have(ITEMS.decals), rnd);
     const pins = shuffle([lagos[0], london[0], lagos[1], london[1]], rnd);
     const big = shuffle([pins[1], pins[2], pins[3], ITEMS.ticket, decals[0]], rnd);
     const placed = [[pins[0], slots[0], true], ...big.map((n, i) => [n, slots[i + 1], n.startsWith("lagos") || n.startsWith("london")])];
