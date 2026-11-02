@@ -323,3 +323,26 @@ Checked in the local harness with the live CDN images: preview, desktop and phon
 export. Not yet checked: the real Framer preview, a phone device. One unused test asset
 (`ftr-test-danfo`) is left in the Framer asset library. The Agege loaf reads as a
 generic sliced loaf, the cross pendant's cross is pearl rather than gold.
+
+
+#### Published (2026-11-02)
+
+Stage 7 went live as Framer version `090b98a7c` at https://earlyattoh.framer.ai, with
+the user's go-ahead. The footer now carries the Lagos and London pins-and-decals
+wallpaper. Not yet checked on a real phone or in the live footer.
+
+#### Future iteration: let visitors compose their own wallpaper
+
+Today a visit gets a set chosen from the seed. A later version should let the visitor
+make the choices instead of taking what they are dealt:
+- **Pick and choose the objects.** A tray of every pin and decal, so they can add the
+  ones that mean something to them and leave out the rest.
+- **Move them.** Drag to reposition, with rotate and resize, so the layout is theirs.
+- **Background colour.** Choose from the curated grounds (black included), not just
+  the one the seed gave.
+- **Background material.** Choose the fabric: canvas, and other materials such as denim,
+  felt, leather or corkboard (each a ChatGPT texture, as the weave was).
+- Keep the principle from the brief: one obvious action, at most two small options on
+  the surface. The composer opens as its own view behind "Make your own", so the footer
+  stays calm.
+- Save the arrangement in the browser for the visit only, never uploaded.
