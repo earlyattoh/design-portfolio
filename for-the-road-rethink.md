@@ -461,3 +461,15 @@ above and below it in the stage.
 
 Stages 11 and 12 (sealed pack back to the card only, one large stage for every gift that
 fills the panel) went live on the user's go-ahead. Framer version `e1938abb1`.
+
+#### Stage 13: case no longer cropped (2026-11-02)
+
+With the case on, the open card is about 202 px tall against the 182 px the stage assumed, so
+the bottom of the case was cut off. The stage now measures the case's real height for the
+wrapper and the fit scale, the open card container no longer has a fixed height, and the fit
+scale can drop to 0.5 instead of stopping at 1. Typechecks. Not checked in the local harness.
+Backup: `assets/framer-code-backup/ForTheRoad.stage13.tsx`.
+
+#### Published (2026-11-02, fourth publish)
+
+Stage 13 went live on the user's go-ahead. Framer version `44ab84d10`.
