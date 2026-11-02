@@ -237,38 +237,41 @@ above), so "another" opens a new pack and the gift inside can be any of the four
 Build each in the prototype first, then port. Start with the wallpaper, since it
 is the one that reads weakest today.
 
-### Wallpaper prototype (2026-11-01, second pass)
+### Wallpaper prototype (2026-11-02, third pass: photoreal Lagos and London)
 
 `site/for-the-road/wallpaper.html`, standalone, run from the same localhost
-server. The first pass (kraft paper, tape, stamps, barcode) was rejected: "not sure
-i like them". Direction after feedback: decal stickers or enamel pins, more
-colour. References on Cosmos ("enamel pin collection", "vinyl sticker sheet
-retro"): flat saturated enamel inside a thin metal line, hard gloss, travel
-objects, white die-cut borders on vinyl.
+server. Pass 1 (kraft, tape, stamps) and pass 2 (pins and decals drawn in code)
+were both rejected: "doesn't look well crafted". Direction now: a Lagos and
+London motif instead of the repeated hero pin, and ChatGPT renders so the objects
+are photoreal.
 
-The sheet is now a coloured canvas fabric with a running-stitch border, holding
-- enamel pins in gold line: a round hero pin (gold ring text and the dithered
-  mark on navy), a plane, a suitcase, a sunburst;
-- die-cut vinyl decals with a white offset border: a seal, an "ADMIT ONE" ticket
-  (LOS to LON), a "WAS HERE" pill, and small sparkles.
+Three ChatGPT sheets (four objects each, on a flat background), cut into
+transparent PNGs by a flood fill from the border (`site/for-the-road/textures/items/`):
 
-Each visit gets its own palette from the seed (ground hue plus five hues kept
-away from it). Everything is drawn in code, no names or numbers are invented. One
-action (Take it home), two options (Desktop or Phone, Light or Dark), plus
-"Another".
-
-Two ChatGPT renders, texture only, made 2026-11-01 and converted to JPEG in
-`site/for-the-road/textures/`:
-
-| File | Size | Prompt used |
+| Sheet | Objects | Background asked for |
 |---|---|---|
-| `canvas.jpg` | 1024 x 1024 | "Create an image: a seamless top-down photographic texture of plain woven cotton canvas fabric, evenly lit, flat, no shadows, no seams, no objects, no text, neutral light grey, visible fine weave and tiny fibres, square tile, macro photo." Multiplied over the tinted ground in light, soft-light in dark. |
-| `gold.jpg` | 512 x 512 | "Now create another image: a seamless top-down macro photo texture of brushed polished gold metal, evenly lit, horizontal fine brushing lines, soft subtle gradient sheen, no objects, no text, no seams, square tile." Used as a pattern for the pin rims, ring text and mark dots. |
+| Lagos pins | danfo minibus, Third Mainland Bridge at sunset, palm and sun, green and white plane | pure white |
+| London pins | red double-decker, black taxi, Elizabeth Tower, Tower Bridge | pure white |
+| Decals | "LOS to LON" ticket, red telephone box, palm and sun badge, umbrella | dark charcoal, so the white die-cut border shows |
 
-`tape.jpg` and `kraft.jpg` are left in the folder from the first pass and are no
-longer used.
+Prompts (pins): "Create an image: a photorealistic macro product photo of four
+separate hard enamel souvenir pins from [Lagos, Nigeria / London] arranged in a
+clean 2 by 2 grid with wide empty gaps ... glossy domed enamel in saturated
+colours, thin polished gold metal outlines, crisp cloisonne detail ... Pure flat
+white background, soft even studio lighting, no cast shadows, no text, no
+letters." Decals: "... four separate glossy die-cut vinyl stickers, each with a
+thick white border following its outline ... on a flat dark charcoal background"
+with the four subjects above. The canvas weave texture (`canvas.jpg`) is from the
+earlier pass and stays as the ground, tinted by the seed.
 
-Not ported to Framer yet. Port plan: replace `wallpaper()` in `ForTheRoad.tsx`,
-embed shrunken copies of the two textures as data URIs (gold about 15 KB, canvas
-about 40 KB at 512 px), port the drawing functions as they are, and reuse
-`renderDitheredMark` for the mark.
+Each visit picks two Lagos and two London pins, always the ticket, one more decal
+and two small decals, and places them with two-layer shadows on the tinted canvas.
+Objects are sized by area so tall and wide ones read evenly. One action (Take it
+home), two options (Desktop or Phone, Light or Dark), plus "Another". Nothing
+invented: the only text is LOS and LON, which are the real route.
+
+Not ported to Framer yet. Port plan: shrink each cut-out to about 450 px as WebP
+(12 files, about 20 to 40 KB each, so about 350 KB), host them as Framer assets
+if upload works from the sandbox, otherwise as data URIs, and replace
+`wallpaper()` in `ForTheRoad.tsx`. Old files (`tape.jpg`, `kraft.jpg`,
+`gold.jpg`) are unused.

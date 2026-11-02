@@ -9,9 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <!--
   Phase 2, the wallpaper. Standalone, nothing here touches the live Framer site.
-  A sheet of enamel pins and die-cut vinyl decals on a coloured canvas fabric. Each
-  visit gets its own palette. Textures (canvas.jpg, gold.jpg) came from ChatGPT on
-  2026-11-01 and are texture only; every object is drawn in code.
+  A sheet of Lagos and London enamel pins and die-cut vinyl decals on coloured canvas.
+  The pins and decals are photoreal ChatGPT renders (2026-11-01), cut out of three
+  sheets into textures/items/. The canvas weave is a ChatGPT texture too. Each visit
+  picks and places a different set, on a ground colour taken from the seed.
   One action (Take it home), two options (Desktop or Phone, Light or Dark).
   Run: python3 -m http.server 8077 -d site/for-the-road, then open /wallpaper.html
   Demo hooks: ?seed=123&size=phone&dark=1
@@ -55,150 +56,47 @@
   const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const S = { seed: +Q.get("seed") || (Math.random() * 4294967295) >>> 0, size: Q.get("size") === "phone" ? "phone" : "desktop", dark: Q.get("dark") === "1" };
   const SIZES = { desktop: [2880, 1800], phone: [1290, 2796] };
-  const TEX = {}; let GOLD = null; const gold = () => GOLD || "#c9a227";
-  ["canvas", "gold"].forEach((n) => { const im = new Image(); im.onload = () => { TEX[n] = im; if (n === "gold") GOLD = document.createElement("canvas").getContext("2d").createPattern(im, "repeat"); render(); }; im.src = `textures/${n}.jpg`; });
+  // ---- the objects: ChatGPT renders, cut out of their sheets ----
+  const ITEMS = {
+    lagos: ["lagos-danfo", "lagos-bridge", "lagos-palm", "lagos-plane"],
+    london: ["london-bus", "london-cab", "london-bigben", "london-tower"],
+    decals: ["decal-phonebox", "decal-palm", "decal-umbrella"],
+    ticket: "decal-ticket",
+  };
+  const IMG = {}; let want = 0, got = 0;
+  const load = (key, src) => { want++; const im = new Image(); im.onload = () => { IMG[key] = im; if (++got === want) render(); }; im.onerror = () => { if (++got === want) render(); }; im.src = src; };
+  load("canvas", "textures/canvas.jpg");
+  [...ITEMS.lagos, ...ITEMS.london, ...ITEMS.decals, ITEMS.ticket].forEach((n) => load(n, `textures/items/${n}.png`));
+  const shuffle = (a, rnd) => a.map((v) => [rnd(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
 
-  // ---- dithered mark in the visitor's ink (same idea as the card art) ----
-  function markBits(g) {
-    const cv = document.createElement("canvas"); cv.width = g; cv.height = g; const c = cv.getContext("2d");
-    const gr = c.createRadialGradient(g / 2, g * 0.5, g * 0.05, g / 2, g / 2, g * 0.75); gr.addColorStop(0, "#777"); gr.addColorStop(0.55, "#b0b0b0"); gr.addColorStop(1, "#eee"); c.fillStyle = gr; c.fillRect(0, 0, g, g);
-    c.fillStyle = "#000"; c.font = `800 ${g * 0.5}px Inter, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("ea", g / 2, g * 0.62);
-    c.strokeStyle = "#000"; c.lineWidth = g * 0.045; c.lineCap = "round"; const cx = g / 2, cy = g * 0.2, s = g * 0.24; c.beginPath(); c.moveTo(cx, cy - s * 0.55); c.lineTo(cx, cy + s * 0.55); c.moveTo(cx - s * 0.32, cy - s * 0.2); c.lineTo(cx + s * 0.32, cy - s * 0.2); c.moveTo(cx - s * 0.22, cy + s * 0.12); c.lineTo(cx + s * 0.22, cy + s * 0.12); c.stroke();
-    const d = c.getImageData(0, 0, g, g).data, e = new Float32Array(g * g); for (let i = 0; i < e.length; i++) e[i] = 1 - d[i * 4] / 255;
-    const out = new Uint8Array(g * g), put = (x, y, v) => { if (x >= 0 && x < g && y < g) e[y * g + x] += v; };
-    for (let y = 0; y < g; y++) for (let x = 0; x < g; x++) { const i = y * g + x, o = e[i], n = o > 0.5 ? 1 : 0; out[i] = n; const er = (o - n) / 8; put(x + 1, y, er); put(x + 2, y, er); put(x - 1, y + 1, er); put(x, y + 1, er); put(x + 1, y + 1, er); put(x, y + 2, er); }
-    return out;
-  }
-  const BITS = markBits(96);
-  function drawMark(c, x, y, size, ink) { const g = 96, d = size / g; c.fillStyle = ink; for (let j = 0, i = 0; j < g; j++) for (let k = 0; k < g; k++, i++) if (BITS[i]) c.fillRect(x + k * d, y + j * d, d * 0.94, d * 0.94); }
-
-  // ---- helpers ----
-  const off = (w, h) => { const c = document.createElement("canvas"); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
-  const poly = (pts, s) => { const p = new Path2D(); pts.forEach(([a, b], i) => (i ? p.lineTo(a * s, b * s) : p.moveTo(a * s, b * s))); p.closePath(); return p; };
-  const metal = (x, path, lw) => { x.save(); x.lineJoin = "round"; x.lineCap = "round"; x.strokeStyle = gold(); x.lineWidth = lw; x.stroke(path); x.strokeStyle = "rgb(60 35 0 / .35)"; x.lineWidth = lw * 0.18; x.stroke(path); x.restore(); };
-  function domed(c, w, h, path) { // the wet look of hard enamel
-    c.save(); c.clip(path);
-    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "rgb(255 255 255 / .42)"); g.addColorStop(0.4, "rgb(255 255 255 / 0)"); g.addColorStop(0.75, "rgb(0 0 0 / 0)"); g.addColorStop(1, "rgb(0 0 0 / .26)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    const sp = c.createRadialGradient(w * 0.3, h * 0.24, 0, w * 0.3, h * 0.24, w * 0.34); sp.addColorStop(0, "rgb(255 255 255 / .6)"); sp.addColorStop(1, "rgb(255 255 255 / 0)"); c.fillStyle = sp; c.fillRect(0, 0, w, h);
-    c.restore();
-  }
-  function vinyl(c, w, h) { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "rgb(255 255 255 / .34)"); g.addColorStop(0.35, "rgb(255 255 255 / 0)"); g.addColorStop(0.7, "rgb(255 255 255 / 0)"); g.addColorStop(0.85, "rgb(255 255 255 / .14)"); g.addColorStop(1, "rgb(255 255 255 / 0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); }
-  function ringText(x, txt, cx, cy, r, size, fill, weight = 800) {
-    x.save(); x.fillStyle = fill; x.font = `${weight} ${size}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; const step = (Math.PI * 2) / txt.length;
-    for (let i = 0; i < txt.length; i++) { const a = -Math.PI / 2 + i * step; x.save(); x.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); x.rotate(a + Math.PI / 2); x.fillText(txt[i], 0, 0); x.restore(); }
-    x.restore();
-  }
-  // a die-cut decal: the art is padded, then a white border is grown around its outline
-  function diecut(art, b) {
-    const w = art.width, h = art.height, t = off(w, h), tc = t.getContext("2d");
-    for (const k of [0.55, 1]) for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2; tc.drawImage(art, Math.cos(a) * b * k, Math.sin(a) * b * k); }
-    tc.globalCompositeOperation = "source-in"; tc.fillStyle = "#fff"; tc.fillRect(0, 0, w, h);
-    const o = off(w, h), oc = o.getContext("2d"); oc.drawImage(t, 0, 0); oc.drawImage(art, 0, 0); return o;
-  }
-  const padded = (w, h, b, fn) => { const c = off(w + 2 * b, h + 2 * b), x = c.getContext("2d"); x.translate(b, b); fn(x, w, h); return c; };
-
-  // ---- enamel pins: flat colour in a gold line, domed and glossy ----
-  function heroPin(s, P) {
-    const c = off(s, s), x = c.getContext("2d"), r = s / 2;
-    const outer = new Path2D(); outer.arc(r, r, r * 0.93, 0, 7); const inner = new Path2D(); inner.arc(r, r, r * 0.66, 0, 7);
-    x.fillStyle = P.a; x.fill(outer); x.fillStyle = P.navy; x.fill(inner);
-    domed(x, s, s, outer); metal(x, outer, s * 0.045); metal(x, inner, s * 0.02);
-    ringText(x, "EARLY ATTOH • FOR THE ROAD • LOS • LON • ", r, r, r * 0.8, s * 0.07, P.cream);
-    drawMark(x, s * 0.21, s * 0.2, s * 0.58, gold());
-    return c;
-  }
-  function planePin(s, P) {
-    const c = off(s, s), x = c.getContext("2d"), body = poly([[0.5, 0.04], [0.57, 0.3], [0.96, 0.58], [0.96, 0.67], [0.57, 0.56], [0.55, 0.82], [0.72, 0.92], [0.72, 0.97], [0.5, 0.92], [0.28, 0.97], [0.28, 0.92], [0.45, 0.82], [0.43, 0.56], [0.04, 0.67], [0.04, 0.58], [0.43, 0.3]], s);
-    x.fillStyle = P.b; x.fill(body); domed(x, s, s, body); metal(x, body, s * 0.032);
-    const line = new Path2D(); line.moveTo(s * 0.5, s * 0.14); line.lineTo(s * 0.5, s * 0.8); metal(x, line, s * 0.014);
-    return c;
-  }
-  function casePin(s, P) {
-    const c = off(s, s), x = c.getContext("2d"), body = new Path2D(); body.roundRect(s * 0.12, s * 0.27, s * 0.76, s * 0.64, s * 0.08);
-    const handle = new Path2D(); handle.moveTo(s * 0.37, s * 0.27); handle.lineTo(s * 0.37, s * 0.14); handle.lineTo(s * 0.63, s * 0.14); handle.lineTo(s * 0.63, s * 0.27);
-    x.fillStyle = P.c; x.fill(body); const band = new Path2D(); band.rect(s * 0.31, s * 0.27, s * 0.12, s * 0.64); band.rect(s * 0.57, s * 0.27, s * 0.12, s * 0.64);
-    x.save(); x.clip(body); x.fillStyle = P.cream; x.fill(band); x.restore();
-    domed(x, s, s, body); metal(x, handle, s * 0.036); metal(x, body, s * 0.034);
-    [0.31, 0.57].forEach((px) => { const b = new Path2D(); b.rect(s * px, s * 0.27, s * 0.12, s * 0.64); metal(x, b, s * 0.012); });
-    return c;
-  }
-  function sunPin(s, P) {
-    const c = off(s, s), x = c.getContext("2d"), pts = []; for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? 0.34 : 0.48; pts.push([0.5 + Math.cos(a) * rr, 0.5 + Math.sin(a) * rr]); }
-    const star = poly(pts, s), disc = new Path2D(); disc.arc(s / 2, s / 2, s * 0.22, 0, 7);
-    x.fillStyle = P.f; x.fill(star); x.fillStyle = P.yellow; x.fill(disc); domed(x, s, s, star); metal(x, star, s * 0.028); metal(x, disc, s * 0.022);
-    return c;
-  }
-
-  // ---- vinyl decals: flat print, glossy film, white die-cut border ----
-  function sealDecal(s, P) {
-    const b = s * 0.06;
-    return diecut(padded(s, s, b, (x) => {
-      const r = s / 2; x.beginPath(); x.arc(r, r, r, 0, 7); x.fillStyle = P.d; x.fill();
-      x.strokeStyle = P.cream; x.lineWidth = s * 0.014; x.beginPath(); x.arc(r, r, r * 0.9, 0, 7); x.stroke(); x.beginPath(); x.arc(r, r, r * 0.56, 0, 7); x.stroke();
-      ringText(x, "FOR THE ROAD • EARLY ATTOH • LOS • LON • ", r, r, r * 0.73, s * 0.085, P.cream);
-      x.beginPath(); x.arc(r, r, r * 0.5, 0, 7); x.fillStyle = P.cream; x.fill();
-      x.fillStyle = P.d; x.font = `800 ${s * 0.3}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("ea", r, r + s * 0.02);
-      x.save(); x.beginPath(); x.arc(r, r, r, 0, 7); x.clip(); vinyl(x, s, s); x.restore();
-    }), b);
-  }
-  function ticketDecal(s, P) {
-    const W = s * 1.5, H = s * 0.62, b = s * 0.06;
-    return diecut(padded(W, H, b, (x) => {
-      x.beginPath(); x.roundRect(0, 0, W, H, H * 0.1); x.fillStyle = P.c; x.fill();
-      x.fillStyle = P.cream; x.textAlign = "left"; x.textBaseline = "alphabetic"; x.font = `800 ${H * 0.25}px Inter, sans-serif`; x.fillText("ADMIT ONE", W * 0.06, H * 0.4);
-      x.font = `700 ${H * 0.14}px "JetBrains Mono", monospace`; x.fillText("VISITOR COPY", W * 0.06, H * 0.63); x.fillText("LOS  →  LON", W * 0.06, H * 0.84);
-      x.strokeStyle = P.cream; x.lineWidth = H * 0.016; x.setLineDash([H * 0.05, H * 0.045]); x.beginPath(); x.moveTo(W * 0.76, H * 0.1); x.lineTo(W * 0.76, H * 0.9); x.stroke(); x.setLineDash([]);
-      x.save(); x.translate(W * 0.88, H * 0.5); x.rotate(-Math.PI / 2); x.font = `800 ${H * 0.24}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("EA", 0, 0); x.restore();
-      x.globalCompositeOperation = "destination-out"; [0, H].forEach((py) => { x.beginPath(); x.arc(W * 0.76, py, H * 0.08, 0, 7); x.fill(); }); [0, W].forEach((px) => { x.beginPath(); x.arc(px, H / 2, H * 0.12, 0, 7); x.fill(); });
-      x.globalCompositeOperation = "source-over"; vinyl(x, W, H);
-    }), b);
-  }
-  function pillDecal(s, P) {
-    const W = s * 1.4, H = s * 0.44, b = s * 0.06;
-    return diecut(padded(W, H, b, (x) => {
-      x.beginPath(); x.roundRect(0, 0, W, H, H / 2); x.fillStyle = P.yellow; x.fill();
-      x.beginPath(); x.roundRect(H * 0.09, H * 0.09, W - H * 0.18, H * 0.82, H * 0.41); x.strokeStyle = P.navy; x.lineWidth = H * 0.03; x.stroke();
-      x.fillStyle = P.navy; x.font = `800 ${H * 0.34}px Inter, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("WAS HERE", W / 2, H * 0.54);
-      vinyl(x, W, H);
-    }), b);
-  }
-  function sparkle(s, col) {
-    const b = s * 0.09;
-    return diecut(padded(s, s, b, (x) => { const r = s / 2, p = new Path2D(); p.moveTo(r, 0); p.quadraticCurveTo(r, r, s, r); p.quadraticCurveTo(r, r, r, s); p.quadraticCurveTo(r, r, 0, r); p.quadraticCurveTo(r, r, r, 0); x.fillStyle = col; x.fill(p); vinyl(x, s, s); }), b);
-  }
-
-  // ---- placing things on the sheet ----
-  function lay(ctx, img, x, y, rot, W, pinned) {
+  // lay an object down: a tight contact shadow, then a soft one, then the object
+  function lay(ctx, im, x, y, rot, size, W, pinned) {
+    const sc = Math.min((size / Math.sqrt(im.width * im.height)) * 0.8, 1.4), w = im.width * sc, h = im.height * sc;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-    ctx.shadowColor = pinned ? "rgb(0 0 0 / .5)" : "rgb(0 0 0 / .3)"; ctx.shadowBlur = W * (pinned ? 0.009 : 0.006); ctx.shadowOffsetY = W * (pinned ? 0.006 : 0.003); ctx.shadowOffsetX = W * (pinned ? 0.003 : 0.001);
-    ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
+    ctx.shadowColor = "rgb(0 0 0 / .55)"; ctx.shadowBlur = W * (pinned ? 0.004 : 0.003); ctx.shadowOffsetY = W * (pinned ? 0.003 : 0.0015); ctx.shadowOffsetX = W * 0.0012; ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.shadowColor = "rgb(0 0 0 / .32)"; ctx.shadowBlur = W * (pinned ? 0.02 : 0.012); ctx.shadowOffsetY = W * (pinned ? 0.012 : 0.006); ctx.shadowOffsetX = W * (pinned ? 0.005 : 0.002); ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.restore();
   }
   const hue = () => (S.seed >>> 5) % 360;
-  function palette(h, rnd) {
-    const pool = [100, 150, 200, 250, 300].map((d) => (h + d) % 360).sort(() => rnd() - 0.5), col = (hh, l) => `hsl(${hh} 70% ${l}%)`;
-    return { navy: `hsl(${(h + 215) % 360} 62% 16%)`, cream: "#FFF4DC", yellow: "hsl(46 96% 57%)", a: col(pool[0], 44), b: col(pool[1], 52), c: col(pool[2], 46), d: col(pool[3], 48), f: col(pool[4], 54) };
-  }
   function render() {
-    const [W, H] = SIZES[S.size], cv = $("#cv"), ctx = cv.getContext("2d"), h = hue(), rnd = mulberry32(S.seed ^ 0x51ed), P = palette(h, rnd);
+    if (got < want) return;
+    const [W, H] = SIZES[S.size], cv = $("#cv"), ctx = cv.getContext("2d"), h = hue(), rnd = mulberry32(S.seed ^ 0x51ed);
     cv.width = W; cv.height = H;
-    ctx.fillStyle = S.dark ? `hsl(${h} 50% 25%)` : `hsl(${h} 62% 70%)`; ctx.fillRect(0, 0, W, H);
-    if (TEX.canvas) { ctx.save(); ctx.globalCompositeOperation = S.dark ? "soft-light" : "multiply"; ctx.globalAlpha = S.dark ? 0.95 : 0.6; const k = W / 1100, pt = ctx.createPattern(TEX.canvas, "repeat"); ctx.scale(k, k); ctx.fillStyle = pt; ctx.fillRect(0, 0, W / k, H / k); ctx.restore(); }
-    const g = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.1, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, "rgb(255 255 255 / " + (S.dark ? ".05" : ".16") + ")"); g.addColorStop(1, "rgb(0 0 0 / " + (S.dark ? ".42" : ".2") + ")"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = S.dark ? `hsl(${h} 54% 24%)` : `hsl(${h} 58% 68%)`; ctx.fillRect(0, 0, W, H);
+    if (IMG.canvas) { ctx.save(); ctx.globalCompositeOperation = S.dark ? "soft-light" : "multiply"; ctx.globalAlpha = S.dark ? 0.95 : 0.6; const k = W / 1100, pt = ctx.createPattern(IMG.canvas, "repeat"); ctx.scale(k, k); ctx.fillStyle = pt; ctx.fillRect(0, 0, W / k, H / k); ctx.restore(); }
+    const g = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.1, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, "rgb(255 255 255 / " + (S.dark ? ".05" : ".16") + ")"); g.addColorStop(1, "rgb(0 0 0 / " + (S.dark ? ".42" : ".22") + ")"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const u = Math.min(W, H);
-    ctx.save(); ctx.setLineDash([u * 0.013, u * 0.011]); ctx.lineCap = "round"; ctx.strokeStyle = "rgb(255 244 220 / .6)"; ctx.lineWidth = u * 0.004; ctx.beginPath(); ctx.roundRect(u * 0.035, u * 0.035, W - u * 0.07, H - u * 0.07, u * 0.03); ctx.stroke(); ctx.restore();
     const slots = S.size === "desktop"
-      ? [[0.5, 0.52, 0.5, -0.04], [0.25, 0.27, 0.3, -0.1], [0.78, 0.24, 0.31, 0.08], [0.2, 0.78, 0.3, 0.06], [0.79, 0.78, 0.3, -0.05], [0.91, 0.5, 0.26, 0.1]]
-      : [[0.5, 0.44, 0.62, 0.04], [0.5, 0.14, 0.46, -0.06], [0.76, 0.72, 0.27, 0.1], [0.34, 0.74, 0.34, -0.05], [0.3, 0.9, 0.24, 0.04], [0.7, 0.9, 0.22, -0.06]];
-    const sparks = S.size === "desktop" ? [[0.07, 0.5, 0.1, 0.2], [0.56, 0.1, 0.08, -0.1], [0.5, 0.93, 0.09, 0.3], [0.4, 0.2, 0.05, 0]] : [[0.12, 0.3, 0.13, 0.2], [0.88, 0.52, 0.12, 0.3], [0.86, 0.3, 0.09, -0.2], [0.14, 0.58, 0.09, 0.1]];
-    const kinds = [
-      [(s) => planePin(s, P), true], [(s) => casePin(s, P), true], [(s) => sunPin(s, P), true], [(s) => sealDecal(s, P), false], [(s) => ticketDecal(s, P), false], [(s) => pillDecal(s, P), false],
-    ];
-    const order = kinds.map((_, i) => i).sort(() => rnd() - 0.5);
-    if (order[4] >= 4) { const j = order.findIndex((v, i) => i < 4 && v < 4); [order[4], order[j]] = [order[j], order[4]]; } // the last slot is narrow: no wide decals there
-    const items = [{ img: heroPin(u * slots[0][2], P), slot: slots[0], pinned: true }];
-    slots.slice(1).forEach((sl, i) => { const k = kinds[order[i]]; items.push({ img: k[0](u * sl[2]), slot: sl, pinned: k[1] }); });
-    sparks.forEach((sl, i) => items.push({ img: sparkle(u * sl[2], [P.yellow, P.f, P.b, P.yellow][i % 4]), slot: sl, pinned: false }));
-    items.forEach((it) => lay(ctx, it.img, it.slot[0] * W, it.slot[1] * H, it.slot[3] + (rnd() - 0.5) * 0.06, W, it.pinned));
+      ? [[0.5, 0.5, 0.52, -0.04], [0.24, 0.27, 0.34, -0.1], [0.79, 0.25, 0.34, 0.08], [0.2, 0.77, 0.34, 0.06], [0.8, 0.77, 0.34, -0.05], [0.88, 0.5, 0.22, 0.1]]
+      : [[0.5, 0.45, 0.72, 0.04], [0.5, 0.13, 0.54, -0.06], [0.74, 0.73, 0.46, 0.1], [0.27, 0.74, 0.5, -0.05], [0.27, 0.9, 0.38, 0.04], [0.74, 0.9, 0.36, -0.06]];
+    const smalls = S.size === "desktop" ? [[0.07, 0.52, 0.26, -0.2], [0.58, 0.84, 0.24, 0.2]] : [[0.13, 0.3, 0.3, 0.2], [0.88, 0.5, 0.3, -0.2]];
+    // two Lagos and two London pins, the ticket, and one more decal on the big spots; two small decals fill gaps
+    const lagos = shuffle(ITEMS.lagos, rnd), london = shuffle(ITEMS.london, rnd), decals = shuffle(ITEMS.decals, rnd);
+    const pins = shuffle([lagos[0], london[0], lagos[1], london[1]], rnd);
+    const big = shuffle([pins[1], pins[2], pins[3], ITEMS.ticket, decals[0]], rnd);
+    const placed = [[pins[0], slots[0], true], ...big.map((n, i) => [n, slots[i + 1], n.startsWith("lagos") || n.startsWith("london")])];
+    smalls.forEach((sl, i) => placed.push([decals[i + 1] || decals[1], sl, false]));
+    placed.forEach(([n, sl, pinned]) => IMG[n] && lay(ctx, IMG[n], sl[0] * W, sl[1] * H, sl[3] + (rnd() - 0.5) * 0.06, u * sl[2], W, pinned));
     fit();
   }
   function fit() { const cv = $("#cv"); cv.style.width = S.size === "desktop" ? "100%" : "min(100%, 320px)"; }
