@@ -58,16 +58,17 @@
   const SIZES = { desktop: [2880, 1800], phone: [1290, 2796] };
   // ---- the objects: ChatGPT renders, cut out of their sheets ----
   const ITEMS = {
-    lagos: ["lagos-danfo", "lagos-bridge", "lagos-palm", "lagos-plane", "lagos-suya", "lagos-puffpuff", "lagos-okada", "lagos-purewater", "lagos-nepa", "lagos-generator", "lagos-keke", "lagos-blackberry"],
-    london: ["london-bus", "london-cab", "london-bigben", "london-tower", "london-tea", "london-fishchips", "london-sausageroll", "london-bike"],
-    decals: ["decal-phonebox", "decal-palm", "decal-umbrella", "decal-brt", "decal-jollof", "decal-oyster", "decal-mindgap", "decal-pigeon", "decal-pint"],
+    lagos: ["lagos-danfo", "lagos-bridge", "lagos-palm", "lagos-plane", "lagos-suya", "lagos-puffpuff", "lagos-okada", "lagos-purewater", "lagos-nepa", "lagos-generator", "lagos-keke", "lagos-blackberry", "lagos-agege", "lagos-coins"],
+    london: ["london-bus", "london-cab", "london-bigben", "london-tower", "london-tea", "london-fishchips", "london-sausageroll", "london-bike", "london-pound", "london-roundel", "london-tube"],
+    decals: ["decal-phonebox", "decal-palm", "decal-umbrella", "decal-brt", "decal-jollof", "decal-oyster", "decal-mindgap", "decal-pigeon", "decal-pint", "decal-tubemap"],
+    faith: ["faith-bible", "faith-cross"],
     ticket: "decal-ticket",
   };
   const IMG = {}; let want = 0, got = 0;
   const load = (key, src) => { want++; const im = new Image(); im.onload = () => { IMG[key] = im; if (++got === want) render(); }; im.onerror = () => { if (++got === want) render(); }; im.src = src; };
   const have = (list) => list.filter((n) => IMG[n]);
   load("canvas", "textures/canvas.jpg");
-  [...ITEMS.lagos, ...ITEMS.london, ...ITEMS.decals, ITEMS.ticket].forEach((n) => load(n, `textures/items/${n}.png`));
+  [...ITEMS.lagos, ...ITEMS.london, ...ITEMS.decals, ...ITEMS.faith, ITEMS.ticket].forEach((n) => load(n, `textures/items/${n}.png`));
   const shuffle = (a, rnd) => a.map((v) => [rnd(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
 
   // lay an object down: a tight contact shadow, then a soft one, then the object
@@ -100,7 +101,9 @@
     const smalls = S.size === "desktop" ? [[0.07, 0.52, 0.26, -0.2], [0.58, 0.84, 0.24, 0.2]] : [[0.13, 0.3, 0.3, 0.2], [0.88, 0.5, 0.3, -0.2]];
     // two Lagos and two London pins, the ticket, and one more decal on the big spots; two small decals fill gaps
     const lagos = shuffle(have(ITEMS.lagos), rnd), london = shuffle(have(ITEMS.london), rnd), decals = shuffle(have(ITEMS.decals), rnd);
+    const faith = shuffle(have(ITEMS.faith), rnd);
     const pins = shuffle([lagos[0], london[0], lagos[1], london[1]], rnd);
+    if (faith.length && rnd() < 0.6) pins[3] = faith[0]; // a token of faith most visits
     const big = shuffle([pins[1], pins[2], pins[3], ITEMS.ticket, decals[0]], rnd);
     const placed = [[pins[0], slots[0], true], ...big.map((n, i) => [n, slots[i + 1], n.startsWith("lagos") || n.startsWith("london")])];
     smalls.forEach((sl, i) => placed.push([decals[i + 1] || decals[1], sl, false]));

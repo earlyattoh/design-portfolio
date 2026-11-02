@@ -301,3 +301,25 @@ Fabric: the random hue is gone. The ground comes from a curated list of colours 
 sit well with the pins. Light: oat, sage, dusty blue, sand, stone, blush. Dark:
 black (double weight), navy, forest, warm charcoal, aubergine. The canvas weave
 shows through on all of them.
+
+
+#### Stage 7: wallpaper ported to Framer (2026-11-02, not published)
+
+Added to the pool: Agege bread, naira coins, a pound coin, a Bible and a cross pendant
+(a token of faith, one in most visits), a Tube-style roundel, a Tube train and a transit
+line sticker. The naira note stickers stay out of this iteration by choice.
+
+`ForTheRoad.tsx` in Framer (project vNBgBsE7Z7EriDXw20ID) now has the pins-and-decals
+wallpaper in place of the old mesh-gradient one. 39 images (38 objects plus the canvas
+weave, WebP, about 60 KB each) are uploaded as Framer assets by passing a data URL to
+`framer.uploadImage` (raw bytes still fail in the sandbox). Only the 9 a visit uses are
+fetched, when the wallpaper panel opens; the CDN allows cross-origin canvas, so the saved
+file works. The asset ids are in `site/for-the-road/tools/framer-asset-manifest.json`.
+The preview and Take one home both wait for the images (9 s cap). The saved file is now a
+JPEG (about 0.9 MB phone, about 2 MB desktop) instead of a PNG (8.8 MB). Backup of the
+Framer file: `assets/framer-code-backup/ForTheRoad.stage7.tsx` (gitignored).
+
+Checked in the local harness with the live CDN images: preview, desktop and phone
+export. Not yet checked: the real Framer preview, a phone device. One unused test asset
+(`ftr-test-danfo`) is left in the Framer asset library. The Agege loaf reads as a
+generic sliced loaf, the cross pendant's cross is pearl rather than gold.
