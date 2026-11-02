@@ -414,3 +414,28 @@ any pack opened. It now inherits visibility. Backup:
 `assets/framer-code-backup/ForTheRoad.stage10.tsx`. Typechecks, checked in the local harness
 only. Static render (no JavaScript, or Framer's canvas) now shows a sealed pack for every gift,
 so the quote and recipe text are in the page but hidden until opened.
+
+
+#### Stage 11: the sealed pack goes back to the card only, and a bigger stage (2026-11-02, in Framer, not published)
+
+Feedback on stage 10: the sealed pack did not feel like it worked for every gift, so it is
+reverted to the visitor card only (the decision that "every gift comes from the pack" is
+dropped; the earlier open item in this doc no longer applies). Second point: the gifts were
+too small on desktop, so the layout was rethought.
+
+What was wrong: the component is a fixed 700 px wide, and each gift was a 132 px thumbnail
+beside a block of text. Every gift also took the height of the tallest panel (the card's
+column of controls), which left a lot of dead space under the smaller ones.
+
+What it is now: every gift sits on the same large "stage" on the left (380 x 300, a soft
+neutral surface with an inner line), with the text and the actions in a column on the right.
+- wallpaper: the real wallpaper image, 340 x 212 on desktop or 120 x 260 for phone
+- note: the finished note, 208 x 260
+- recipe: the ticket, 166 x 260 (the recipe stays as live text beside it)
+- card and its pack: drawn as before and shown 1.45 times larger (the card is drawn at 3x
+  density so it stays sharp), about 192 x 264
+One stage height means the panels are close in height, so there is far less empty space.
+Panels top-align. The text column is centred beside the stage. When the component is narrower
+than about 600 px the stage goes on top and the text below it.
+Backup: `assets/framer-code-backup/ForTheRoad.stage11.tsx`. Typechecks, checked in the local
+harness at 700 px only. The `visibility: inherit` fix to the pack from stage 10 stays.
