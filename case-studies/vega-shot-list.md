@@ -27,8 +27,24 @@ Status: `todo` until the file exists in `assets/vega/`.
 | 10 | Missing documents | KqNWK 1013:146915 Funds - Operations - Issue Document | Fund-level document request. Does not name a blocked team | todo |
 | 11 | Insufficient permissions | none | Gap. No denied state | todo |
 
+## Second pass (2026-11-13)
+Confirmed empty: Graveyard and "----" in KqNWK; Cover holds only a thumbnail; the V1 file's
+Apollo, Carlyle and two separator pages. Confirmed different: xL4Xz is its own file with two
+flow-map pages (section per team, plus registered, closed-end and evergreen processes).
+Still nothing for slots 3, 9, 11, a six-team permissions matrix, or a post-rejection state.
+Slot 10 is still only the fund-level document screen (KqNWK 1013:146915).
+Unviewed leads: xL4Xz 1:182169 "Reject with reason" (best slot 8 UI), xL4Xz 1:41792 flow
+nodes for a rejected subscription, xL4Xz 1:8067 contacts permissions drawer, KqNWK Settings
+483:81966, User Access 483:78941 and 732:109562, Set roles 441:90848 (found by name only).
+Not yet covered because of the call limit: V1 file pages 2:81320, 0:1, 2:150895, 2:220884,
+2:159696, and uJ4tg pages 1:3, 0:1, 13:8055, 13:8056, 254:43859. uJ4tg shares the page names
+of KqNWK but its contents have not been compared.
+
 ## Redaction before any export
-- Every V1 and V2 screen carries a client name (logo, fund names, an email, a case title).
+- Decision (2026-11-13): the client names and the person names on screen stay as they are, no
+  scrubbing. `README.md` and `vega.md` still say screens are redacted, so one of them needs
+  updating to match.
+- Context: every V1 and V2 screen carries a client name (logo, fund names, an email, a case title).
   Slots 5 to 7 are affected most. This conflicts with the "cleared 2026-09-30, data is
   dummy" note in `vega.md` open item 5, so confirm what exactly was cleared.
 - The Initial close and Closings frames (KqNWK 483:80736, GlZsX 1:101204) show four
