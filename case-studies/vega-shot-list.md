@@ -33,12 +33,29 @@ Apollo, Carlyle and two separator pages. Confirmed different: xL4Xz is its own f
 flow-map pages (section per team, plus registered, closed-end and evergreen processes).
 Still nothing for slots 3, 9, 11, a six-team permissions matrix, or a post-rejection state.
 Slot 10 is still only the fund-level document screen (KqNWK 1013:146915).
-Unviewed leads: xL4Xz 1:182169 "Reject with reason" (best slot 8 UI), xL4Xz 1:41792 flow
-nodes for a rejected subscription, xL4Xz 1:8067 contacts permissions drawer, KqNWK Settings
-483:81966, User Access 483:78941 and 732:109562, Set roles 441:90848 (found by name only).
-Not yet covered because of the call limit: V1 file pages 2:81320, 0:1, 2:150895, 2:220884,
-2:159696, and uJ4tg pages 1:3, 0:1, 13:8055, 13:8056, 254:43859. uJ4tg shares the page names
-of KqNWK but its contents have not been compared.
+Access note: the files now live in the Project Gather folder of the Selar + Spec Work (Rev)
+team, which lifted the Figma call limit. Copies to use: V2 Carlyle copy (KqNWK, unchanged key),
+Vega Workbench copy (GlZsX), Apollo update copy (uJ4tg), plus new copies Early Subscriptions
+(COLL7) and V1 Apollo (kHlRw).
+
+## Third pass (2026-11-13), all pages of all six files that the tools can read
+Nothing new for slots 3, 4, 9, 10 or 11. The V1 Apollo copy has no Kanban or board anywhere.
+- Slot 3: no board in any file. Nearest is the Closings stage strip in uJ4tg 3024:175224 (five
+  stages above a table). The Kanban has to come from the Make file (user exports it).
+- Slot 4: no six-team by document-type matrix. Only contact permission grids (COLL7 1:8067),
+  investor role tables (KqNWK 441:90887), flat user lists. Dept Tag KqNWK 714:57855 supplies the
+  six team names and colours. GlZsX 1:191649 is a restricted view showing only Wire
+  Instructions, the nearest picture of "a team sees its slice".
+- Slot 8: the rejection step is real. GlZsX 1:184389 Rejection Confirmation modal (reason box,
+  Confirm rejection) sits inside the actions menu frame 1:182731. COLL7 1:182169 is a
+  questionnaire tab, not a reject state. Nothing shows who rejected or the state afterwards.
+- Slot 9: only task due dates reading "Yesterday" or "8 days ago" (kHlRw 2:87333). No expired
+  state.
+- Slot 10: only a text string. Slot 11: no denied state. Closest, KqNWK 7060:173561 (Treasury
+  wire review).
+- Not checked: about 500 Reference frames in GlZsX and COLL7 (keyword hits only), the Permissions
+  cell and Subscription deadline components (GlZsX 1:168685, 1:204311), uJ4tg Presentation Assets
+  Knowledge Base and Events frames, and the V2 file's remaining OpsWorkbench top-level frames.
 
 ## Redaction before any export
 - Decision (2026-11-13): the client names and the person names on screen stay as they are, no
