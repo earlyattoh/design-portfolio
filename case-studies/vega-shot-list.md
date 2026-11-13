@@ -82,3 +82,22 @@ extra frames listed above, which is the cheapest gain.
 ## Tooling note
 The Figma plan's MCP call limit was reached during the survey. Exports may need to wait
 for it to reset, or be done by hand from Figma (select frame, export at 2x).
+
+## Exported (2026-11-13)
+Files are in `assets/vega/` (gitignored, so local only). Product screens are 3456x2234 (2x). The
+flowchart is 8000x1718 (0.69x, the frame is 11555 wide). The modal is 1620x1071 (3x). The
+screens captured with the screenshot tool (08a, 04x, 07e, 07f, 06b) are 1728x1117 (1x), because
+that tool will not scale past natural size. Re-export at 2x with the download tool if needed.
+
+| Slot | Files | Source frames |
+|------|-------|---------------|
+| 2 | 02-approval-process-flowchart.png | GlZsX 1:115135, the parallel half only; draw the linear contrast |
+| 4 (support) | 04x-restricted-view-wire-instructions.png, 04y-dept-tags.png | GlZsX 1:191649, KqNWK 714:57855; not the matrix itself |
+| 5 | 05a-maker-checker-pending.png, 05b-...-processing.png, 05c-...-approved.png | KqNWK 7060:173561, 7060:173871, 7060:174192 |
+| 6 | 06-tasks-view.png, 06b-tasks-filtered-mentioned.png | KqNWK 11672:60281, 568:116261 |
+| 7 | 07a-funds-view, 07b-closings-expanded, 07c-initial-close, 07d-subscription-overview, 07e-documents-tab, 07f-activity-log | KqNWK 483:79739, 483:78096, 483:80736, 483:80799, 703:112437, 714:55298 |
+| 8 | 08a-actions-menu-reject-with-reason.png, 08b-rejection-confirmation-modal.png | GlZsX 1:182731, 1:184389 |
+
+Slots 1, 3, 9, 10, 11 have no export: no suitable frame (3 is the Make file export, 9 and 11
+are with the user). Frames 05a to 05c and 07c carry the client names on screen, per the
+decision above.
