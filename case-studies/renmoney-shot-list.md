@@ -14,11 +14,9 @@ Files, by short key (first 5 characters of the Figma file key):
 - **7anR3** "Renmoney - Bloom (Copy)": component library only, no app screens.
 - **25FjB** "cards (Copy)": card design work only, one page.
 
-## Watch this first: dates
-`renmoney.md` says Jul 2020 to Nov 2021 and the era note says the work shipped in 2020 and 2021.
-The fullest file is named "v3 ... 2022", and its newest frames (Send Money 15606:*, Loan
-10725:* and 15981:*) are a "NEW 2022 set". Anything made after Nov 2021 must not be shown as
-this role's work. Confirm which frames date from the tenure before they are exported.
+## Dates (settled 2026-11-14)
+The "2022" in "v3 mobile renmoney 2022" is the year the user collated the most complete file, not
+a date of the work. All frames in these files count as tenure work (Jul 2020 to Nov 2021).
 
 | # | Slot | Best source | Verdict | Status |
 |---|------|-------------|---------|--------|
