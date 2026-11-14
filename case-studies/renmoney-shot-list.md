@@ -1,58 +1,64 @@
 # Renmoney shot list
 
 Source: the `[IMAGE n]` slots in `renmoney.md`. Files go in `assets/renmoney/` (gitignored), named
-`NN-slug.png`. Survey done 2026-11-14 across the five Renmoney copies in Project Gather. Nothing
-exported yet: most sequences are not confirmed, so the exports wait on the decisions below.
-Redaction: cleared 2026-09-30, faces are the user's own and the ID names are fake.
+`NN-slug.png`. Surveyed 2026-11-14 across the five Renmoney copies in Project Gather, then swept
+page by page. Nothing exported yet: the Figma tool-call limit (Full seat, Pro plan) was reached
+during the sweep, so exports and screenshots of the key page wait for it to reset.
+Redaction: cleared 2026-09-30. Faces are the user's own and ID names are fake.
+Dates: settled. The "2022" in "v3 mobile renmoney 2022" is the collation year; every frame counts
+as tenure work (Jul 2020 to Nov 2021).
 
 Files, by short key (first 5 characters of the Figma file key):
-- **K9Kum** "Renmoney Mobile 2.1 (Copy)": 2020 to 2021 era. Pages Onboarding, Loans, Target Savings,
-  Fixed Deposit, Save Easy, Plans. Only Loans and Onboarding were opened.
-- **0cPWz** "v3 mobile renmoney 2022 (Extu) (Copy)": newest and fullest (Loan, Save, Payments, Cards,
-  Dashboards, Onboarding, Components, Error State Modals). Many frames labelled Renflex / Insta Loan.
-- **DzMPS** "Renmoney Mobile 3 (Copy)": oldest flows (Loan Onboarding v1 and v2) plus a Material kit.
-- **7anR3** "Renmoney - Bloom (Copy)": component library only, no app screens.
-- **25FjB** "cards (Copy)": card design work only, one page.
+- **0cPWz** "v3 mobile renmoney 2022 (Extu) (Copy)": the main file, 38 pages. Holds the key page below.
+- **K9Kum** "Renmoney Mobile 2.1 (Copy)": 2020 to 2021 era, 26 pages (Fixed Deposit, Target Savings, Save Easy,
+  Nano Loan, Prototype, More). Some pages are marked as dropped.
+- **DzMPS** "Renmoney Mobile 3 (Copy)": oldest loan flows (v1, v2) plus a Material kit. 35 pages, none opened yet.
+- **7anR3** "Renmoney - Bloom (Copy)": component library, called "Bloom" on its cover and "RENCORE V2.0" on the logo sheet.
+- **25FjB** "cards (Copy)": card design, one page.
 
-## Dates (settled 2026-11-14)
-The "2022" in "v3 mobile renmoney 2022" is the year the user collated the most complete file, not
-a date of the work. All frames in these files count as tenure work (Jul 2020 to Nov 2021).
+## The key page: 0cPWz page 143:10 "Graveyard [it's here]"
+About 941 top-level nodes. Not old work: it holds the "R3.0" redesign (375x812 frames, sky-blue home),
+laid out as a labelled grid at roughly x -26867 to -19295, y -23858 to -10535. Higher node IDs (3005,
+3074, 3079, 3125, 3145, 3193) are later edits layered on the 1023 and 1051 ids. Sibling pages:
+1283:2 "Lending Graveyard [here too]" (the 2020 lending flow) and 799:0 "Graveyard - Annex" (home
+explorations and a reserve-card flow). Mapped from frame names and sizes only: **no screenshot of this
+page has been taken yet** apart from two frames viewed (R3.0 Home 3079:41675 and ID capture 1051:17250).
 
-| # | Slot | Best source | Verdict | Status |
-|---|------|-------------|---------|--------|
-| 1 | Original loan flow, drop-off marked | 0cPWz none. DzMPS "Flows - Loan Onboarding v1" (page 723:4) and "v2" (page 422:0), 360x640 frames | The flow exists (calculator, create account, personal, employment, account details, provisional offer). No frame has a compliance step, drop-off marker or 60% anywhere. Do not label any frame as the compliance step: the drop-off must be drawn or annotated from the case study text | partial |
-| 2 | ID verification, eleven frames | 0cPWz Onboarding: BVN 787:14793, BVN OTP 787:14627, Face Selfie 1000:149, others. Document upload 1511:29159, 1511:29166, 10719:91037, 10719:91058. NIN frames 2283:39797, 2335:40578, 10975:91793 | No document type to capture to quality to retake to selfie to confirmation run exists, and no eleven-frame run. Pieces only | partial |
-| 3 | Quality check and retake | 0cPWz Error State Modals (14283:114325): "3D" facematch 14283:114450, 14283:115001 ("No face captured") | A face-capture failure modal, not a document quality check or retake. The caption's claim (quality checked before submission) is not shown | partial |
-| 4 | Home, wireframe under, shipped over | none | Not in Bloom or cards. Look in 0cPWz Dashboards (36:0) and the unopened Wireframe/rough pages in K9Kum | gap |
-| 5 | Three home directions | none | Same as 4. Dashboards 2 (2190:37681) and Mockups unopened | gap |
-| 6 | Sign up, five frames | 0cPWz Onboarding: Email 787:14419/14605, Password incomplete 787:14758, complete 712:141098, BVN 787:14793, OTP 787:14627 | Live password checklist exists (8 characters pass, special character fail). The flow is Email, Password, BVN, OTP, selfie, PIN, not "number, OTP, verification, password". Caption needs to match the frames | partial |
-| 7 | Create a savings goal, seven frames | 0cPWz Save (50:26): Define Target 14746:112535, Confirmation 213:1612, Created 14749:115751 and 14746:112956, payment method 14749:115503, 14749:115547, 14749:115591 | Closest ordering only. The first step is "Name your Smart Goal", not goal type then target then monthly amount. Seven frames not confirmed | partial |
-| 8 | Savings goal states | 0cPWz Save: In progress "Trip to Dubai" 16379:124221 (also 15428:141596, 4701:90273), Goal reached 4701:90084 | Two of three found. No empty-goals state: the zero-state frames are dashboards, not savings | partial |
-| 9 | Send money, six frames | 0cPWz Payments (50:28): 2022 set 15606:122020, 15617:123731, 15606:122078, 15606:122206, 15606:122332. Older set 642:13420, 642:9950, 642:9999, 642:10097, 642:9811, 2283:39969 | Two sets. The 2022 set is outside the tenure (see dates). The older set has recipient, amount, note, PIN, receipt. Processing and sent not identified | partial |
-| 10 | Loan flow, six frames | 0cPWz Loan (214:4311): Offer Summary 10719:91372, Enter PIN 10725:91073, Loading 10725:90988, Receipt 10725:91278. Middle set 10353:88328, 10353:88374, 10353:88383 | 10725:91485 is the home dashboard, not an active loan. 15981:126223 is a cancellation reason screen, not the offer. Active loan screen not confirmed. 10725:* ids are the latest set (check dates) | partial |
-| 11 | Activity and reports | none | Only Activity - Transactions 213:9382, 213:9406 and History 2362:49. No monthly totals, trend or category charts | gap |
-| 12 | Card request, five frames | 0cPWz Cards (22:192): Cards 11460:93020, Customize 11461:94367, Confirm 11460:93142, Enter Pin 11460:93385, Request Sent 11460:93352 | Request, customise, confirm, PIN, sent. No benefits, tier or delivery-option frames. Caption needs to match | partial |
-| 13 | ATM finder | none | Nothing | gap |
-| 14 | Linked accounts and cards | none | Only Block/Unblock (11213:92668, 11228:92962) and "Saved card" payment frames | gap |
-| 15 | Eight constraints beside two cards | none | No frame or text lists the eight requirements. The constraint list has to come from the user or be drawn from the case study text | gap |
-| 16 | 25 card exploration grid | 25FjB "renmoney" page: art grid image 637:4502 (4096x2731, also 638:10077, 637:7529); concept cards "Card 1" to "Card 12" (frames 1:2885 to 1:2932); art cards "xCard 1" to "xCard 24" (1:9711, 1:10354, 1:10258 and others) | No single frame holds 25. The art grid is a dense tiled spread, a good stand-in. 25 distinct directions are not confirmed | partial |
-| 17 | Shipped tiers, Standard and Onyx, front and back | 25FjB "Card 28, Front & Back" 703:4085 (2396x726), "Card 82, Front & Back" 703:4086 (2410x726); presentation frames 708:4315, 709:4956, 711:5158, 708:4352 | Two black matte cards. Nothing in the file is labelled Ren Standard or Ren Onyx, so which is which is unconfirmed. Back shows the cardholder name "Ann Abubakar" (fake) | partial |
-| 18 | Component library screens | 7anR3 Bloom: Cover 1040:33448 (1920x960), Components 01 Buttons 0:11224, 02 Forms 0:13492, Dropdown 0:18324, Tables 0:18850 | Strong. A real library with Normal/Hover/Active/Disabled states. Marked "WORK IN PROGRESS", version 1.0. 0cPWz Components (2:2906) is the older, smaller library. Nothing in either file proves "three squads" | have |
-| 19 | Documentation screens | 7anR3 Addons (0:22741), Grids (0:6064); 0cPWz Components has redlines and three design principles | Documentation kit (spacing measures, notes, Material and Bootstrap grids), not documentation screens | partial |
+| # | Slot | Frames (in order) | Where | Verdict | Status |
+|---|------|-------------------|-------|---------|--------|
+| 1 | Original loan flow, compliance step | "Select Loan Terms" 1283:251, 1283:314, 1283:377; Loan Amount 1283:1048; Calculator 1283:955; bank link Okra 1283:657 and Mono 1283:669; Offer 1283:1150; credit check 1283:639 | 0cPWz 1283:2 | The 2020 flow. Note 1283:1148 reads "The CBN and CPC require information to be passed on to the customers in the clearest way possible", which is the regulator wording behind the case study. Several screens carry "By selecting 'Continue' you agree to the terms" and "By proceeding you give us permission to collect financial information and run credit checks". No drop-off or 60% marker, so the marker is drawn or annotated from the case study text | partial |
+| 2 | ID verification, eleven frames | 1051:16519, 1051:16761, 1051:17083, 1051:17174, 1051:17250, 1051:17329, 1051:17399, 1051:17475, 1051:17551, 1051:17619, 1051:17865 | 0cPWz 143:10 | Exactly eleven. Supersedes the older set on 213:4108 Account Management (1211 to 1222). 1051:17250 is passport capture (viewed) | have (ids) |
+| 3 | Quality check and retake | 1051:17329 "Check quality" (review); older 213:4948, 213:5231 | 0cPWz 143:10, 213:4108 | A quality-check frame exists inside the eleven. No frame named retake | partial |
+| 4 | Home, wireframe under and shipped over | WF1.0 1023:17639 (360x720), WF1.1 1023:17664, WF1.2 1023:17682 (360x812) against R3.0 Home 1023:16685 and 3079:41675 (375x812) | 0cPWz 143:10 | Named "WF" but sizes differ and none were viewed. Check they are real wireframes. A common size is needed for the toggle | partial |
+| 5 | Three home directions | Dashboard: Simple 799:1 (frame 799:1178), Simple with gradient 799:4 (799:252), Large card text exploration 799:7 (799:1431); also Lively with gradient, Clean, Clean - Dark 799:2567 to 799:2573 | 0cPWz 799:0 | Three real variants, set in two rows. Viewed | have |
+| 6 | Sign up, five frames | 1013:16261, 1013:16332, 1013:16403, 1013:16487, 1013:16580 | 0cPWz 143:10 | Number, confirm number, verifying, create password, filled. Live password validation not confirmed. Older set: Onboarding 0:1 (Phone 999:3092, OTP 999:3154, BVN 787:14793, Password 787:14758 and 712:141098) | have (ids) |
+| 7 | Create a savings goal, seven frames | 3005:46257, 3005:46330, 3005:46424, 3005:46508, 3005:46619, 3005:46694, 3005:46815 | 0cPWz 143:10 | Emergency, New Home, Vacation, Target, Set Amount, Confirmation, Created. Exactly seven | have (ids) |
+| 8 | Savings goal states | In progress 3005:45610, 3005:45786; reached 3005:46051; list 3005:45461 | 0cPWz 143:10 | No empty-goals state. Zero State NTB frames are dashboards (2373:41119, 14928:117240, 15440:124178). Ask whether a goals empty state exists | partial |
+| 9 | Send money, six frames | recipient 642:12270 (later 1096:16634, 1097:44611); amount 642:12471; confirm 642:12536 (later 1097:44881); processing 642:12644; sent 642:12772 (later 1097:44994) | 0cPWz 143:10 | Recipient, amount, confirm, processing, sent: five distinct steps. Sixth not identified (the "later" duplicates may fill it) | have (ids) |
+| 10 | Loan flow, six frames | Offer summary 3125:74888, Enter PIN 3125:74657, Waiting 3125:74613, Receipt 3125:74681, Active Loan 3125:74690 | 0cPWz 143:10 | Five found; processing is likely "Waiting". Also Loan page 214:4311 sets 10725:* and 13953:* | have (ids) |
+| 11 | Activity and reports | 642:12844, 642:13036, 642:13254 ("Show per Category") | 0cPWz 143:10 | Three frames. No monthly totals/trend or transaction-detail frame confirmed | partial |
+| 12 | Card request, five frames | 1010:16255, 1010:16256, 1010:16257, 1010:16258, 1010:16259 ("R3.0 Requst Card 1-5") | 0cPWz 143:10 | Exactly five | have (ids) |
+| 13 | ATM finder | Searching 642:11961, Result 642:12012, Detail 642:12168 | 0cPWz 143:10 | Result holds the nearby list, Detail is directions | have (ids) |
+| 14 | Linked accounts and cards | Settings Bank & Cards 1051:18143, 1051:18293, 1051:18390, 1051:18484; older K9Kum More 3375:0 (edit and delete card/bank states, empty state 4450:24955) | 0cPWz 143:10, K9Kum | Four frames; unlink and primary states not confirmed. K9Kum has the delete/empty states | partial |
+| 15 | The eight card constraints | image 101:4062 "image 18" (4074x2509) | 25FjB 0:1 | **Found.** An image of the brief. Eight requirements: coloured Mastercard logo; gold chip on front; white wifi sign on front; silver foil (front or back); "debit" on a front top corner; standard black strip on back; authorised signature strip on back; customer name on back. Plus five "things we agreed on" (big white logo, logo without the blossom, colour options, full colour front and back, matte). Beside two card variants: Card 28 and Card 82 | have |
+| 16 | 25 card exploration grid | spreads 637:4502 and 638:10077 (4096x2731, 21 cards each); 15 art cards xCard 1:9711, 1:9867, 1:9964, 1:10066, 1:10162, 1:10258, 1:10354, 906:4142, 101:4063, 101:4219, 101:4316, 101:4418, 101:7671, 101:7767, 101:7863; concept Cards 1 to 12 (boards 1:2885 to 1:2932) | 25FjB 0:1 | No clean 25 grid. About 7 art illustrations plus about 7 typographic and colour directions plus the 12 earlier concepts. A spread image is the best stand-in; the "25" claim in the caption needs the user to confirm the count | partial |
+| 17 | Shipped tiers, Standard and Onyx | Card 28 703:4085 (2396x726), Card 82 703:4086 (2410x726); presentation 708:4315, 709:4956, 711:5158 (white card), 708:4352 | 25FjB 0:1 | Black wave-pattern Renmoney cards, front and back. Nothing is labelled Standard or Onyx. 711:5158 is a white card (maybe the second tier). User to confirm | partial |
+| 18 | Component library | Bloom cover 1040:33448; Components pages 0:11224 (Buttons), 0:13492 (Forms), 0:18324 (Dropdown), 0:18850 (Tables), 0:19417 to 0:22550 | 7anR3 | Library exists. Only the cover and Logo sheet were screenshotted | have (ids) |
+| 19 | Documentation screens | Addons "Measuring & Notes" 0:22741, Grids 0:6064; 0cPWz Design Principles 1179:21448 (three principles), Components redlines | 7anR3, 0cPWz | A measuring kit and principles text, not documentation screens | partial |
 
-## Other things to resolve
-- **"safebank":** the only winner marker, 25FjB 704:4225 "Card Winner - Guerilla testing", shows a black card
-  branded "safebank", with a green renmoney variant beside it. Check against what shipped before any caption
-  says which card won.
-- **Card test scores:** text node 1:2937 reads "Card1 - 4 Card2 - 5 ... Card12 - 3". It looks like per card
-  rankings but its meaning is unconfirmed. Do not quote it.
-- **Unopened pages that could close gaps:** 0cPWz More (213:4107, saved but unparsed), Lending 2, Savings
-  duplicate, Onboarding v3.0.1/2/3, Notifications, Mockups, Offer page iterations, Archive; K9Kum Target
-  Savings, Fixed Deposit, Save Easy, Plans, Dashboard, More, rough designs; DzMPS User Journey, Mockups, Web Draft.
-- **Open item 2 in `renmoney.md`:** export the component and documentation screens (18, 19). Bloom covers 18.
+## Answers recorded
+- **"safebank":** a working or placeholder brand name on card mockups, not a client. The guerilla-test winner
+  (704:4225, typographic "Ego. Owo. Kudi. Money.") is branded safebank. The shipped cards are the black
+  Renmoney wave cards. So the winner is a tested concept, not what shipped. Unconfirmed whether it shipped.
+- **Score text 1:2937** ("Card1 - 4 Card2 - 5 ... Card12 - 3"): no legend found. Do not state a meaning. Ask the user.
 
-## Needed from the user
-1. Which frames date from Jul 2020 to Nov 2021, or the intended source for each flow.
-2. Slots 11, 13, 14 and 15: do they exist elsewhere, or are they cut?
-3. The compliance step and drop-off marker for slot 1: is there a screenshot of the original?
-4. Ren Standard and Ren Onyx: which frames are they?
+## Not yet opened (call limit)
+0cPWz: Archive 5594:86740, User journey 13596:106055, Junk 1493:25439, Dashboards 2 and Lending 2 screenshots.
+K9Kum: Nano 6759:0, ui kit 256:345, 1st Review 2378:0, app store materials 1640:0, rough designs 2478:0.
+DzMPS: all 35 pages (Mockups 3:30020, Flows v1 723:4 and v2 422:0, Material and Android Components,
+Guide pages). 7anR3: Grids, Typography, Layer Styles, Icons, Components 01 to 13, Addons.
+
+## Next steps
+1. When the Figma limit resets: screenshot page 143:10 in sections to confirm the frame lists above, then
+   export the sequences at 2x (about 60 frames) into `assets/renmoney/`.
+2. User to confirm: Standard and Onyx, the 25 count, the score text, whether a savings empty state exists.

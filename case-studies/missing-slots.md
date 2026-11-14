@@ -32,29 +32,26 @@ Tick a row off here and in the shot list when the file is in `assets/<project>/`
 
 ## Renmoney
 
+Most of this case study lives on one page: 0cPWz page 143:10 "Graveyard [it's here]" (the R3.0 redesign).
+The rows below are what is still missing or partial after that page was mapped (by name; not yet viewed).
+
 | Slot | What the slot should show | Status | What exists / where to look |
 |------|---------------------------|--------|------------------------------|
-| 1 | The original 2020 loan application with the drop-off point marked: the compliance step the regulator required, where completion stalled (about 60% finished) | Partial | The original flow exists (calculator, details, offer). The compliance step and drop-off marker are not identified |
-| 2 | ID verification, eleven frames in sequence: document type, capture, quality check, retake, selfie, confirmation | Partial | Pieces only (BVN, document upload, selfie). No run |
-| 3 | Quality check and retake states: capture quality checked before submission so the retake takes seconds | Partial | Only a face-capture failure modal |
-| 4 | Home, wireframe under and shipped over, same size so a toggle lines up | Gap | Look on the page named "it's here" and in Dashboards, wireframes, rough designs |
-| 5 | Three home directions side by side and what each prioritised | Gap | As slot 4 |
-| 6 | Sign up, five frames: number, OTP, verification, password with live validation | Partial | Real flow is email, password, BVN, OTP, selfie, PIN. Caption must match the frames |
-| 7 | Create a savings goal, seven frames: goal type, target, monthly amount, confirmation | Partial | Closest set starts at "Name your Smart Goal". Seven not confirmed |
-| 8 | Savings goal states: in progress, reached, and the empty state before any goal | Partial | In progress and reached found. No empty state |
-| 9 | Send money, six frames: recipient, amount, confirmation, processing, sent | Partial | Two sets. Processing and sent not identified |
-| 10 | Loan application, six frames: offer summary, PIN, processing, receipt, active loan | Partial | Offer, PIN, loading, receipt found. No active-loan screen |
-| 11 | Activity and spending reports: monthly totals, trend, categories, transaction detail | Gap | Only transaction list and history |
-| 12 | Card request, five frames: benefits, tier, delivery option, confirmation | Partial | Request, customise, confirm, PIN, sent. No benefits, tier or delivery steps |
-| 13 | ATM finder: searching, nearby list, directions | Gap | Nothing |
-| 14 | Linked accounts and cards, with unlink and primary payment states | Gap | Only block/unblock and saved-card payment frames |
-| 15 | The eight agreed card constraints (chip and contactless mark, foil, strips, matte finish and so on) beside two card variants | Gap | No frame lists them. Needs the list from the user |
-| 16 | The 25-direction card exploration grid, using Nigerian and African art as the visual system | Partial | A tiled art grid and numbered sets. No single 25-card frame |
-| 17 | Shipped tiers: Ren Standard and Ren Onyx, front and back | Partial | Two black matte cards, not labelled as the tiers. User to confirm which is which |
-| 19 | Documentation screens for the component library | Partial | A measuring and grid kit, not documentation screens |
+| 1 | The original 2020 loan application with the drop-off point marked: the compliance step where completion stalled (about 60% finished) | Partial | The flow and the regulator wording exist (Lending Graveyard 1283:2, note "The CBN and CPC require information...") but no drop-off marker or 60% figure. Mark it up from the case study text |
+| 3 | Quality check and retake states | Partial | A "Check quality" frame (1051:17329) exists. No retake frame |
+| 4 | Home, wireframe under and shipped over, same size | Partial | Frames named WF1.0 to WF1.2 exist but at different sizes from the shipped home. View them |
+| 8 | Savings goal states: in progress, reached, and the empty state | Partial | In progress and reached exist. No empty-goals state |
+| 9 | Send money, six frames | Partial | Five steps found, sixth unclear |
+| 10 | Loan application, six frames | Partial | Five found (offer, PIN, waiting, receipt, active loan) |
+| 11 | Activity and spending reports: monthly totals, trend, categories, transaction detail | Partial | Three frames incl. "Show per Category". Monthly totals/trend and transaction detail not confirmed |
+| 14 | Linked accounts and cards, with unlink and primary payment states | Partial | Four Bank & Cards frames. Unlink states exist in the older Mobile 2.1 file. Primary state not confirmed |
+| 16 | The 25-direction card exploration grid | Partial | A tiled spread and about 15 art cards plus 12 concepts. No clean 25. User to confirm the count |
+| 17 | Shipped tiers: Ren Standard and Ren Onyx, front and back | Partial | Black wave cards (Card 28, 82) and a white card, unlabelled. User to confirm which is which |
+| 19 | Documentation screens for the component library | Partial | A measuring kit and design principles text, not documentation screens |
+| now covered | 2, 5, 6, 7, 12, 13, 15 | Have (ids) | See `renmoney-shot-list.md`. Exports waiting on the Figma tool-call limit |
 
 ## Facts to confirm (not images)
-- Renmoney "safebank" branding on the guerilla-test winner card: check against what shipped.
+- Renmoney score text "Card1 - 4 Card2 - 5 ..." (25FjB 1:2937): what do the numbers mean?
 - Deck vs `work-history.md`: Deliveroo title (Lead vs Senior), Hub milestones (seven vs six), team
   size breakdown, the 15% attribution, the named-restaurant quote. See `deliveroo-shot-list.md`.
 - Renmoney Standard and Onyx names.
