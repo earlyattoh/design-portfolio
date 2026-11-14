@@ -124,3 +124,9 @@ Slide 10 is a case dashboard (the case study flags the Salesforce one as cut: ch
 is). Slide 11 is the Tasks and Funds views already exported from Figma.
 
 Slot 10 in the deck (slide 10, the case dashboard): decision, keep it cut. Deck slides 1 to 12 contain no rejection, expired, missing-document or denied state.
+
+## Slotted in Framer (2026-11-14)
+Slots 1 to 7 are uploaded and set in the Work CMS item "vega" (unpublished). Composed images are in
+`assets/slotted/` (gitignored), with the Framer URLs in `assets/slotted/framer-manifest.json`. Slot 5 is
+three frames stacked, slot 7 three frames stacked, slot 3 uses the overlay field for V2. Slots 8 to 11
+are not slotted. See `missing-slots.md`.

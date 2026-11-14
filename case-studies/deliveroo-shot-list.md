@@ -98,3 +98,7 @@ dummy first names (Emma, Habib, Ola).
 
 Gaps: slots 4 and 10 rely on the deck crops. Slots 7, 8, 12 are not in the file. Slot 5 has only
 the reference board. Slot 13 needs one frame built from loose layers (without the chain names).
+
+## Slotted in Framer (2026-11-14)
+Slots 3, 4, 6, 9, 10 and 11 are uploaded and set in the Work CMS item "deliveroo" (unpublished).
+Held back: 1 (stand-in only), 2 (pairing decision), 14 (the 35% commission figure). See `missing-slots.md`.
