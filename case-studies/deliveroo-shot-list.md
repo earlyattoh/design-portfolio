@@ -67,3 +67,34 @@ come from Figma ("copy pasta (Copy)", key ohatGqSGIF4G5Nj8sZOiSk, in Project Gat
 - Quote: "One of my favourite features this year" (and "My favorite app of 2022") attributed to
   a named restaurant and city. The wording differs between the two decks and the attribution
   names a real business, so check provenance and the confidentiality rule before using it.
+
+## Figma pass (2026-11-14)
+File: "copy pasta (Copy)" (key ohatGqSGIF4G5Nj8sZOiSk, in Project Gather). Exported at 3x unless
+noted; phone frames are 360x722 in Figma, so 1080x2166 exported. In the UI the feature is called
+"Busy mode" and the drawer label is "Request riders on Deliveroo".
+
+| Slot | Files in `assets/deliveroo/` | Figma nodes | Notes |
+|------|------------------------------|-------------|-------|
+| 1 | 01a-tablet-live-orders-fs-on-big-tablet.png (3072x1836), 01b-live-orders-core-busy-mode-fs-on.png | 526:11956, 526:11222 | 01a is the only tablet-size frame but the queue is empty. 01b is phone-size with four orders. Still a stand-in, not a mid-service photo |
+| 2 | (none new) | no frame labelled as the failed version | The Figma frames are phone-sized, which matches the deck's failed phone iteration (`02a`). Pair `02a` with a shipped phone frame such as `03d`, not with the tablet strip |
+| 3 | 03a to 03d (drawer off, confirmation modal, prep-time modal, live orders) at 1080x2166 | 527:23465, 527:22630, 527:22501, 527:23104 | Replaces the lower-res deck crops (`03-activation-01` to `-04`). Phone-sized Figma frames, where the deck shows them inside tablet hardware. Pick one set |
+| 4 | deck crop only | none in Figma | No five-systems diagram in Figma |
+| 5 | 05x-tablet-logic-board.png (2427x1557, reference only) | 526:9414 | Board of rider order states, banner indicator logic and translated banner mocks. No override order or "twenty seconds" text found. The case study's four-condition priority needs a source or a redraw |
+| 6 | 06a, 06b, 06c (past opening hours, rider operational hours, bad weather) at 1080x2166 | 526:10320, 526:10435, 526:11658 | Matches the caption exactly |
+| 7 | none | no frame found | Blocked request state is not in this file |
+| 8 | none | 526:12605 (a localisation tag card only) | No annotated flow. Some frames carry key labels and an "Annotation" vector (526:10384, 526:10499), so one could be annotated by hand. Ask before building anything |
+| 9 | 09-consumer-disclosure-modal.png (1125x2001) | 527:27204 | iOS alert "Delivered by Burger King: you'll get an ETA but won't be able to track your rider". The named brand is covered by the 2026-09-30 decision to keep it. Modal only, no banner |
+| 10 | deck crop only | none in Figma | Impact view is the deck slide |
+| 11 | 11-milestone-pyramid-six-milestones.png (3684x2940) | 536:150917 | Six milestones, Onboarded to Customer Champion, matching `work-history.md`. No frame joins them to the four Hub stages; the translation is only text (536:150955) |
+| 12 | none | no frame found | Three-state progression is not in this file |
+| 13 | none | loose layers 536:150967, 536:150968, 536:150997, 536:150998, 536:151020 | Four org shapes exist as separate layers. 536:150998 reads "Enterprise e.g. McDs, Subway etc", which names chains: do not export as is |
+| 14 | 14a, 14b, 14c, 14d (carousel 1 to 3, and 3 ticked) | 527:35329, 527:35365, 527:35668, 527:35702 | 1101 wide each. "One highlight per screen" not verified. 14b shows "A 35% commission fee applies to each new order accepted when using Deliveroo riders": that figure is not in `work-history.md`, so check it before any caption repeats it |
+
+Redaction: locations of the segmentation board and the kickoff jam were found and avoided. In
+the Contextual Hub XP page: chain stickies 536:151095 to 536:151131, headings 536:151117 to
+536:151120, "COMMERCIAL" text 536:151069, section 536:150444, text 536:150998, sticky 536:150741
+(names a person). Kickoff jam: text 536:150778 and surrounding shapes. Other frames show only
+dummy first names (Emma, Habib, Ola).
+
+Gaps: slots 4 and 10 rely on the deck crops. Slots 7, 8, 12 are not in the file. Slot 5 has only
+the reference board. Slot 13 needs one frame built from loose layers (without the chain names).
