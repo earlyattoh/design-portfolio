@@ -105,14 +105,15 @@ decision above.
 ## Deck pass (2026-11-13)
 Source: the Chronicle deck "Portfolio Prezi: Vega & Deliveroo" (22 slides; Vega is slides 1 to 12,
 Deliveroo 13 to 22). The PDF copy in `assets/vega/` is an older 20 page export, so the live
-deck was used. Captures are screenshots at roughly 1x of the slide, saved in `assets/vega/`.
+deck was used. Chronicle's PDF export (21 pages, `assets/vega/_prezi/deck-2026-11-13.pdf`) was rendered at 2268x1275 per page and the regions below were cropped from it, so they are sharp and carry no watermark. Rendering tool: `assets/vega/_prezi/node/render.mjs` (pdf-to-img). The earlier 1x browser captures were replaced.
 
 | Slot | File | Deck slide | Notes |
 |------|------|------------|-------|
-| 1 | 01-six-teams-one-subscription.png | 4 | Six team boxes converge on one Subscription card, "Linked only by email + Excel". Native deck graphic. 1340x540 |
+| 1 | 01-six-teams-one-subscription.png | 4 | Six team boxes converge on one Subscription card, "Linked only by email + Excel". Native deck graphic. 1300x510 |
 | 2 | 02b-linear-vs-parallel-reframe.png | 6 | "The Reframe" card: four grey linked boxes versus six orange parallel blocks. 700x740. The rest of slide 6 is a call recording with a named Apollo employee's face: not captured, do not use |
 | 3 | 03a-kanban-v1.png (user export, 2610x1684) | 7 | V1 board: In Review, Approved, Rejected. Same tasks as the V2 Tasks table, so the toggle lines up. Scale to match the V2 frame |
-| 4 | 04-permissions-matrix-deck-slide9.png | 9 | Matrix is four teams (Tax, Treasury, Compliance, Funds Counsel) by three document types (Tax forms, Wire Instr., Legal docs). 1456x740. Includes the maker-checker flow on the right (slot 5 text version) |
+| 5 (text) | 05x-maker-checker-text-deck-slide9.png | 9 | Four step maker-checker flow (proposes, pending locked, checker approves, applied and logged). 800x700. Pairs with the three Figma frames for slot 5 |
+| 4 | 04-permissions-matrix-deck-slide9.png | 9 | Matrix is four teams (Tax, Treasury, Compliance, Funds Counsel) by three document types (Tax forms, Wire Instr., Legal docs). 820x790 |
 
 Gaps this changes: slots 1 and 4 now have a source. Note the case study says six teams and the
 deck matrix shows four, so either redraw with six rows or keep it as shown and say "four of the
@@ -121,3 +122,5 @@ rejection, expired-deadline, missing-document or denied state). Slot 3 V2 side i
 (screens, not needed, use the Figma frames).
 Slide 10 is a case dashboard (the case study flags the Salesforce one as cut: check which this
 is). Slide 11 is the Tasks and Funds views already exported from Figma.
+
+Slot 10 in the deck (slide 10, the case dashboard): decision, keep it cut. Deck slides 1 to 12 contain no rejection, expired, missing-document or denied state.
