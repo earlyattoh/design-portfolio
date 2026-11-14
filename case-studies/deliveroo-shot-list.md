@@ -42,3 +42,28 @@ case evidence (slots 5 to 8) is "none of it in the deck": it lives in Figma.
 - Open item 3: numbers in the Figma that are not in `work-history.md` (twenty-second banner
   timeout, five hundred orders, after ten orders, four org shapes) need a decision before they
   appear in captions.
+
+## Other Chronicle docs checked (2026-11-14)
+Both exported as PDF and rendered (kept in `assets/deliveroo/_chronicle/`, gitignored).
+- "Deliveroo Case Studies 2026" (21 slides, the first is hidden): the Hub case plus a Fleet
+  Switching section. Narrative slides over AI-generated stock imagery. The only phone mock (slide
+  "Three mechanics, one coherent experience") has garbled text and is not real UI. No usable
+  product screens for any slot.
+- "Deliveroo Fleet Switching" (10 slides): text slides only apart from the title slide, which has
+  the same tablet frame already in the deck.
+Conclusion: no new images from either. The product frames for slots 5 to 9 and 11 to 14 have to
+come from Figma ("copy pasta (Copy)", key ohatGqSGIF4G5Nj8sZOiSk, in Project Gather).
+
+### Conflicts with `work-history.md` found in those docs (not used, flag before any reuse)
+- Hub milestones: the Hub deck says seven milestones in three modes (setup, growth, champion).
+  `work-history.md` and `deliveroo.md` say six milestones translated into four Hub stages.
+- Title: both decks say "Lead designer" / "Lead Product Designer". `deliveroo.md` and the
+  field column say Senior Product Designer.
+- Team size: the Hub deck lists 1 Design Manager, 3 Designers, 2 Product Managers, 5 Engineers,
+  1 UX Researcher and 1 PMM. None of that is in `work-history.md`, so it cannot be used.
+- Fleet Switching metrics: both decks show "15% increase in M+ order fulfilment at peak hours".
+  `work-history.md` gives 15% only as the Hub "improvement in partner performance metrics".
+  The Fleet Switching figures it does record are ~30%, roughly £2.5M, 25%.
+- Quote: "One of my favourite features this year" (and "My favorite app of 2022") attributed to
+  a named restaurant and city. The wording differs between the two decks and the attribution
+  names a real business, so check provenance and the confidentiality rule before using it.
