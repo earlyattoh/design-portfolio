@@ -1,0 +1,44 @@
+# Deliveroo shot list
+
+Source: the `[IMAGE n]` slots in `deliveroo.md`. Files go in `assets/deliveroo/` (gitignored),
+named `NN-slug.png`. Survey done 2026-11-14 against the Chronicle deck "Portfolio Prezi: Vega &
+Deliveroo" (Deliveroo is slides 16 to 22, PDF pages 15 to 21). Crops were taken from the PDF
+export rendered at 2268x1275 per page, so they are sharp and carry no watermark. Rendering
+tool: `assets/vega/_prezi/node/render.mjs`.
+
+Fleet Switching is slots 1 to 10. Hub is slots 11 to 14. `deliveroo.md` notes that the edge
+case evidence (slots 5 to 8) is "none of it in the deck": it lives in Figma.
+
+| # | Slot | Source | Verdict | Status |
+|---|------|--------|---------|--------|
+| 1 | Tablet in situ, mid-service | Deck p15 (slide 16), `01x-partner-tablets-deck-title.png`, 1130x1190 | Two tablets with the live Prep now list, on a sky background. A device mock, not a mid-service photo. Use as a stand-in or replace with a real in-kitchen shot | have (stand-in) |
+| 2 | Annotation toggle, failed under, shipped over | Failed: `02a-fleet-switching-failed-iteration.png` (1280x830, two phone frames, deck slide 19). Shipped: `02b-fleet-switching-shipped-strip.png` (1560x930, four tablet frames, deck slide 20) | Both sides exist, but the failed layer is phone-shaped and the shipped layer is tablet-shaped, so the toggle will not line up without choosing a common frame. Prefer pairing the failed phone frame with one shipped frame, or pull a matching tablet frame of the failed version from Figma | have, needs a pairing decision |
+| 3 | Activation sequence, four frames | `03-activation-01.png` to `03-activation-04.png` (365x900 each), from deck slide 20 | Exactly the four frames in the caption: drawer toggle, "You're now using the Deliveroo rider network", prep-time input (20 min), live orders. Cropped at about 2x of deck size. Figma would be sharper | have |
+| 4 | Logistics-underneath diagram | `04-five-systems-behind-one-toggle.png` (890x560), `04b-one-tap-hides-with-drawer.png` (2000x960, adds the drawer on the right) | Five nodes match the caption: recalc prep time, reassign orders, re-estimate ETAs, match riders, notify customers | have |
+| 5 | Banner priority logic | none in the deck | Figma. Needs the four banner conditions in override order: no internet, low battery, server down, server up | todo |
+| 6 | Auto-off states, three frames | none in the deck | Figma. Past opening hours, past rider hours, severe weather | todo |
+| 7 | Blocked request state | none in the deck | Figma. Riders unavailable outside opening hours, with the fix in the message | todo |
+| 8 | Annotated flow with localisation keys and developer notes | none in the deck | Figma. Evidences the five-markets claim. Needs the first-time use flow with keys and notes in place | todo |
+| 9 | Consumer disclosure, banner and modal | none in the deck | Figma. ETA given, rider tracking unavailable, stated before checkout. Keep the named partner brand (decided 2026-09-30) | todo |
+| 10 | Impact view | `10-impact-held-across-five-markets.png` (2268x1215, deck slide 22) | Map of five European markets plus ~30% fewer cancelled orders (roughly £2.5M recovered) and 25% better on-time delivery. All three figures match `work-history.md`. Open item 6 in `deliveroo.md`: no external source found for the £2.5M | have |
+| 11 | Milestone ladder | none in the deck | Hub. Six milestones translated into four Hub stages | todo |
+| 12 | Progression states, three frames | none in the deck | Hub. New partner, after ten orders, delivery master | todo |
+| 13 | Partner archetypes | none in the deck | Hub. Single site to enterprise brand HQ, four org shapes. See redaction | todo |
+| 14 | Brand-level T&Cs, mobile alternative flow | none in the deck | Hub. One highlight per screen | todo |
+
+## Redaction (from `deliveroo.md`)
+- The commercial segmentation board naming McDonald's, Nando's, Wagamama, Zizzi and Carluccio's by
+  partner tier is cut entirely. Do not export it for slot 13 or anywhere else.
+- The colleague sketch in the kickoff jam names a teammate. Crop the name or drop the artefact.
+- The deck's kitchen photo (slides 17 and 18) is not a slot. Check whether it is a licensed
+  stock image before it is used anywhere.
+
+## What is missing and where to look
+- Slots 5 to 9 and 11 to 14 need the Deliveroo Figma files. Send the links and I will survey and
+  export them the same way as Vega. The Figma plan call limit mattered for Vega, so duplicate
+  the files into the Project Gather folder first if they sit in a View-seat team.
+- Two other Chronicle documents sit in the same workspace and may hold more Deliveroo frames:
+  "Deliveroo Case Studies 2026" and "Deliveroo Fleet Switching". I have not opened them.
+- Open item 3: numbers in the Figma that are not in `work-history.md` (twenty-second banner
+  timeout, five hundred orders, after ten orders, four org shapes) need a decision before they
+  appear in captions.
