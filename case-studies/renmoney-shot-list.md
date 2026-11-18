@@ -62,3 +62,10 @@ Guide pages). 7anR3: Grids, Typography, Layer Styles, Icons, Components 01 to 13
 1. When the Figma limit resets: screenshot page 143:10 in sections to confirm the frame lists above, then
    export the sequences at 2x (about 60 frames) into `assets/renmoney/`.
 2. User to confirm: Standard and Onyx, the 25 count, the score text, whether a savings empty state exists.
+
+## Exported and slotted (2026-11-18)
+The Figma limit reset and all 78 frames were exported to `assets/renmoney/` (gitignored). Twelve figures
+are set in the Work CMS item "renmoney" (unpublished). Composed images are in `assets/slotted/`. Status
+by slot is in `missing-slots.md`. Findings from viewing: the R3.0 card-request frames name Ren Standard
+and Ren Onyx; the "select terms" nodes 1283:251, 1283:314, 1283:377 are text labels; the wireframe
+candidates 1023:17639 to 1023:17682 are onboarding story screens, not a home wireframe.

@@ -1,6 +1,6 @@
 # Image slots: what is in Framer, what is missing
 
-Updated 2026-11-14. Sources: `vega-shot-list.md`, `deliveroo-shot-list.md`, `renmoney-shot-list.md`.
+Updated 2026-11-18. Sources: `vega-shot-list.md`, `deliveroo-shot-list.md`, `renmoney-shot-list.md`.
 
 **Slotted** means the image is uploaded to Framer and set in that figure of the Work CMS item. The
 CMS edits are in the project but **not published**, and the finished pages have not been previewed.
@@ -44,36 +44,35 @@ Multi-frame sequences go in as one composed image (the figure has one image fiel
 | 13 | Partner archetypes: single site to enterprise brand HQ, four org shapes | Partial | Loose layers only, one naming restaurant chains. Needs one frame without chain names |
 | 14 | Brand-level T&Cs on mobile, one highlight per screen | Not slotted | Frames are exported. Held because screen 2 states "A 35% commission fee applies...", which is not in `work-history.md` and may be internal commercial detail. Needs your call |
 
-## Renmoney (0 of 19 slotted: nothing exported yet)
+## Renmoney (12 of 19 slotted; 7 not)
 
-Most of this case study is on one page of the main file: 0cPWz page 143:10 "Graveyard [it's here]"
-(the R3.0 redesign). Frame ids are mapped by name but **not yet viewed or exported**: the Figma
-tool-call limit was reached during the sweep.
+All frames came from the main file's page 143:10 "Graveyard [it's here]" (the R3.0 redesign), exported
+2026-11-18 at 2x and viewed before slotting. Sequences are composed into one image per figure.
 
 | Slot | What it should show | Status | Notes |
 |------|---------------------|--------|-------|
-| 1 | The original 2020 loan application with the drop-off point marked: the compliance step where completion stalled (~60% finished) | Partial | The flow and the regulator wording exist (Lending Graveyard 1283:2, note "The CBN and CPC require information..."), but no drop-off marker. Mark it up from the case study text |
-| 2 | ID verification, eleven frames | Mapped | Exactly eleven ids on 143:10 |
-| 3 | Quality check and retake states | Partial | A "Check quality" frame inside the eleven; no retake frame |
-| 4 | Home, wireframe under and shipped over, same size | Partial | Frames named WF1.0 to WF1.2 exist at a different size from the shipped home. View them |
-| 5 | Three home directions | Mapped | Annex page 799:0 (Simple, Simple with gradient, Large card text) |
-| 6 | Sign up, five frames | Mapped | |
-| 7 | Create a savings goal, seven frames | Mapped | Exactly seven |
-| 8 | Savings goal states: in progress, reached, empty | Partial | No empty-goals state |
-| 9 | Send money, six frames | Partial | Five steps found, sixth unclear |
-| 10 | Loan application, six frames | Partial | Five found (offer, PIN, waiting, receipt, active loan) |
-| 11 | Activity and spending reports | Partial | Three frames including "Show per Category". Totals/trend and transaction detail not confirmed |
-| 12 | Card request, five frames | Mapped | Exactly five |
-| 13 | ATM finder | Mapped | Searching, result list, detail |
-| 14 | Linked accounts and cards, unlink and primary states | Partial | Four Bank & Cards frames. Unlink states exist in the older Mobile 2.1 file. Primary state not confirmed |
-| 15 | The eight agreed card constraints beside two card variants | Mapped | Found as an image (cards file 101:4062): the eight requirements plus five agreements |
-| 16 | The 25-direction card exploration grid | Partial | A tiled spread, about 15 art cards, 12 concepts. No clean 25. Confirm the count |
-| 17 | Shipped tiers: Ren Standard and Ren Onyx, front and back | Partial | Black wave cards and a white card, unlabelled. You to confirm which is which |
-| 18 | Component library screens | Mapped | Bloom components. Only the cover was screenshotted |
-| 19 | Documentation screens for the library | Partial | A measuring kit and design principles text, not documentation screens |
+| 1 | The original 2020 loan application with the drop-off point marked | Not slotted | The three "select terms" nodes exported as 233x21 text labels, not screens. The loan frames I have are the older Android style and show no compliance step. Needs the real compliance screen id (Lending Graveyard 1283:2) and a drop-off marker drawn from your text |
+| 2 | ID verification, eleven frames | Slotted | Eleven frames: document type, three capture states, check quality, two selfie states, check quality, verify, confirmation |
+| 3 | Quality check and retake states | Slotted | The document and selfie "Check quality" screens, each with a retake action |
+| 4 | Home, wireframe under and shipped over | Not slotted | The frame I exported as the wireframe is an onboarding story screen, not a home wireframe. Needs the real wireframe frame. The shipped R3.0 home is exported |
+| 5 | Three home directions | Slotted | Three Android-style home variants. One was named "gradient" in Figma but has no gradient, so check the caption |
+| 6 | Sign up, five frames | Slotted | Number, confirm code, verifying, create password, password valid. Matches the caption exactly |
+| 7 | Create a savings goal, seven frames | Slotted, with a flag | Three goal choices, target, keypad, monthly amount, created. The Vacation card reads "Over 100 miliion Indonesians" (a typo in the source copy). Fix the source or crop before publishing |
+| 8 | Savings goal states: in progress, reached, empty | Not slotted | The goal-reached frame is washed out under an overlay, and there is no empty state |
+| 9 | Send money, six frames | Slotted | Menu, amount, confirmation, processing, sent (five steps). The caption lists "recipient" where the first frame is the payments menu |
+| 10 | Loan application, six frames | Slotted | Offer summary, PIN, processing, receipt, home with active loan. Older Android style, 2021 dates |
+| 11 | Activity and spending reports | Slotted | Monthly totals, trend, category breakdown, category detail with transactions |
+| 12 | Card request, five frames | Slotted | Benefits, two tier frames (Ren Standard), delivery, request sent. The tier frames name **Ren Standard** and **Ren Onyx** in the app |
+| 13 | ATM finder | Slotted | Searching, nearby list, directions |
+| 14 | Linked accounts and cards, with unlink and primary payment states | Slotted | Matches the caption exactly: primary badge, unlink account, "set as primary payment method" |
+| 15 | The eight agreed constraints beside two card variants | Slotted | Brief image (eight requirements plus five agreements) above Card 28 and Card 82, front and back |
+| 16 | The 25-direction card exploration grid | Not slotted | A 21-card art spread is exported (2048x1366), but the caption says 25 and I could not confirm that count |
+| 17 | Shipped tiers: Ren Standard and Ren Onyx, front and back | Not slotted | The app names the tiers (Standard is the blue "Ego. Owo. Kudi. Money." card, Onyx is black). The black wave cards (Card 28 and 82) may be Onyx. You to confirm before this is captioned |
+| 18 | Component library screens | Not slotted | Only the Bloom cover is exported. The component pages are unopened |
+| 19 | Documentation screens | Not slotted | A measuring kit and design principles text, not documentation screens |
 
-Pages still unopened because of the call limit: Archive, User journey and Junk (main file); five pages
-of Mobile 2.1; all 35 pages of Mobile 3; most of Bloom.
+Pages still unopened (call limit earlier): Archive, User journey and Junk in the main file; five pages of
+Mobile 2.1; all 35 pages of Mobile 3; most of Bloom.
 
 ## Facts to confirm (not images)
 - Renmoney: what the score line "Card1 - 4 Card2 - 5 ..." (cards file 1:2937) means; Standard and Onyx; the 25 count.
